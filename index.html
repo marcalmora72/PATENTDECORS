@@ -446,6 +446,15 @@ kbd{background:#f6ecd2;color:var(--ink);border:1px solid #8a6a34;box-shadow:0 2p
 #contractList .crow.late{border-color:#a8352a}#contractList .crow.late b{color:#ff8a70}
 #contractList .crate{width:12px;height:10px;background:#b8792e;border:1.5px solid #4a2d16;box-shadow:inset 0 -3px 0 rgba(0,0,0,.2)}
 @media (max-width:700px){#contractList{align-items:flex-start}}
+
+#beastChip .bt{display:inline-flex;align-items:center;gap:2px}
+
+/* cobrar un encàrrec al port */
+.porthead .pill.gold{position:relative;transform-origin:right center;margin-left:auto}
+.pill.gold.payday{animation:payday 2.1s ease-out;z-index:3}
+@keyframes payday{0%{transform:scale(1)}12%{transform:scale(1.9);box-shadow:0 0 0 3px rgba(241,207,106,.9),0 0 26px 8px rgba(241,207,106,.75)}70%{transform:scale(1.7);box-shadow:0 0 0 2px rgba(241,207,106,.8),0 0 18px 5px rgba(241,207,106,.5)}100%{transform:scale(1)}}
+.payplus{position:absolute;right:0;top:100%;font:700 17px 'Cinzel',Georgia,serif;color:#f1cf6a;text-shadow:0 1px 2px #000,0 0 8px rgba(0,0,0,.6);white-space:nowrap;animation:payplus 2.1s ease-out forwards;pointer-events:none}
+@keyframes payplus{0%{opacity:0;transform:translateY(-6px)}15%{opacity:1;transform:translateY(4px)}75%{opacity:1}100%{opacity:0;transform:translateY(-14px)}}
 </style>
 <div id="app">
   <canvas id="sea" aria-label="Mar de l'arxipèlag"></canvas>
@@ -493,7 +502,7 @@ kbd{background:#f6ecd2;color:var(--ink);border:1px solid #8a6a34;box-shadow:0 2p
 </div>
 <script>(function(){'use strict';
 // ---- 00-config.js ----
-const GAME_VERSION = '0.29';   // es mostra petit a la pantalla d'inici
+const GAME_VERSION = '0.32';   // es mostra petit a la pantalla d'inici
 // Valors ajustables del joc. Tot el que sigui "afinar" va aquí.
 const TUNING = {
   worldSize: 4200,
@@ -553,12 +562,26 @@ const GOODS = [
   { id: 'polvora', name: 'Pólvora', base: 40 },
   { id: 'oli', name: 'Oli de balena', base: 48 },
   { id: 'escates', name: 'Escates de serp', base: 75 },
+  { id: 'tinta', name: 'Tinta de calamar', base: 38 },
+  { id: 'aletes', name: 'Aletes de tauró', base: 62 },
 ];
+
+// Bèsties: què deixen, quant renom donen i com es comporten (chase = persegueix i mossega, flee = fuig, grab = t'agafa)
+const BEASTS = {
+  balena: { good: 'oli', meat: [3, 5], goods: [3, 5], renown: 3, value: 200, ai: 'wander', msg: "La balena gegant s'atura per sempre. Carn per a la tripulació i oli per vendre!" },
+  serp: { good: 'escates', meat: [2, 3], goods: [2, 3], renown: 6, value: 180, ai: 'chase', bite: 5, crewLoss: 0.6, msg: "La serp de mar s'enfonsa entre escuma. Les escates valen una fortuna al mercat." },
+  tauro: { good: 'aletes', meat: [1, 2], goods: [1, 2], renown: 4, value: 140, ai: 'chase', bite: 3, crewLoss: 0.4, msg: 'El tauró gira panxa amunt. Les aletes es paguen bé als ports.' },
+  calamar: { good: 'tinta', meat: [2, 2], goods: [1, 2], renown: 2, value: 110, ai: 'flee', msg: 'El calamar gegant deixa un núvol negre i sura quiet. Tinta per als escrivans!' },
+  pop: { good: 'tinta', meat: [2, 3], goods: [2, 2], renown: 4, value: 150, ai: 'grab', bite: 2, crewLoss: 0.25, msg: 'El pop gegant afluixa els tentacles i se\'n va a fons. Carn i tinta a l\'aigua.' },
+};
 
 const SHIP_TYPES = {
   // bèsties marines: es cacen per la carn (salut i moral dels mariners) i per vendre'n l'oli o les escates
   balena: { label: 'Balena gegant', beast: true, maxSpeed: 70, turnRate: 0.7, hull: 150, crew: 1, cannons: 0, r: 34, masts: 0, gold: [0, 0] },
   serp: { label: 'Serp de mar', beast: true, maxSpeed: 125, turnRate: 1.6, hull: 110, crew: 1, cannons: 0, r: 26, masts: 0, gold: [0, 0] },
+  tauro: { label: 'Tauró', beast: true, maxSpeed: 150, turnRate: 2.2, hull: 60, crew: 1, cannons: 0, r: 14, masts: 0, gold: [0, 0] },
+  calamar: { label: 'Calamar gegant', beast: true, maxSpeed: 120, turnRate: 1.8, hull: 70, crew: 1, cannons: 0, r: 22, masts: 0, gold: [0, 0] },
+  pop: { label: 'Pop gegant', beast: true, maxSpeed: 55, turnRate: 1.0, hull: 100, crew: 1, cannons: 0, r: 26, masts: 0, gold: [0, 0] },
   balandra: { label: 'Balandra', maxSpeed: 150, turnRate: 1.6, hull: 100, crew: 24, crewMax: 40, cannons: 8, cargo: 40, r: 20, masts: 1 },
   mercant: { label: 'Mercant', maxSpeed: 112, turnRate: 1.1, hull: 110, crew: 14, cannons: 4, cargo: 60, r: 23, masts: 2, gold: [250, 520] },
   fragata: { label: 'Fragata', maxSpeed: 136, turnRate: 1.2, hull: 170, crew: 38, cannons: 14, r: 27, masts: 3, gold: [320, 620] },
@@ -591,7 +614,7 @@ const MISSIONS = [
   { kind: 'visit', port: 'Cala Boira', n: 1, reward: 300, text: 'Troba el cau de Cala Boira' },
   { kind: 'visit', port: 'Mercadal', n: 1, reward: 200, text: 'Porta notícies a Mercadal' },
 ];
-const BASE_LEVEL = { balena: 2, serp: 5, mercant: 3, bergant: 6, fragata: 9, balandra: 1 };
+const BASE_LEVEL = { balena: 2, serp: 5, tauro: 3, calamar: 2, pop: 4, mercant: 3, bergant: 6, fragata: 9, balandra: 1 };
 TUNING.whirl = { count: 0, r: 170, pull: 45, spin: 70, damagePerSec: 6 };
 
 // ---- 10-util.js ----
@@ -705,7 +728,7 @@ function contractLoad(state) { return (state.contracts || []).reduce((s, c) => s
 function holdUsed(state) { return cargoCount(state.cargo) + contractLoad(state); }
 // Oferta d'encàrrec: porta N caixes d'una mercaderia a un altre port. Paga segons la distància i el valor.
 function makeContract(from, to, rng, worldSize, now) {
-  const g = pick(rng, GOODS.filter(x => x.id !== 'oli' && x.id !== 'escates')), qty = randInt(rng, 4, 12);   // càrrega de comerç, no de bèsties
+  const g = pick(rng, GOODS.filter(x => !Object.values(BEASTS).some(B => B.good === x.id))), qty = randInt(rng, 4, 12);   // càrrega de comerç, no de bèsties
   const dx = Math.abs(from.x - to.x), dy = Math.abs(from.y - to.y);
   const d = Math.hypot(Math.min(dx, worldSize - dx), Math.min(dy, worldSize - dy));   // el món dóna la volta
   const pay = Math.round((40 + d * 0.06 + qty * g.base * 0.25) / 10) * 10;
@@ -813,10 +836,9 @@ function rollLoot(ship, rng) {
 function rollFlotsam(ship, rng) {
   const t = SHIP_TYPES[ship.type], items = [];
   if (t.beast) {   // carn per als mariners i el producte per vendre
-    const meat = ship.type === 'balena' ? randInt(rng, 3, 5) : randInt(rng, 2, 3);
+    const B = BEASTS[ship.type], meat = randInt(rng, B.meat[0], B.meat[1]), n = randInt(rng, B.goods[0], B.goods[1]);
     for (let i = 0; i < meat; i++) items.push({ kind: 'meat', amount: 1 });
-    const good = ship.type === 'balena' ? 'oli' : 'escates', n = ship.type === 'balena' ? randInt(rng, 3, 5) : randInt(rng, 2, 3);
-    for (let i = 0; i < n; i++) items.push({ kind: 'good', good, amount: randInt(rng, 1, 2) });
+    for (let i = 0; i < n; i++) items.push({ kind: 'good', good: B.good, amount: randInt(rng, 1, 2) });
     return items;
   }
   const gold = Math.round(randInt(rng, 20, 60) * (ship.lootMult || 1)) + (t.gold ? Math.round(randRange(rng, t.gold[0], t.gold[1]) * 0.35) : 0);
@@ -870,8 +892,8 @@ function seaPhase(d) { return d < 0.25 ? 'Mar en calma' : d < 0.6 ? 'Mar picada'
 // Tipus de vaixell que surt segons la dificultat: al principi sobretot mercants
 function pickSpawn(d, rng) {
   const b = rng();   // de tant en tant, una bèstia marina
-  if (b < 0.1) return { type: 'balena', faction: 'bestia' };
-  if (b < 0.1 + 0.08 * d) return { type: 'serp', faction: 'bestia' };
+  if (b < 0.16) return { type: pickWeighted(rng, [['balena', 3], ['calamar', 3], ['pop', 2], ['tauro', 1.5 + 3 * d]]), faction: 'bestia' };
+  if (b < 0.16 + 0.08 * d) return { type: 'serp', faction: 'bestia' };
   const r = rng();
   if (r < 0.7 - 0.35 * d) return { type: 'mercant', faction: pickWeighted(rng, [['sal', 5], ['valdor', 2.5], ['alba', 2.5]]) };
   if (d < 0.3 || rng() < 0.6) return { type: 'fragata', faction: rng() < 0.6 ? 'alba' : 'valdor' };
@@ -1158,17 +1180,20 @@ function updateBeast(b, dt) {
   if (!b.submerged && b.diveT <= 0) { b.submerged = true; b.diveT = 4 + Math.random() * 3.5; addFx('splash', b.x, b.y, 1.1); }
   else if (b.submerged && b.diveT <= 0) { b.submerged = false; b.diveT = 14 + Math.random() * 16; addFx('splash', b.x, b.y, 1.3); }
   if (!b.submerged && b.hitByPlayer && b.lastHurt && G.time - b.lastHurt < 0.2 && Math.random() < 0.25) b.diveT = 0;   // ferida, se submergeix
-  if (d < TUNING.visionRadius && !b.submerged) {   // l'apunta a la carta: últim lloc on s'ha vist
+  if (d < TUNING.visionRadius && !b.submerged) {   // l'apunta al mapa: últim lloc on s'ha vist
     G.beastSeen = G.beastSeen || {};
     G.beastSeen[b.id] = { x: wrapIdx(b.x, WORLD.size), y: wrapIdx(b.y, WORLD.size), type: b.type, t: G.time };
   }
   if (!b.ai.wp || dist(b.x, b.y, b.ai.wp.x, b.ai.wp.y) < 160) b.ai.wp = pickWaypoint(b);
   let desired = Math.atan2(b.ai.wp.y - b.y, b.ai.wp.x - b.x);
+  const ai = BEASTS[b.type].ai;
   if (b.type === 'balena' && b.hitByPlayer && d < 600) desired = toP + Math.PI;
-  if (b.type === 'serp' && d < 700) desired = toP + Math.sin(G.time * 2 + b.id) * 0.4;
+  if (ai === 'chase' && d < (b.type === 'tauro' ? 800 : 700)) desired = toP + Math.sin(G.time * (b.type === 'tauro' ? 3 : 2) + b.id) * (b.type === 'tauro' ? 0.25 : 0.4);
+  if (ai === 'flee' && d < 450) desired = toP + Math.PI + Math.sin(G.time * 4 + b.id) * 0.5;   // el calamar fuig fent ziga-zagues
+  if (ai === 'grab' && d < 320) desired = toP;   // el pop s'hi acosta a poc a poc
   const t = SHIP_TYPES[b.type], turn = clamp(angleDiff(desired, b.angle) * 2, -1, 1);
   b.angle += turn * t.turnRate * dt;
-  const target = t.maxSpeed * (b.type === 'balena' && b.hitByPlayer ? 1.3 : 1);
+  const target = t.maxSpeed * (b.type === 'balena' && b.hitByPlayer ? 1.3 : ai === 'flee' && d < 450 ? 1.25 : 1);
   b.speed += (target - b.speed) * Math.min(1, dt * 0.8);
   // les bèsties no s'acosten a les illes: miren endavant i giren cap a mar oberta
   const look = b.r * 2 + b.speed * 1.6;
@@ -1245,6 +1270,7 @@ function updateShots(dt) {
 
 function hitShip(ship, shot) {
   ship.lastHurt = G.time;
+  if (ship.type === 'calamar') for (let i = 0; i < 3; i++) addFx('ink', ship.x - Math.cos(ship.angle) * 20 + (Math.random() - 0.5) * 30, ship.y - Math.sin(ship.angle) * 20 + (Math.random() - 0.5) * 30, 2.5);   // núvol de tinta
   if (!ship.isPlayer && !shot.fromAlly) {
     const msgs = registerAttack(G, ship);
     if (msgs) msgs.forEach(m => say(m, 'bad'));
@@ -1449,6 +1475,20 @@ function playPickup(kind) {
   o.connect(g).connect(audioCtx.destination); o.start(t); o.stop(t + 0.26);
 }
 
+// pluja de monedes: dringadissa metàl·lica (parells de parcials inharmònics) amb temps irregulars
+function playCoins(n) {
+  if (!audioCtx || G.muted) return;
+  const t0 = audioCtx.currentTime;
+  for (let i = 0; i < n; i++) {
+    const t = t0 + i * 0.07 + Math.random() * 0.05, f = 2300 + Math.random() * 1600, v = 0.07 * (1 - i / (n * 1.6));
+    for (const [mul, gv, d] of [[1, 1, 0.22], [2.76, 0.5, 0.12], [5.4, 0.25, 0.07]]) {
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(f * mul, t);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v * gv, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+      o.connect(g).connect(audioCtx.destination); o.start(t); o.stop(t + d + 0.02);
+    }
+  }
+}
+
 function onSunk(ship) {
   if (SHIP_TYPES[ship.type].beast) return beastDies(ship);
   startWreck(ship);
@@ -1589,7 +1629,7 @@ function inCombat() {
   if (G.time - (G.combatT || -99) < 7) return true;
   const p = G.player;
   return G.ships.some(s => isHostile(G, s) && !SHIP_TYPES[s.type].beast && dist(s.x, s.y, p.x, p.y) < 520)
-    || G.ships.some(s => SHIP_TYPES[s.type].beast && s.type === 'serp' && dist(s.x, s.y, p.x, p.y) < 420);
+    || G.ships.some(s => SHIP_TYPES[s.type].beast && !s.submerged && BEASTS[s.type].ai === 'chase' && dist(s.x, s.y, p.x, p.y) < 420);
 }
 function updateMusic(fight) {
   if (!audioCtx) return;
@@ -1622,7 +1662,7 @@ function playerLevel() { return 1 + G.upg.cannon + G.upg.reload + G.upg.hull + G
 // Recompensa aproximada que mostra la insígnia de l'enemic
 function shipReward(s) {
   const t = SHIP_TYPES[s.type];
-  if (t.beast) return s.type === 'balena' ? 200 : 180;   // valor aproximat de l'oli o les escates
+  if (t.beast) return BEASTS[s.type].value;   // valor aproximat del que deixa
   return Math.round((t.gold[0] + t.gold[1]) / 2 * (s.lootMult || 1) / 10) * 10 + bountyFor(s);
 }
 
@@ -1636,17 +1676,20 @@ function beastDies(b) {
     G.flotsam.push({ ...it, x: b.x, y: b.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, rot: Math.random() * TAU, spin: (Math.random() - 0.5), t: -0.4 - Math.random(), life: 75, seed: Math.random() * 10 });
   }
   if (!b.hitByPlayer) return;
-  G.renown += b.type === 'serp' ? 6 : 3;
-  say(b.type === 'balena' ? 'La balena gegant s\'atura per sempre. Carn per a la tripulació i oli per vendre!' : 'La serp de mar s\'enfonsa entre escuma. Les escates valen una fortuna al mercat.', 'good');
+  G.renown += BEASTS[b.type].renown;
+  say(BEASTS[b.type].msg, 'good');
 }
 // la serp mossega quan et toca: tira homes a l'aigua i esberla el buc
 function beastBite(b, p, dt) {
-  if (b.type !== 'serp' || p.dead) return;
+  const B = BEASTS[b.type];
+  if (!B.bite || p.dead) return;
   b.biteT = (b.biteT || 0) - dt;
-  if (b.biteT > 0 || dist(b.x, b.y, p.x, p.y) > b.r + p.r + 8) return;
-  b.biteT = 1.4;
-  p.hull = Math.max(0, p.hull - 5 * (0.5 + 0.5 * difficulty(G)));
-  if (p.crew > 1 && Math.random() < 0.6) p.crew -= 1;
+  const touching = dist(b.x, b.y, p.x, p.y) <= b.r + p.r + 8;
+  if (B.ai === 'grab' && touching) { p.speed *= Math.pow(0.35, dt); if (!b.grabSaid || G.time - b.grabSaid > 8) { b.grabSaid = G.time; say('Un pop gegant s\'aferra al buc! Dispara-li o no et deixarà anar.', 'bad'); } }   // t'aguanta
+  if (b.biteT > 0 || !touching) return;
+  b.biteT = B.ai === 'grab' ? 1.6 : 1.4;
+  p.hull = Math.max(0, p.hull - B.bite * (0.5 + 0.5 * difficulty(G)));
+  if (p.crew > 1 && Math.random() < B.crewLoss) p.crew -= 1;
   addFx('hit', (b.x + p.x) / 2, (b.y + p.y) / 2, 0.5); G.shake = Math.max(G.shake, 6); playBump(0.7);
 }
 
@@ -1868,7 +1911,6 @@ function fitIslands() {
 }
 
 function islandKind(isl) {
-  if (WORLD.ports.some(p => p.island === isl)) return 'illa_fortalesa';
   if (isl.r < 120) return 'illot';
   return hash2(isl.hx, isl.hy) % 2 ? 'illa_roca1' : 'illa_roca2';
 }
@@ -1994,7 +2036,7 @@ function rebuildChart(S) {
   eg.addColorStop(0, 'rgba(90,50,15,0)'); eg.addColorStop(1, 'rgba(90,50,15,.55)'); g.fillStyle = eg; g.fillRect(0, 0, S, S);
   chartMasked = c; chartDirty = false;
 }
-// Trossos de la carta: els que falten són pergamí en blanc; les juntes fan forma de trencaclosques
+// Trossos del mapa: els que falten són pergamí en blanc; les juntes fan forma de trencaclosques
 function jigsawEdge(x0, y0, x1, y1, seed) {
   const dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy), nx = -dy / L, ny = dx / L, sg = seed % 2 ? 1 : -1, k = L * 0.12 * sg;
   const P = (t, o) => [x0 + dx * t + nx * o, y0 + dy * t + ny * o];
@@ -2022,7 +2064,7 @@ function drawPuzzle(S, full) {
     ctx.strokeStyle = `rgba(226,184,80,${a})`; ctx.lineWidth = full ? 5 : 3; ctx.strokeRect(x + 2, y + 2, c - 4, c - 4);
   }
 }
-// Silueta de bèstia a la carta: balena (llom i cua) o serp (ziga-zaga), amb el temps des que la vas veure
+// Silueta de bèstia al mapa: balena (llom i cua) o serp (ziga-zaga), amb el temps des que la vas veure
 function drawBeastGlyph(x, y, type, full, alpha, age) {
   const z = full ? 1.6 : 0.95;
   ctx.save(); ctx.globalAlpha = alpha; ctx.translate(x, y); ctx.scale(z, z);
@@ -2031,6 +2073,12 @@ function drawBeastGlyph(x, y, type, full, alpha, age) {
     ctx.beginPath(); ctx.ellipse(0, 0, 7, 3.6, 0, 0, TAU); ctx.fill();
     ctx.beginPath(); ctx.moveTo(-6, 0); ctx.lineTo(-11, -3.5); ctx.lineTo(-10, 0); ctx.lineTo(-11, 3.5); ctx.closePath(); ctx.fill();
     ctx.beginPath(); ctx.moveTo(3, -3.5); ctx.quadraticCurveTo(2, -8, 5, -9); ctx.stroke();   // brollador
+  } else if (type === 'tauro') {
+    ctx.fillStyle = '#4c5d66'; ctx.beginPath(); ctx.moveTo(-9, 5); ctx.quadraticCurveTo(-2, -2, 3, -9); ctx.quadraticCurveTo(2, 0, 9, 5); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#4c5d66'; ctx.beginPath(); ctx.moveTo(-12, 6); ctx.lineTo(12, 6); ctx.stroke();
+  } else if (type === 'calamar' || type === 'pop') {
+    ctx.fillStyle = '#a9503f'; ctx.strokeStyle = '#a9503f'; ctx.beginPath(); ctx.ellipse(0, -2, 5, 4.5, 0, 0, TAU); ctx.fill();
+    for (let i = 0; i < 5; i++) { const x = -6 + i * 3; ctx.beginPath(); ctx.moveTo(x * 0.6, 1); ctx.quadraticCurveTo(x, 6, x + (i % 2 ? 2 : -2), 9); ctx.stroke(); }
   } else {
     ctx.strokeStyle = '#2f5a2a'; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(-10, 0);
     for (let i = 1; i <= 4; i++) ctx.quadraticCurveTo(-10 + i * 5 - 2.5, i % 2 ? -5 : 5, -10 + i * 5, 0);
@@ -2041,7 +2089,7 @@ function drawBeastGlyph(x, y, type, full, alpha, age) {
     ctx.save(); ctx.globalAlpha = Math.max(0.5, alpha);
     ctx.font = 'italic 13px "IM Fell English", Georgia, serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#2b1d10';
     const when = age < 5 ? 'ara' : age < 60 ? `fa ${Math.round(age)} s` : `fa ${Math.round(age / 60)} min`;
-    ctx.fillText(`${type === 'balena' ? 'Balena' : 'Serp'} · ${when}`, x, y + 22);
+    ctx.fillText(`${SHIP_TYPES[type].label} · ${when}`, x, y + 22);
     ctx.restore();
   }
 }
@@ -2074,7 +2122,7 @@ function drawChart(S, full) {
   ctx.strokeStyle = '#8e1f16'; ctx.lineWidth = full ? 3 : 2; ctx.lineCap = 'round';
   const xs = full ? 6 : 3.2;
   for (const m0 of (G.marks || [])) { const m = [M(m0[0]), M(m0[1])]; ctx.beginPath(); ctx.moveTo(m[0] * k - xs, m[1] * k - xs); ctx.lineTo(m[0] * k + xs, m[1] * k + xs); ctx.moveTo(m[0] * k + xs, m[1] * k - xs); ctx.lineTo(m[0] * k - xs, m[1] * k + xs); ctx.stroke(); }
-  // ports descoberts: banderola i nom (només a la carta gran)
+  // ports descoberts: banderola i nom (només al mapa gran)
   for (const port of WORLD.ports) {
     const i = wrapIdx(Math.floor(port.y / TUNING.fogCell), G.fogN) * G.fogN + wrapIdx(Math.floor(port.x / TUNING.fogCell), G.fogN);
     if (!G.fog[i] && !(G.contracts || []).some(c => c.to === port.name)) continue;   // el destí d'un encàrrec el saps encara que no hi hagis estat
@@ -2124,7 +2172,7 @@ function drawChart(S, full) {
     ctx.beginPath(); ctx.arc(0, 0, 26, 0, TAU); ctx.stroke();
     for (let i = 0; i < 4; i++) { ctx.rotate(Math.PI / 2); ctx.beginPath(); ctx.moveTo(0, -30); ctx.lineTo(5, -5); ctx.lineTo(-5, -5); ctx.closePath(); ctx.fill(); }
     ctx.font = '700 12px Cinzel, Georgia, serif'; ctx.textAlign = 'center'; ctx.fillText('N', 0, -33); ctx.restore();
-    ctx.font = `700 ${S < 500 ? 16 : 22}px Cinzel, Georgia, serif`; ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(58,36,18,.85)'; ctx.fillText("Carta de l'Arxipèlag", 22, 36);
+    ctx.font = `700 ${S < 500 ? 16 : 22}px Cinzel, Georgia, serif`; ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(58,36,18,.85)'; ctx.fillText("Mapa de l'Arxipèlag", 22, 36);
     ctx.font = 'italic 14px "IM Fell English", Georgia, serif'; ctx.fillText(`Cartografiat: ${chartedPct()}%`, 22, 56);
     // botó de tancar: segell de lacre amb una creu, i un rètol a baix que diu com tornar al mar
     const bx = S - 38, by = 38, pulse = 1 + Math.sin(renderT * 3) * 0.04;
@@ -2577,6 +2625,7 @@ function drawRangeHints(p) {
 
 function drawFx(f) {
   const k = f.t / f.life;
+  if (f.type === 'ink') { ctx.fillStyle = `rgba(14,14,22,${0.55 * (1 - k)})`; ctx.beginPath(); ctx.arc(f.x, f.y, 14 + 34 * Math.sqrt(k), 0, TAU); ctx.fill(); return; }
   if (f.type === 'smoke') { ctx.fillStyle = `rgba(245,245,240,${0.75 * (1 - k)})`; ctx.beginPath(); ctx.arc(f.x, f.y, 8 + 20 * k, 0, TAU); ctx.fill(); }
   else if (f.type === 'splash') { ctx.strokeStyle = `rgba(255,255,255,${0.9 * (1 - k)})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(f.x, f.y, 3 + 16 * k, 0, TAU); ctx.stroke(); }
   else if (f.type === 'hit') {
@@ -2628,6 +2677,55 @@ function drawWreck(w) {
 }
 
 // Bèsties dibuixades a mà, sempre en moviment
+// Tauró, calamar i pop gegants, dibuixats com la resta: tinta fosca i colors de carta pintada
+function drawSeaCreature(b, T, ink) {
+  const r = b.r;
+  ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.strokeStyle = ink; ctx.lineWidth = 2;
+  if (b.type === 'tauro') {
+    const sw = Math.sin(T * 2.4) * 0.3;
+    ctx.save(); ctx.translate(-r * 1.1, 0); ctx.rotate(sw);   // cua en mitja lluna
+    ctx.fillStyle = '#5d6f78'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-r * 0.9, -r * 0.75); ctx.quadraticCurveTo(-r * 0.5, 0, -r * 0.9, r * 0.6); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
+    const g = ctx.createLinearGradient(0, -r * 0.5, 0, r * 0.5); g.addColorStop(0, '#7c8f98'); g.addColorStop(1, '#4c5d66');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(r * 1.4, 0); ctx.bezierCurveTo(r * 1.1, -r * 0.55, -r * 0.6, -r * 0.5, -r * 1.15, 0); ctx.bezierCurveTo(-r * 0.6, r * 0.5, r * 1.1, r * 0.55, r * 1.4, 0); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#4c5d66';
+    for (const sg of [-1, 1]) { ctx.beginPath(); ctx.moveTo(r * 0.4, sg * r * 0.35); ctx.lineTo(-r * 0.2, sg * r * (1.1 + Math.sin(T) * 0.08)); ctx.lineTo(-r * 0.05, sg * r * 0.3); ctx.closePath(); ctx.fill(); ctx.stroke(); }   // aletes pectorals
+    ctx.fillStyle = '#3a4950'; ctx.beginPath(); ctx.moveTo(r * 0.25, 0); ctx.lineTo(-r * 0.45, -r * 0.12); ctx.lineTo(-r * 0.35, r * 0.12); ctx.closePath(); ctx.fill(); ctx.stroke();   // aleta dorsal (vista de dalt)
+    ctx.fillStyle = ink; ctx.beginPath(); ctx.arc(r * 1.0, -r * 0.22, 2.2, 0, TAU); ctx.arc(r * 1.0, r * 0.22, 2.2, 0, TAU); ctx.fill();
+  } else if (b.type === 'calamar') {
+    const n = 8;
+    for (let i = 0; i < n; i++) {   // braços curts darrere
+      const off = (i / (n - 1) - 0.5) * r * 0.9, w = Math.sin(T * 3 + i) * r * 0.25;
+      ctx.strokeStyle = '#b5564a'; ctx.lineWidth = 3.4; ctx.beginPath(); ctx.moveTo(-r * 0.5, off * 0.6); ctx.quadraticCurveTo(-r * 1.1, off + w, -r * 1.6, off * 1.2 + w); ctx.stroke();
+    }
+    for (const sg of [-1, 1]) {   // dos tentacles llargs amb maça
+      const w = Math.sin(T * 2 + sg) * r * 0.4;
+      ctx.strokeStyle = '#a04a40'; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.moveTo(-r * 0.5, sg * r * 0.15); ctx.quadraticCurveTo(-r * 1.6, sg * r * 0.5 + w, -r * 2.5, sg * r * 0.35 + w); ctx.stroke();
+      ctx.fillStyle = '#a04a40'; ctx.beginPath(); ctx.ellipse(-r * 2.5, sg * r * 0.35 + w, 5, 3, 0, 0, TAU); ctx.fill();
+    }
+    ctx.strokeStyle = ink; ctx.lineWidth = 2;
+    const g = ctx.createLinearGradient(0, -r * 0.5, 0, r * 0.5); g.addColorStop(0, '#e0907a'); g.addColorStop(1, '#a9503f');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(r * 1.3, 0); ctx.quadraticCurveTo(r * 0.6, -r * 0.55, -r * 0.55, -r * 0.42); ctx.lineTo(-r * 0.55, r * 0.42); ctx.quadraticCurveTo(r * 0.6, r * 0.55, r * 1.3, 0); ctx.fill(); ctx.stroke();   // mantell
+    ctx.fillStyle = '#c2675a'; for (const sg of [-1, 1]) { ctx.beginPath(); ctx.moveTo(r * 1.25, 0); ctx.lineTo(r * 0.75, sg * r * 0.75); ctx.lineTo(r * 0.55, sg * r * 0.3); ctx.closePath(); ctx.fill(); ctx.stroke(); }   // aletes
+    ctx.fillStyle = 'rgba(120,30,30,.45)'; for (let i = 0; i < 6; i++) { ctx.beginPath(); ctx.arc(r * (0.9 - i * 0.25), (i % 2 ? 1 : -1) * r * 0.15, 2.4, 0, TAU); ctx.fill(); }
+    ctx.fillStyle = '#f6efd8'; ctx.beginPath(); ctx.arc(-r * 0.35, -r * 0.3, 4, 0, TAU); ctx.arc(-r * 0.35, r * 0.3, 4, 0, TAU); ctx.fill(); ctx.fillStyle = ink; ctx.beginPath(); ctx.arc(-r * 0.32, -r * 0.3, 2, 0, TAU); ctx.arc(-r * 0.32, r * 0.3, 2, 0, TAU); ctx.fill();
+  } else {   // pop: cap rodó i vuit braços que s'enrotllen
+    for (let i = 0; i < 8; i++) {
+      const a = Math.PI + (i / 7 - 0.5) * 2.6, w = Math.sin(T * 1.6 + i * 0.9);
+      const x1 = Math.cos(a) * r * 1.1, y1 = Math.sin(a) * r * 1.1, x2 = Math.cos(a + w * 0.5) * r * 2.0, y2 = Math.sin(a + w * 0.5) * r * 2.0;
+      ctx.strokeStyle = ink; ctx.lineWidth = 7.5; ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(x1, y1, x2, y2); ctx.stroke();
+      ctx.strokeStyle = '#b4402f'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(x1, y1, x2, y2); ctx.stroke();
+      ctx.strokeStyle = '#b4402f'; ctx.lineWidth = 3.2; ctx.beginPath(); ctx.arc(x2 + Math.cos(a) * 3, y2 + Math.sin(a) * 3, 4, a, a + 4.2 * (w > 0 ? 1 : -1), w < 0); ctx.stroke();   // punta enrotllada
+      ctx.fillStyle = '#f3d3b0'; for (let k = 1; k < 4; k++) { const t = k / 4; ctx.beginPath(); ctx.arc((1 - t) * (1 - t) * 0 + 2 * (1 - t) * t * x1 + t * t * x2, 2 * (1 - t) * t * y1 + t * t * y2, 1.4, 0, TAU); ctx.fill(); }   // ventoses
+    }
+    ctx.strokeStyle = ink; ctx.lineWidth = 2;
+    const g = ctx.createRadialGradient(r * 0.2, -r * 0.2, 2, 0, 0, r); g.addColorStop(0, '#e06a4e'); g.addColorStop(1, '#9c3324');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(r * 0.15, 0, r * 0.95, r * 0.8, 0, 0, TAU); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = 'rgba(255,220,190,.35)'; for (let i = 0; i < 5; i++) { ctx.beginPath(); ctx.arc(r * 0.5 - i * r * 0.2, Math.sin(i * 2.1) * r * 0.4, 2.6, 0, TAU); ctx.fill(); }
+    ctx.fillStyle = '#f1cf6a'; ctx.beginPath(); ctx.ellipse(-r * 0.4, -r * 0.42, 4.5, 3.2, 0, 0, TAU); ctx.ellipse(-r * 0.4, r * 0.42, 4.5, 3.2, 0, 0, TAU); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = ink; ctx.fillRect(-r * 0.43, -r * 0.42 - 0.8, 6, 1.8); ctx.fillRect(-r * 0.43, r * 0.42 - 0.8, 6, 1.8);   // pupil·la horitzontal
+  }
+}
+
 function drawBeast(b) {
   const T = renderT * (1.5 + b.speed / 60) + b.id;
   if (b.submerged) {   // sota l'aigua: només una ombra fosca i bombolles
@@ -2635,7 +2733,8 @@ function drawBeast(b) {
   }
   ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.angle);
   const ink = '#14282c';
-  if (b.type === 'balena') {
+  if (b.type === 'tauro' || b.type === 'calamar' || b.type === 'pop') drawSeaCreature(b, T, ink);
+  else if (b.type === 'balena') {
     const L = b.r * 2.6, W = b.r * 0.95, tail = Math.sin(T * 1.2) * 0.35;
     // cua amb aletes
     ctx.save(); ctx.translate(-L * 0.42, 0); ctx.rotate(tail);
@@ -2717,6 +2816,12 @@ function drawFlotsam(f) {
     ctx.fillStyle = '#b3473a'; ctx.beginPath(); ctx.ellipse(0, 0, 10, 7, 0.3, 0, TAU); ctx.fill(); ctx.stroke();
     ctx.fillStyle = '#e8b9a0'; ctx.beginPath(); ctx.ellipse(-2, -1, 5, 3, 0.3, 0, TAU); ctx.fill();
     ctx.fillStyle = '#efe6d2'; ctx.fillRect(8, -2, 8, 4); ctx.beginPath(); ctx.arc(16, -2.5, 2.4, 0, TAU); ctx.arc(16, 2.5, 2.4, 0, TAU); ctx.fill();
+  } else if (f.good === 'tinta') {   // gerra de tinta tapada amb suro
+    ctx.fillStyle = '#23232e'; ctx.beginPath(); ctx.ellipse(0, 2, 7, 8, 0, 0, TAU); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#b8792e'; ctx.fillRect(-3, -9, 6, 5); ctx.strokeRect(-3, -9, 6, 5);
+    ctx.fillStyle = 'rgba(255,255,255,.3)'; ctx.beginPath(); ctx.arc(-2.5, 0, 2, 0, TAU); ctx.fill();
+  } else if (f.good === 'aletes') {   // aleta de tauró
+    ctx.fillStyle = '#5d6f78'; ctx.beginPath(); ctx.moveTo(-9, 6); ctx.quadraticCurveTo(-2, -2, 4, -10); ctx.quadraticCurveTo(3, 0, 9, 6); ctx.closePath(); ctx.fill(); ctx.stroke();
   } else if (f.good === 'escates') {   // feix d'escates verdoses
     for (let i = 0; i < 3; i++) { ctx.fillStyle = i % 2 ? '#5f9a6a' : '#8fbf6a'; ctx.beginPath(); ctx.ellipse(-5 + i * 5, (i - 1) * 3, 6, 4, 0.5, 0, TAU); ctx.fill(); ctx.stroke(); }
   } else if (f.good === 'rom' || f.good === 'polvora' || f.good === 'oli') {   // barril
@@ -2787,7 +2892,7 @@ function drawMinimap(W, H) {
   const n = (G.pieces || []).filter(Boolean).length;
   ctx.font = '700 11px Cinzel, Georgia, serif'; ctx.textAlign = 'center';
   ctx.fillStyle = 'rgba(22,32,34,.88)'; roundRect(ctx, m / 2 - 24, m + 6, 48, 16, 8); ctx.fill(); ctx.strokeStyle = '#c9a24a'; ctx.lineWidth = 1; ctx.stroke();
-  ctx.fillStyle = '#f1dfb4'; ctx.fillText(`Carta ${n}/9`, m / 2, m + 18);
+  ctx.fillStyle = '#f1dfb4'; ctx.fillText(`Mapa ${n}/9`, m / 2, m + 18);
   ctx.restore();
 }
 
@@ -2822,6 +2927,9 @@ const bar = (v, max, cls = '') => `<div class="bar ${cls}"><i style="width:${cla
 
 const BEAST_SVG = {
   balena: '<svg viewBox="0 0 44 28"><ellipse cx="24" cy="15" rx="15" ry="8" fill="#6f9aa3"/><path d="M10 15L2 8l2 7-2 7z" fill="#6f9aa3"/><path d="M30 7q-2-6 3-7" stroke="#cfe3e6" stroke-width="2" fill="none"/><circle cx="33" cy="13" r="1.6" fill="#14282c"/></svg>',
+  tauro: '<svg viewBox="0 0 44 28"><path d="M6 22q10-6 16-20 2 12 16 20z" fill="#7c8f98"/><path d="M2 23h40" stroke="#cfe3e6" stroke-width="2"/></svg>',
+  calamar: '<svg viewBox="0 0 44 28"><path d="M40 14q-8-9-20-6v12q12 3 20-6z" fill="#e0907a"/><path d="M20 10q-8 0-16-4M20 14H2M20 18q-8 0-16 4" stroke="#b5564a" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>',
+  pop: '<svg viewBox="0 0 44 28"><ellipse cx="22" cy="10" rx="9" ry="8" fill="#c94f38"/><path d="M14 14q-6 6-10 4M18 17q-2 8-6 9M26 17q2 8 6 9M30 14q6 6 10 4" stroke="#b4402f" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="19" cy="9" r="1.6" fill="#f1cf6a"/><circle cx="25" cy="9" r="1.6" fill="#f1cf6a"/></svg>',
   serp: '<svg viewBox="0 0 44 28"><path d="M3 18q5-12 10 0t10 0 10 0" stroke="#5fa06a" stroke-width="4.5" fill="none" stroke-linecap="round"/><circle cx="37" cy="17" r="5" fill="#5fa06a"/><circle cx="38.5" cy="15.5" r="1.3" fill="#f1cf6a"/></svg>',
 };
 // Estrella del renom: cada 100 de renom és un nivell; cada quart (25) l'estrella canvia de color i creix
@@ -2870,10 +2978,10 @@ function updateHUD() {
   { const cl = document.getElementById('contractList'), list = [...(G.contracts || [])].sort((a, b) => a.deadline - b.deadline);
     const html = list.map(c => { const left = c.deadline - G.time; return `<span class="crow ${left <= 0 ? 'late' : left < 45 ? 'soon' : ''}"><i class="crate"></i>${esc(c.to)} <b>${left > 0 ? `${Math.floor(left / 60)}:${String(Math.floor(left % 60)).padStart(2, '0')}` : 'tard'}</b></span>`; }).join('');
     if (cl._h !== html) { cl._h = html; cl.innerHTML = html; cl.hidden = !list.length; } }
-  { const k = G.beastKills || {}, chip = document.getElementById('beastChip'), key = `${k.balena || 0}/${k.serp || 0}`;
+  { const k = G.beastKills || {}, chip = document.getElementById('beastChip'), kinds = Object.keys(BEASTS).filter(t => k[t]), key = kinds.map(t => t + k[t]).join('/');
     if (chip._k !== key) {
-      chip.hidden = !(k.balena || k.serp);
-      chip.innerHTML = `${BEAST_SVG.balena}<span>${k.balena || 0}</span>${BEAST_SVG.serp}<span>${k.serp || 0}</span>`;
+      chip.hidden = !kinds.length;
+      chip.innerHTML = kinds.map(t => `<span class="bt" title="${SHIP_TYPES[t].label}">${BEAST_SVG[t]}${k[t]}</span>`).join('');
       if (chip._k != null) { chip.classList.remove('pop'); void chip.offsetWidth; chip.classList.add('pop'); }
       chip._k = key;
     } }
@@ -2896,7 +3004,7 @@ function updateHUD() {
       ${row('Munició', TUNING.shot[p.ammo].short)}
       ${row('Maniobra', G.braking ? 'Frenant' : sailName(G.sailSet))}
       ${row('Perill', seaPhase(difficulty(G)), difficulty(G), difficulty(G) >= 0.6 ? 'warn' : '')}
-      ${row('Bèsties', `${(G.beastKills || {}).balena || 0} balenes · ${(G.beastKills || {}).serp || 0} serps`)}
+      ${row('Bèsties', Object.keys(BEASTS).filter(t => (G.beastKills || {})[t]).map(t => `${G.beastKills[t]} ${SHIP_TYPES[t].label.split(' ')[0].toLowerCase()}`).join(' · ') || 'cap')}
       ${(G.contracts || []).map(c => { const left = c.deadline - G.time; return row(`📦 ${c.qty} ${goodName(c.good).toLowerCase()} → ${c.to}`, left > 0 ? `${Math.floor(left / 60)}:${String(Math.floor(left % 60)).padStart(2, '0')}` : 'tard', null, left <= 0 ? 'warn' : ''); }).join('')}`;
     if (html !== el.logbook._h) { el.logbook.innerHTML = html; el.logbook._h = html; }
   }
@@ -2954,7 +3062,7 @@ function showIntro() {
   G.mode = 'intro';
   const L = G.legacy, sv = readSave();
   const legacyLine = L.captains > 0
-    ? `<p class="legacy">Ets el capità número ${G.captainNo}. Hereves les cartes dels teus predecessors (${chartedPct()}% de l'arxipèlag) i ${Math.min(400, L.renown * 2)} doblons del seu renom.</p>` : '';
+    ? `<p class="legacy">Ets el capità número ${G.captainNo}. Hereves els mapes dels teus predecessors (${chartedPct()}% de l'arxipèlag) i ${Math.min(400, L.renown * 2)} doblons del seu renom.</p>` : '';
   openModal(`
     <div class="ribbon"><h1>Patent de Cors</h1></div>
     <p class="sub">Llei o bandera negra <span class="ver">v${GAME_VERSION}</span></p>
@@ -2997,16 +3105,16 @@ function showHelp() {
       ${row('<svg class="swatch wind" viewBox="-50 -50 100 100" aria-hidden="true"><circle r="46" fill="#ecdcb4" stroke="#6e4b10" stroke-width="5"/><g fill="#8a6a34" opacity=".6"><path d="M0-34 5-5 34 0 5 5 0 34-5 5-34 0-5-5z"/></g><path d="M0-44 6-33-6-33z" fill="#e7c262" stroke="#3a2412" stroke-width="2"/><g transform="rotate(35)"><path d="M-30 0 Q-10-6 16-4 L16-11 38 0 16 11 16 4 Q-10 6-30 0z" fill="#f4f6f2" stroke="#1d3b40" stroke-width="3" stroke-linejoin="round"/></g><circle r="5" fill="#3a2412"/></svg>', '<b>Rosa dels vents:</b> la fletxa blanca mostra cap on bufa el vent i el triangle daurat, el teu rumb. Com més ràpid i millor aprofites el vent, més gran es fa; de cara al vent s\'encongeix. El % és l\'aprofitament de la vela; de través és com vas més ràpid.')}
       ${row(helpIcon('hull'), '<b>Salut del buc:</b> és el rètol del teu títol, a dalt al centre («Corsari de Valdor · 100/100»). S\'omple de verd, groc o vermell. Per sota d\'un terç la pantalla batega en vermell: torna a port a reparar.')}
       ${row(helpIcon('book'), '<b>Quadern de bitàcora</b> (<kbd>Q</kbd> o clic al títol): tripulació, moral, bodega, infàmia, veles, munició i maniobra.')}
-      ${row(helpIcon('chart'), '<b>Carta pirata</b> (a dalt a l\'esquerra): només hi surt el que has navegat; la línia vermella és la teva ruta i les creus, els naufragis. Les bèsties marines hi queden marcades on les vas veure per última vegada. Clica-la o <kbd>C</kbd> per desplegar-la. El mar no té vores: si surts per un costat, entres per l\'altre.')}
+      ${row(helpIcon('chart'), '<b>Mapa pirata</b> (a dalt a l\'esquerra): només hi surt el que has navegat; la línia vermella és la teva ruta i les creus, els naufragis. Les bèsties marines hi queden marcades on les vas veure per última vegada. Clica\'l o <kbd>C</kbd> per desplegar-lo. El mar no té vores: si surts per un costat, entres per l\'altre.')}
       ${row(helpIcon('loot'), '<b>Etiqueta de botí:</b> els doblons que porta cada vaixell. Com més gran i lluent, més ric. A sota, la barra del seu buc.')}
       ${row(helpIcon('ring'), '<b>Anell vermell:</b> vaixell enemic. Groc: neutral que ara és a tret pel foc lliure.')}
       ${row(helpIcon('port'), '<b>Cercle del port:</b> línia discontínua, és obert: entra-hi i atraques sol. Línia vermella gruixuda i seguida, és tancat (no et deixen entrar o és en runes).')}
-      ${row(helpIcon('chart'), '<b>Trossos de carta:</b> la carta té 9 trossos. Quan has navegat prou per una mar, n\'obtens el tros i +10 de renom. Amb els 9, carta completa i premi.')}
-      ${row(helpIcon('hull'), '<b>Naufragi:</b> si t\'enfonsen, el capità torna nàufrag al seu port amb una balandra nova. Perds la bodega, els encàrrecs, les millores i el 40 % dels doblons; conserves la carta, el renom i els amagatalls. Al tercer naufragi et retires.')}
-      ${row(helpIcon('port'), '<b>Encàrrecs</b> (pestanya del port): porta caixes segellades a un altre port i cobra. Ocupen bodega; el destí surt a la carta amb una caixa daurada. Si arribes fora de termini, cobres la meitat. Els ports tancats en pau t\'envien una barca només per als encàrrecs.')}
+      ${row(helpIcon('chart'), '<b>Trossos de mapa:</b> el mapa té 9 trossos. Quan has navegat prou per una mar, n\'obtens el tros i +10 de renom. Amb els 9, mapa complet i premi.')}
+      ${row(helpIcon('hull'), '<b>Naufragi:</b> si t\'enfonsen, el capità torna nàufrag al seu port amb una balandra nova. Perds la bodega, els encàrrecs, les millores i el 40 % dels doblons; conserves el mapa, el renom i els amagatalls. Al tercer naufragi et retires.')}
+      ${row(helpIcon('port'), '<b>Encàrrecs</b> (pestanya del port): porta caixes segellades a un altre port i cobra. Ocupen bodega; el destí surt al mapa amb una caixa daurada. Si arribes fora de termini, cobres la meitat. Els ports tancats en pau t\'envien una barca només per als encàrrecs.')}
       ${row(helpIcon('loot'), '<b>Naufragis:</b> el vaixell enfonsat deixa doblons, fusta (repara el buc), mercaderia i nàufrags agafats a un tauló. En passar-hi a prop el vaixell arria veles sol, ho recull i al cap de 5 segons torna a obrir-les (no ho fa amb un enemic a tocar). Els nàufrags s\'enrolen a la tripulació.')}
-      ${row(helpIcon('loot'), '<b>Amagatalls</b> (<kbd>T</kbd> o el cofre): a prop d\'una illa sense port pots enterrar mercaderia i doblons, i recuperar-los després. Surten amb una creu daurada a la carta.')}
-      ${row(helpIcon('ring'), '<b>Bèsties marines:</b> balenes gegants i serps de mar. La carn alimenta la tripulació (moral i algun home) i l\'oli o les escates es venen bé. La serp mossega si s\'acosta!')}
+      ${row(helpIcon('loot'), '<b>Amagatalls</b> (<kbd>T</kbd> o el cofre): a prop d\'una illa sense port pots enterrar mercaderia i doblons, i recuperar-los després. Surten amb una creu daurada al mapa.')}
+      ${row(helpIcon('ring'), '<b>Bèsties marines:</b> balenes, calamars, pops, taurons i serps de mar. La carn alimenta la tripulació, i l\'oli, la tinta, les aletes o les escates es venen bé. Compte: els taurons i les serps t\'empaiten i mosseguen, el pop s\'arrapa al buc i et frena, i el calamar fuig deixant un núvol de tinta.')}
       ${row(helpIcon('fort'), '<b>Forts:</b> també pots atacar els ports (no els de casa teva). El fort es defensa i, si el cremes, cau botí a l\'aigua, però la seva potència envia vaixells de guerra a per tu. Al cap d\'uns minuts el reconstrueixen.')}
     </div>
     <h3>Ratolí i teclat</h3>
@@ -3019,7 +3127,7 @@ function showHelp() {
       ${row('<kbd>Espai</kbd>', 'Foc manual. Els canons ja disparen sols quan tenen un enemic al costat i estan carregats.')}
       ${row('<kbd>F</kbd>', 'Atracar (també és automàtic en entrar al cercle del port).')}
       ${row('<kbd>Q</kbd>', 'Obre o tanca el quadern de bitàcora, sota el teu títol.')}
-      ${row('<kbd>I</kbd> · <kbd>C</kbd>', 'Instruccions · desplega la carta pirata.')}
+      ${row('<kbd>I</kbd> · <kbd>C</kbd>', 'Instruccions · desplega el mapa pirata.')}
       ${row('<kbd>M</kbd> · <kbd>P</kbd>', 'So · pausa. La càmera s\'apropa sola quan tens un vaixell a tocar i s\'allunya quan us separeu.')}
     </div>
     <h3>Mòbil</h3>
@@ -3037,7 +3145,7 @@ const TUT_STEPS = [
   { ev: 'steer', text: () => touchUI() ? '<b>Arrossega</b> el dit pel mar per girar el vaixell.' : 'Mou el <b>ratolí</b> (o A/D) per girar el vaixell.' },
   { ev: 'brake', text: () => touchUI() ? 'Mantén premut <b>Frena</b> per recollir veles i aturar-te.' : 'Mantén premuda la <b>S</b> per recollir veles i aturar-te.' },
   { ev: 'fire', text: () => touchUI() ? 'Toca el <b>canó vermell</b> per disparar.' : 'Prem <b>Espai</b> (o el canó vermell) per disparar.' },
-  { ev: 'chart', text: () => 'Obre la <b>carta</b>: toca el pergamí de dalt o prem C.' },
+  { ev: 'chart', text: () => 'Obre el <b>mapa</b>: toca el pergamí de dalt o prem C.' },
   { ev: 'port', text: () => 'Entra al <b>cercle discontinu</b> d\'un port per atracar.' },
   { ev: 'end', text: () => 'Llest, corsari! Les <b>instruccions</b> són al botó <b>i</b>.' },
 ];
@@ -3112,13 +3220,27 @@ function enterPort(port, limited) {
   if (!limited) { G.morale = clamp(G.morale + 5, 0, 100); missionEvent('visit', { port: port.name }); }
   const delivered = deliverContracts(G, port, G.time);
   for (const c of delivered) say(c.late ? `Encàrrec lliurat tard a ${port.name}: només et paguen ${c.paid} doblons.` : `Encàrrec lliurat a ${port.name}: +${c.paid} doblons i renom.`, c.late ? 'bad' : 'good');
-  if (delivered.length) playPickup('gold');
+  const paidNow = delivered.reduce((a, c) => a + c.paid, 0);
   for (const o of G.officers) if (o.present && o.loyalty < 30) {
     o.present = false;
     say(`${o.name} baixa a terra i no torna. Diu que un capità que no reparteix no és capità.`, 'bad');
   }
   renderPort();
+  if (paidNow > 0) payday(paidNow);
 }
+
+// cobrar un encàrrec: el comptador de doblons del port es fa gran, puja xifra a xifra i sonen monedes
+function payday(amount) {
+  const pill = document.querySelector('#modal .porthead .pill.gold'); if (!pill) return;
+  const b = pill.querySelector('b'), to = G.gold, from = to - amount, t0 = performance.now(), dur = 1300;
+  pill.classList.remove('payday'); void pill.offsetWidth; pill.classList.add('payday');
+  const plus = document.createElement('span'); plus.className = 'payplus'; plus.textContent = `+${fmt(amount)}`; pill.appendChild(plus);
+  const step = now => { const k = Math.min(1, (now - t0) / dur); if (b.isConnected) b.textContent = fmt(Math.round(from + (to - from) * (1 - Math.pow(1 - k, 3)))); if (k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+  setTimeout(() => { pill.classList.remove('payday'); plus.remove(); }, 2200);
+  playCoins(Math.min(14, 5 + Math.round(amount / 60)));
+}
+
 
 const ICONS = {
   cannon: '<svg viewBox="0 0 48 48"><rect x="6" y="18" width="30" height="12" rx="5" fill="#3b3f46"/><rect x="34" y="16" width="8" height="16" rx="3" fill="#2a2d33"/><circle cx="14" cy="34" r="7" fill="#7a4f2a" stroke="#4a2d16" stroke-width="2"/><circle cx="14" cy="34" r="2" fill="#4a2d16"/></svg>',
@@ -3194,7 +3316,7 @@ function renderPort(note = '') {
     <p class="meta">${FACTIONS[port.faction].name}. ${port.faction === 'boira' ? 'Aquí ningú pregunta de qui era la càrrega.' : `La teva reputació aquí: ${G.rep[port.faction]}.`}</p>
     ${note ? `<p class="note">${esc(note)}</p>` : ''}
     <div class="tabbody">${body}</div>
-    <div class="dock">${tabs}<button class="gbtn mapbtn" data-act="portMap">Carta</button>${G.portLimited ? '' : retire}<button class="gbtn green" data-act="sail">Salpa!</button></div>`, 'port');
+    <div class="dock">${tabs}<button class="gbtn mapbtn" data-act="portMap">Mapa</button>${G.portLimited ? '' : retire}<button class="gbtn green" data-act="sail">Salpa!</button></div>`, 'port');
   if (tab === 'drassana') drawShipPreview();
 }
 function drawShipPreview() {
@@ -3270,7 +3392,7 @@ function renderStash(note = '') {
       <td><button class="gbtn green" data-act="dig" data-g="${g.id}" ${hid && used < cap ? '' : 'disabled'}>Recupera</button></td></tr>`;
   }).join('') || '<tr><td colspan="5"><em>No portes res a la bodega per amagar.</em></td></tr>';
   openModal(`<div class="ribbon small"><h2>Amagatall</h2></div>
-    <p>Una cala amagada en una illa sense port. El que hi enterris t'esperarà, marcat amb una creu daurada a la carta.</p>
+    <p>Una cala amagada en una illa sense port. El que hi enterris t'esperarà, marcat amb una creu daurada al mapa.</p>
     <table class="market"><tr><th></th><th>A bord</th><th>Amagat</th><th></th><th></th></tr>${rows}</table>
     <div class="row2"><button class="gbtn orange" data-act="hideGold" ${G.gold >= 100 ? '' : 'disabled'}>Enterra 100 doblons</button>
     <button class="gbtn green" data-act="digGold" ${st.gold ? '' : 'disabled'}>Desenterra ${st.gold} doblons</button></div>
@@ -3306,7 +3428,7 @@ function endGame(won, text) {
     <p class="lede">${esc(text)}</p>
     <div class="stats"><div><b>${fmt(G.gold)}</b><span>doblons</span></div><div><b>${G.renown}</b><span>renom</span></div>
       <div><b>${chartedPct()}%</b><span>cartografiat</span></div><div><b>${mins} min</b><span>a la mar</span></div></div>
-    <p>El teu llegat passa al següent capità: les cartes que has dibuixat i ${Math.min(400, L.renown * 2)} doblons de renom acumulat.</p>
+    <p>El teu llegat passa al següent capità: els mapes que has dibuixat i ${Math.min(400, L.renown * 2)} doblons de renom acumulat.</p>
     <button class="gbtn green big" data-act="restart">Nou capità</button>`, 'end');
 }
 
@@ -3411,7 +3533,7 @@ function showBigNotice(title, sub, ms = 4000) {
   clearTimeout(n._t); n._t = setTimeout(() => { n.hidden = true; }, ms + 100);
 }
 // Naufragi: el capità no mor. Torna nàufrag a la seva illa i s'embarca en una balandra nova.
-// Perd la bodega, els encàrrecs, les millores i el 40 % dels doblons; conserva la carta, el renom i els amagatalls.
+// Perd la bodega, els encàrrecs, les millores i el 40 % dels doblons; conserval mapa, el renom i els amagatalls.
 // Al tercer naufragi es retira i entra el capità següent.
 const MAX_WRECKS = 3;
 function shipwrecked(s) {
@@ -3433,7 +3555,7 @@ function shipwrecked(s) {
     <p class="lede">${esc(s.text)}</p>
     <p class="lede">Però el capità sura agafat a un tauló i uns pescadors el tornen a <b>${esc(home.name)}</b>. Allà l'espera una balandra vella i uns quants valents.</p>
     <div class="stats"><div><b>−${fmt(lostGold)}</b><span>doblons perduts</span></div><div><b>${lostCargo}</b><span>caixes al fons</span></div><div><b>${'⚓'.repeat(left)}${'·'.repeat(G.shipwrecks)}</b><span>${left === 1 ? 'última oportunitat' : `${left} naufragis més i et retires`}</span></div></div>
-    <p class="meta">Conserves la carta, el renom, els oficials i els amagatalls. Les millores del vaixell s'han perdut amb ell.</p>
+    <p class="meta">Conserves el mapa, el renom, els oficials i els amagatalls. Les millores del vaixell s'han perdut amb ell.</p>
     <button class="gbtn green big" data-act="reembark">Torna't a embarcar</button>`, 'end');
   saveGame(false);
 }
@@ -3523,11 +3645,11 @@ function revealFog() {
     }
   if (changed) {
     buildFogCanvas(); missionEvent('explore');
-    for (const i of newPieces(G.fog, N, G.pieces)) {   // tros nou de la carta
+    for (const i of newPieces(G.fog, N, G.pieces)) {   // tros nou del mapa
       G.pieces[i] = true; G.renown += 10; G.pieceFlash = { i, t: G.time };
       const n = G.pieces.filter(Boolean).length;
-      say(`Tros de carta ${n}/9: ja coneixes la mar ${PIECE_NAMES[i]}. +10 de renom.`, 'good');
-      if (n === 9) { G.renown += 40; G.gold += 300; say('Carta completa! Has navegat per tots els mars de l\'arxipèlag: +40 de renom i 300 doblons.', 'good'); }
+      say(`Tros de mapa ${n}/9: ja coneixes la mar ${PIECE_NAMES[i]}. +10 de renom.`, 'good');
+      if (n === 9) { G.renown += 40; G.gold += 300; say('Mapa complet! Has navegat per tots els mars de l\'arxipèlag: +40 de renom i 300 doblons.', 'good'); }
     }
   }
 }
@@ -3603,7 +3725,7 @@ function update(dt) {
   // si perds homes, el quadern de bitàcora es desplega i es fa gran uns segons
   if (G.lastCrew != null && p.crew < G.lastCrew) G.logAlertUntil = G.time + 3.5;
   G.lastCrew = p.crew;
-  // ruta per a la carta: un punt cada 120 px navegats
+  // ruta per al mapa: un punt cada 120 px navegats
   { const lr = G.route[G.route.length - 1], S = WORLD.size, mx = wrapIdx(p.x, S), my = wrapIdx(p.y, S);
     if (!lr || Math.hypot(wrapD(lr[0] - mx, S), wrapD(lr[1] - my, S)) > 120) { G.route.push([mx, my]); if (G.route.length > 900) G.route.splice(0, 2); } }
   // càmera: s'apropa sola quan un vaixell és a tocar i s'allunya quan es separen
@@ -3737,7 +3859,7 @@ function setBrake(on) {
 // el clic esquerre activa o atura el foc lliure i el dret canvia de munició.
 canvas.addEventListener('contextmenu', e => e.preventDefault());
 canvas.addEventListener('pointerdown', e => {
-  // clic a la carta: la desplega o la plega
+  // clic al mapa: la desplega o la plega
   if (G.mode === 'port' && G.bigMap) { closePortMap(); e.preventDefault(); return; }
   if (G.mode === 'sea' && (G.bigMap || (e.clientX >= MINI.x && e.clientX <= MINI.x + MINI.m && e.clientY >= MINI.y && e.clientY <= MINI.y + MINI.m))) { G.bigMap = !G.bigMap; e.preventDefault(); return; }
   if (e.pointerType === 'mouse') {
