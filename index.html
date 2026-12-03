@@ -448,6 +448,13 @@ kbd{background:#f6ecd2;color:var(--ink);border:1px solid #8a6a34;box-shadow:0 2p
 @media (max-width:700px){#contractList{align-items:flex-start}}
 
 #beastChip .bt{display:inline-flex;align-items:center;gap:2px}
+
+/* cobrar un encàrrec al port */
+.porthead .pill.gold{position:relative;transform-origin:right center;margin-left:auto}
+.pill.gold.payday{animation:payday 2.1s ease-out;z-index:3}
+@keyframes payday{0%{transform:scale(1)}12%{transform:scale(1.9);box-shadow:0 0 0 3px rgba(241,207,106,.9),0 0 26px 8px rgba(241,207,106,.75)}70%{transform:scale(1.7);box-shadow:0 0 0 2px rgba(241,207,106,.8),0 0 18px 5px rgba(241,207,106,.5)}100%{transform:scale(1)}}
+.payplus{position:absolute;right:0;top:100%;font:700 17px 'Cinzel',Georgia,serif;color:#f1cf6a;text-shadow:0 1px 2px #000,0 0 8px rgba(0,0,0,.6);white-space:nowrap;animation:payplus 2.1s ease-out forwards;pointer-events:none}
+@keyframes payplus{0%{opacity:0;transform:translateY(-6px)}15%{opacity:1;transform:translateY(4px)}75%{opacity:1}100%{opacity:0;transform:translateY(-14px)}}
 </style>
 <div id="app">
   <canvas id="sea" aria-label="Mar de l'arxipèlag"></canvas>
@@ -495,7 +502,7 @@ kbd{background:#f6ecd2;color:var(--ink);border:1px solid #8a6a34;box-shadow:0 2p
 </div>
 <script>(function(){'use strict';
 // ---- 00-config.js ----
-const GAME_VERSION = '0.31';   // es mostra petit a la pantalla d'inici
+const GAME_VERSION = '0.32';   // es mostra petit a la pantalla d'inici
 // Valors ajustables del joc. Tot el que sigui "afinar" va aquí.
 const TUNING = {
   worldSize: 4200,
@@ -1466,6 +1473,20 @@ function playPickup(kind) {
   o.frequency.setValueAtTime(kind === 'gold' ? 1320 : kind === 'castaway' ? 660 : 520, t); o.frequency.exponentialRampToValueAtTime(up ? (kind === 'gold' ? 1980 : 990) : 380, t + 0.12);
   g.gain.setValueAtTime(0.12, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
   o.connect(g).connect(audioCtx.destination); o.start(t); o.stop(t + 0.26);
+}
+
+// pluja de monedes: dringadissa metàl·lica (parells de parcials inharmònics) amb temps irregulars
+function playCoins(n) {
+  if (!audioCtx || G.muted) return;
+  const t0 = audioCtx.currentTime;
+  for (let i = 0; i < n; i++) {
+    const t = t0 + i * 0.07 + Math.random() * 0.05, f = 2300 + Math.random() * 1600, v = 0.07 * (1 - i / (n * 1.6));
+    for (const [mul, gv, d] of [[1, 1, 0.22], [2.76, 0.5, 0.12], [5.4, 0.25, 0.07]]) {
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(f * mul, t);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v * gv, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+      o.connect(g).connect(audioCtx.destination); o.start(t); o.stop(t + d + 0.02);
+    }
+  }
 }
 
 function onSunk(ship) {
@@ -3199,13 +3220,27 @@ function enterPort(port, limited) {
   if (!limited) { G.morale = clamp(G.morale + 5, 0, 100); missionEvent('visit', { port: port.name }); }
   const delivered = deliverContracts(G, port, G.time);
   for (const c of delivered) say(c.late ? `Encàrrec lliurat tard a ${port.name}: només et paguen ${c.paid} doblons.` : `Encàrrec lliurat a ${port.name}: +${c.paid} doblons i renom.`, c.late ? 'bad' : 'good');
-  if (delivered.length) playPickup('gold');
+  const paidNow = delivered.reduce((a, c) => a + c.paid, 0);
   for (const o of G.officers) if (o.present && o.loyalty < 30) {
     o.present = false;
     say(`${o.name} baixa a terra i no torna. Diu que un capità que no reparteix no és capità.`, 'bad');
   }
   renderPort();
+  if (paidNow > 0) payday(paidNow);
 }
+
+// cobrar un encàrrec: el comptador de doblons del port es fa gran, puja xifra a xifra i sonen monedes
+function payday(amount) {
+  const pill = document.querySelector('#modal .porthead .pill.gold'); if (!pill) return;
+  const b = pill.querySelector('b'), to = G.gold, from = to - amount, t0 = performance.now(), dur = 1300;
+  pill.classList.remove('payday'); void pill.offsetWidth; pill.classList.add('payday');
+  const plus = document.createElement('span'); plus.className = 'payplus'; plus.textContent = `+${fmt(amount)}`; pill.appendChild(plus);
+  const step = now => { const k = Math.min(1, (now - t0) / dur); if (b.isConnected) b.textContent = fmt(Math.round(from + (to - from) * (1 - Math.pow(1 - k, 3)))); if (k < 1) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+  setTimeout(() => { pill.classList.remove('payday'); plus.remove(); }, 2200);
+  playCoins(Math.min(14, 5 + Math.round(amount / 60)));
+}
+
 
 const ICONS = {
   cannon: '<svg viewBox="0 0 48 48"><rect x="6" y="18" width="30" height="12" rx="5" fill="#3b3f46"/><rect x="34" y="16" width="8" height="16" rx="3" fill="#2a2d33"/><circle cx="14" cy="34" r="7" fill="#7a4f2a" stroke="#4a2d16" stroke-width="2"/><circle cx="14" cy="34" r="2" fill="#4a2d16"/></svg>',
