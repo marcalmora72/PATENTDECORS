@@ -495,7 +495,7 @@ kbd{background:#f6ecd2;color:var(--ink);border:1px solid #8a6a34;box-shadow:0 2p
 </div>
 <script>(function(){'use strict';
 // ---- 00-config.js ----
-const GAME_VERSION = '0.30';   // es mostra petit a la pantalla d'inici
+const GAME_VERSION = '0.31';   // es mostra petit a la pantalla d'inici
 // Valors ajustables del joc. Tot el que sigui "afinar" va aquí.
 const TUNING = {
   worldSize: 4200,
@@ -1173,7 +1173,7 @@ function updateBeast(b, dt) {
   if (!b.submerged && b.diveT <= 0) { b.submerged = true; b.diveT = 4 + Math.random() * 3.5; addFx('splash', b.x, b.y, 1.1); }
   else if (b.submerged && b.diveT <= 0) { b.submerged = false; b.diveT = 14 + Math.random() * 16; addFx('splash', b.x, b.y, 1.3); }
   if (!b.submerged && b.hitByPlayer && b.lastHurt && G.time - b.lastHurt < 0.2 && Math.random() < 0.25) b.diveT = 0;   // ferida, se submergeix
-  if (d < TUNING.visionRadius && !b.submerged) {   // l'apunta a la carta: últim lloc on s'ha vist
+  if (d < TUNING.visionRadius && !b.submerged) {   // l'apunta al mapa: últim lloc on s'ha vist
     G.beastSeen = G.beastSeen || {};
     G.beastSeen[b.id] = { x: wrapIdx(b.x, WORLD.size), y: wrapIdx(b.y, WORLD.size), type: b.type, t: G.time };
   }
@@ -2015,7 +2015,7 @@ function rebuildChart(S) {
   eg.addColorStop(0, 'rgba(90,50,15,0)'); eg.addColorStop(1, 'rgba(90,50,15,.55)'); g.fillStyle = eg; g.fillRect(0, 0, S, S);
   chartMasked = c; chartDirty = false;
 }
-// Trossos de la carta: els que falten són pergamí en blanc; les juntes fan forma de trencaclosques
+// Trossos del mapa: els que falten són pergamí en blanc; les juntes fan forma de trencaclosques
 function jigsawEdge(x0, y0, x1, y1, seed) {
   const dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy), nx = -dy / L, ny = dx / L, sg = seed % 2 ? 1 : -1, k = L * 0.12 * sg;
   const P = (t, o) => [x0 + dx * t + nx * o, y0 + dy * t + ny * o];
@@ -2043,7 +2043,7 @@ function drawPuzzle(S, full) {
     ctx.strokeStyle = `rgba(226,184,80,${a})`; ctx.lineWidth = full ? 5 : 3; ctx.strokeRect(x + 2, y + 2, c - 4, c - 4);
   }
 }
-// Silueta de bèstia a la carta: balena (llom i cua) o serp (ziga-zaga), amb el temps des que la vas veure
+// Silueta de bèstia al mapa: balena (llom i cua) o serp (ziga-zaga), amb el temps des que la vas veure
 function drawBeastGlyph(x, y, type, full, alpha, age) {
   const z = full ? 1.6 : 0.95;
   ctx.save(); ctx.globalAlpha = alpha; ctx.translate(x, y); ctx.scale(z, z);
@@ -2101,7 +2101,7 @@ function drawChart(S, full) {
   ctx.strokeStyle = '#8e1f16'; ctx.lineWidth = full ? 3 : 2; ctx.lineCap = 'round';
   const xs = full ? 6 : 3.2;
   for (const m0 of (G.marks || [])) { const m = [M(m0[0]), M(m0[1])]; ctx.beginPath(); ctx.moveTo(m[0] * k - xs, m[1] * k - xs); ctx.lineTo(m[0] * k + xs, m[1] * k + xs); ctx.moveTo(m[0] * k + xs, m[1] * k - xs); ctx.lineTo(m[0] * k - xs, m[1] * k + xs); ctx.stroke(); }
-  // ports descoberts: banderola i nom (només a la carta gran)
+  // ports descoberts: banderola i nom (només al mapa gran)
   for (const port of WORLD.ports) {
     const i = wrapIdx(Math.floor(port.y / TUNING.fogCell), G.fogN) * G.fogN + wrapIdx(Math.floor(port.x / TUNING.fogCell), G.fogN);
     if (!G.fog[i] && !(G.contracts || []).some(c => c.to === port.name)) continue;   // el destí d'un encàrrec el saps encara que no hi hagis estat
@@ -2151,7 +2151,7 @@ function drawChart(S, full) {
     ctx.beginPath(); ctx.arc(0, 0, 26, 0, TAU); ctx.stroke();
     for (let i = 0; i < 4; i++) { ctx.rotate(Math.PI / 2); ctx.beginPath(); ctx.moveTo(0, -30); ctx.lineTo(5, -5); ctx.lineTo(-5, -5); ctx.closePath(); ctx.fill(); }
     ctx.font = '700 12px Cinzel, Georgia, serif'; ctx.textAlign = 'center'; ctx.fillText('N', 0, -33); ctx.restore();
-    ctx.font = `700 ${S < 500 ? 16 : 22}px Cinzel, Georgia, serif`; ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(58,36,18,.85)'; ctx.fillText("Carta de l'Arxipèlag", 22, 36);
+    ctx.font = `700 ${S < 500 ? 16 : 22}px Cinzel, Georgia, serif`; ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(58,36,18,.85)'; ctx.fillText("Mapa de l'Arxipèlag", 22, 36);
     ctx.font = 'italic 14px "IM Fell English", Georgia, serif'; ctx.fillText(`Cartografiat: ${chartedPct()}%`, 22, 56);
     // botó de tancar: segell de lacre amb una creu, i un rètol a baix que diu com tornar al mar
     const bx = S - 38, by = 38, pulse = 1 + Math.sin(renderT * 3) * 0.04;
@@ -2871,7 +2871,7 @@ function drawMinimap(W, H) {
   const n = (G.pieces || []).filter(Boolean).length;
   ctx.font = '700 11px Cinzel, Georgia, serif'; ctx.textAlign = 'center';
   ctx.fillStyle = 'rgba(22,32,34,.88)'; roundRect(ctx, m / 2 - 24, m + 6, 48, 16, 8); ctx.fill(); ctx.strokeStyle = '#c9a24a'; ctx.lineWidth = 1; ctx.stroke();
-  ctx.fillStyle = '#f1dfb4'; ctx.fillText(`Carta ${n}/9`, m / 2, m + 18);
+  ctx.fillStyle = '#f1dfb4'; ctx.fillText(`Mapa ${n}/9`, m / 2, m + 18);
   ctx.restore();
 }
 
@@ -3041,7 +3041,7 @@ function showIntro() {
   G.mode = 'intro';
   const L = G.legacy, sv = readSave();
   const legacyLine = L.captains > 0
-    ? `<p class="legacy">Ets el capità número ${G.captainNo}. Hereves les cartes dels teus predecessors (${chartedPct()}% de l'arxipèlag) i ${Math.min(400, L.renown * 2)} doblons del seu renom.</p>` : '';
+    ? `<p class="legacy">Ets el capità número ${G.captainNo}. Hereves els mapes dels teus predecessors (${chartedPct()}% de l'arxipèlag) i ${Math.min(400, L.renown * 2)} doblons del seu renom.</p>` : '';
   openModal(`
     <div class="ribbon"><h1>Patent de Cors</h1></div>
     <p class="sub">Llei o bandera negra <span class="ver">v${GAME_VERSION}</span></p>
@@ -3084,15 +3084,15 @@ function showHelp() {
       ${row('<svg class="swatch wind" viewBox="-50 -50 100 100" aria-hidden="true"><circle r="46" fill="#ecdcb4" stroke="#6e4b10" stroke-width="5"/><g fill="#8a6a34" opacity=".6"><path d="M0-34 5-5 34 0 5 5 0 34-5 5-34 0-5-5z"/></g><path d="M0-44 6-33-6-33z" fill="#e7c262" stroke="#3a2412" stroke-width="2"/><g transform="rotate(35)"><path d="M-30 0 Q-10-6 16-4 L16-11 38 0 16 11 16 4 Q-10 6-30 0z" fill="#f4f6f2" stroke="#1d3b40" stroke-width="3" stroke-linejoin="round"/></g><circle r="5" fill="#3a2412"/></svg>', '<b>Rosa dels vents:</b> la fletxa blanca mostra cap on bufa el vent i el triangle daurat, el teu rumb. Com més ràpid i millor aprofites el vent, més gran es fa; de cara al vent s\'encongeix. El % és l\'aprofitament de la vela; de través és com vas més ràpid.')}
       ${row(helpIcon('hull'), '<b>Salut del buc:</b> és el rètol del teu títol, a dalt al centre («Corsari de Valdor · 100/100»). S\'omple de verd, groc o vermell. Per sota d\'un terç la pantalla batega en vermell: torna a port a reparar.')}
       ${row(helpIcon('book'), '<b>Quadern de bitàcora</b> (<kbd>Q</kbd> o clic al títol): tripulació, moral, bodega, infàmia, veles, munició i maniobra.')}
-      ${row(helpIcon('chart'), '<b>Carta pirata</b> (a dalt a l\'esquerra): només hi surt el que has navegat; la línia vermella és la teva ruta i les creus, els naufragis. Les bèsties marines hi queden marcades on les vas veure per última vegada. Clica-la o <kbd>C</kbd> per desplegar-la. El mar no té vores: si surts per un costat, entres per l\'altre.')}
+      ${row(helpIcon('chart'), '<b>Mapa pirata</b> (a dalt a l\'esquerra): només hi surt el que has navegat; la línia vermella és la teva ruta i les creus, els naufragis. Les bèsties marines hi queden marcades on les vas veure per última vegada. Clica\'l o <kbd>C</kbd> per desplegar-lo. El mar no té vores: si surts per un costat, entres per l\'altre.')}
       ${row(helpIcon('loot'), '<b>Etiqueta de botí:</b> els doblons que porta cada vaixell. Com més gran i lluent, més ric. A sota, la barra del seu buc.')}
       ${row(helpIcon('ring'), '<b>Anell vermell:</b> vaixell enemic. Groc: neutral que ara és a tret pel foc lliure.')}
       ${row(helpIcon('port'), '<b>Cercle del port:</b> línia discontínua, és obert: entra-hi i atraques sol. Línia vermella gruixuda i seguida, és tancat (no et deixen entrar o és en runes).')}
-      ${row(helpIcon('chart'), '<b>Trossos de carta:</b> la carta té 9 trossos. Quan has navegat prou per una mar, n\'obtens el tros i +10 de renom. Amb els 9, carta completa i premi.')}
-      ${row(helpIcon('hull'), '<b>Naufragi:</b> si t\'enfonsen, el capità torna nàufrag al seu port amb una balandra nova. Perds la bodega, els encàrrecs, les millores i el 40 % dels doblons; conserves la carta, el renom i els amagatalls. Al tercer naufragi et retires.')}
-      ${row(helpIcon('port'), '<b>Encàrrecs</b> (pestanya del port): porta caixes segellades a un altre port i cobra. Ocupen bodega; el destí surt a la carta amb una caixa daurada. Si arribes fora de termini, cobres la meitat. Els ports tancats en pau t\'envien una barca només per als encàrrecs.')}
+      ${row(helpIcon('chart'), '<b>Trossos de mapa:</b> el mapa té 9 trossos. Quan has navegat prou per una mar, n\'obtens el tros i +10 de renom. Amb els 9, mapa complet i premi.')}
+      ${row(helpIcon('hull'), '<b>Naufragi:</b> si t\'enfonsen, el capità torna nàufrag al seu port amb una balandra nova. Perds la bodega, els encàrrecs, les millores i el 40 % dels doblons; conserves el mapa, el renom i els amagatalls. Al tercer naufragi et retires.')}
+      ${row(helpIcon('port'), '<b>Encàrrecs</b> (pestanya del port): porta caixes segellades a un altre port i cobra. Ocupen bodega; el destí surt al mapa amb una caixa daurada. Si arribes fora de termini, cobres la meitat. Els ports tancats en pau t\'envien una barca només per als encàrrecs.')}
       ${row(helpIcon('loot'), '<b>Naufragis:</b> el vaixell enfonsat deixa doblons, fusta (repara el buc), mercaderia i nàufrags agafats a un tauló. En passar-hi a prop el vaixell arria veles sol, ho recull i al cap de 5 segons torna a obrir-les (no ho fa amb un enemic a tocar). Els nàufrags s\'enrolen a la tripulació.')}
-      ${row(helpIcon('loot'), '<b>Amagatalls</b> (<kbd>T</kbd> o el cofre): a prop d\'una illa sense port pots enterrar mercaderia i doblons, i recuperar-los després. Surten amb una creu daurada a la carta.')}
+      ${row(helpIcon('loot'), '<b>Amagatalls</b> (<kbd>T</kbd> o el cofre): a prop d\'una illa sense port pots enterrar mercaderia i doblons, i recuperar-los després. Surten amb una creu daurada al mapa.')}
       ${row(helpIcon('ring'), '<b>Bèsties marines:</b> balenes, calamars, pops, taurons i serps de mar. La carn alimenta la tripulació, i l\'oli, la tinta, les aletes o les escates es venen bé. Compte: els taurons i les serps t\'empaiten i mosseguen, el pop s\'arrapa al buc i et frena, i el calamar fuig deixant un núvol de tinta.')}
       ${row(helpIcon('fort'), '<b>Forts:</b> també pots atacar els ports (no els de casa teva). El fort es defensa i, si el cremes, cau botí a l\'aigua, però la seva potència envia vaixells de guerra a per tu. Al cap d\'uns minuts el reconstrueixen.')}
     </div>
@@ -3106,7 +3106,7 @@ function showHelp() {
       ${row('<kbd>Espai</kbd>', 'Foc manual. Els canons ja disparen sols quan tenen un enemic al costat i estan carregats.')}
       ${row('<kbd>F</kbd>', 'Atracar (també és automàtic en entrar al cercle del port).')}
       ${row('<kbd>Q</kbd>', 'Obre o tanca el quadern de bitàcora, sota el teu títol.')}
-      ${row('<kbd>I</kbd> · <kbd>C</kbd>', 'Instruccions · desplega la carta pirata.')}
+      ${row('<kbd>I</kbd> · <kbd>C</kbd>', 'Instruccions · desplega el mapa pirata.')}
       ${row('<kbd>M</kbd> · <kbd>P</kbd>', 'So · pausa. La càmera s\'apropa sola quan tens un vaixell a tocar i s\'allunya quan us separeu.')}
     </div>
     <h3>Mòbil</h3>
@@ -3124,7 +3124,7 @@ const TUT_STEPS = [
   { ev: 'steer', text: () => touchUI() ? '<b>Arrossega</b> el dit pel mar per girar el vaixell.' : 'Mou el <b>ratolí</b> (o A/D) per girar el vaixell.' },
   { ev: 'brake', text: () => touchUI() ? 'Mantén premut <b>Frena</b> per recollir veles i aturar-te.' : 'Mantén premuda la <b>S</b> per recollir veles i aturar-te.' },
   { ev: 'fire', text: () => touchUI() ? 'Toca el <b>canó vermell</b> per disparar.' : 'Prem <b>Espai</b> (o el canó vermell) per disparar.' },
-  { ev: 'chart', text: () => 'Obre la <b>carta</b>: toca el pergamí de dalt o prem C.' },
+  { ev: 'chart', text: () => 'Obre el <b>mapa</b>: toca el pergamí de dalt o prem C.' },
   { ev: 'port', text: () => 'Entra al <b>cercle discontinu</b> d\'un port per atracar.' },
   { ev: 'end', text: () => 'Llest, corsari! Les <b>instruccions</b> són al botó <b>i</b>.' },
 ];
@@ -3281,7 +3281,7 @@ function renderPort(note = '') {
     <p class="meta">${FACTIONS[port.faction].name}. ${port.faction === 'boira' ? 'Aquí ningú pregunta de qui era la càrrega.' : `La teva reputació aquí: ${G.rep[port.faction]}.`}</p>
     ${note ? `<p class="note">${esc(note)}</p>` : ''}
     <div class="tabbody">${body}</div>
-    <div class="dock">${tabs}<button class="gbtn mapbtn" data-act="portMap">Carta</button>${G.portLimited ? '' : retire}<button class="gbtn green" data-act="sail">Salpa!</button></div>`, 'port');
+    <div class="dock">${tabs}<button class="gbtn mapbtn" data-act="portMap">Mapa</button>${G.portLimited ? '' : retire}<button class="gbtn green" data-act="sail">Salpa!</button></div>`, 'port');
   if (tab === 'drassana') drawShipPreview();
 }
 function drawShipPreview() {
@@ -3357,7 +3357,7 @@ function renderStash(note = '') {
       <td><button class="gbtn green" data-act="dig" data-g="${g.id}" ${hid && used < cap ? '' : 'disabled'}>Recupera</button></td></tr>`;
   }).join('') || '<tr><td colspan="5"><em>No portes res a la bodega per amagar.</em></td></tr>';
   openModal(`<div class="ribbon small"><h2>Amagatall</h2></div>
-    <p>Una cala amagada en una illa sense port. El que hi enterris t'esperarà, marcat amb una creu daurada a la carta.</p>
+    <p>Una cala amagada en una illa sense port. El que hi enterris t'esperarà, marcat amb una creu daurada al mapa.</p>
     <table class="market"><tr><th></th><th>A bord</th><th>Amagat</th><th></th><th></th></tr>${rows}</table>
     <div class="row2"><button class="gbtn orange" data-act="hideGold" ${G.gold >= 100 ? '' : 'disabled'}>Enterra 100 doblons</button>
     <button class="gbtn green" data-act="digGold" ${st.gold ? '' : 'disabled'}>Desenterra ${st.gold} doblons</button></div>
@@ -3393,7 +3393,7 @@ function endGame(won, text) {
     <p class="lede">${esc(text)}</p>
     <div class="stats"><div><b>${fmt(G.gold)}</b><span>doblons</span></div><div><b>${G.renown}</b><span>renom</span></div>
       <div><b>${chartedPct()}%</b><span>cartografiat</span></div><div><b>${mins} min</b><span>a la mar</span></div></div>
-    <p>El teu llegat passa al següent capità: les cartes que has dibuixat i ${Math.min(400, L.renown * 2)} doblons de renom acumulat.</p>
+    <p>El teu llegat passa al següent capità: els mapes que has dibuixat i ${Math.min(400, L.renown * 2)} doblons de renom acumulat.</p>
     <button class="gbtn green big" data-act="restart">Nou capità</button>`, 'end');
 }
 
@@ -3498,7 +3498,7 @@ function showBigNotice(title, sub, ms = 4000) {
   clearTimeout(n._t); n._t = setTimeout(() => { n.hidden = true; }, ms + 100);
 }
 // Naufragi: el capità no mor. Torna nàufrag a la seva illa i s'embarca en una balandra nova.
-// Perd la bodega, els encàrrecs, les millores i el 40 % dels doblons; conserva la carta, el renom i els amagatalls.
+// Perd la bodega, els encàrrecs, les millores i el 40 % dels doblons; conserval mapa, el renom i els amagatalls.
 // Al tercer naufragi es retira i entra el capità següent.
 const MAX_WRECKS = 3;
 function shipwrecked(s) {
@@ -3520,7 +3520,7 @@ function shipwrecked(s) {
     <p class="lede">${esc(s.text)}</p>
     <p class="lede">Però el capità sura agafat a un tauló i uns pescadors el tornen a <b>${esc(home.name)}</b>. Allà l'espera una balandra vella i uns quants valents.</p>
     <div class="stats"><div><b>−${fmt(lostGold)}</b><span>doblons perduts</span></div><div><b>${lostCargo}</b><span>caixes al fons</span></div><div><b>${'⚓'.repeat(left)}${'·'.repeat(G.shipwrecks)}</b><span>${left === 1 ? 'última oportunitat' : `${left} naufragis més i et retires`}</span></div></div>
-    <p class="meta">Conserves la carta, el renom, els oficials i els amagatalls. Les millores del vaixell s'han perdut amb ell.</p>
+    <p class="meta">Conserves el mapa, el renom, els oficials i els amagatalls. Les millores del vaixell s'han perdut amb ell.</p>
     <button class="gbtn green big" data-act="reembark">Torna't a embarcar</button>`, 'end');
   saveGame(false);
 }
@@ -3610,11 +3610,11 @@ function revealFog() {
     }
   if (changed) {
     buildFogCanvas(); missionEvent('explore');
-    for (const i of newPieces(G.fog, N, G.pieces)) {   // tros nou de la carta
+    for (const i of newPieces(G.fog, N, G.pieces)) {   // tros nou del mapa
       G.pieces[i] = true; G.renown += 10; G.pieceFlash = { i, t: G.time };
       const n = G.pieces.filter(Boolean).length;
-      say(`Tros de carta ${n}/9: ja coneixes la mar ${PIECE_NAMES[i]}. +10 de renom.`, 'good');
-      if (n === 9) { G.renown += 40; G.gold += 300; say('Carta completa! Has navegat per tots els mars de l\'arxipèlag: +40 de renom i 300 doblons.', 'good'); }
+      say(`Tros de mapa ${n}/9: ja coneixes la mar ${PIECE_NAMES[i]}. +10 de renom.`, 'good');
+      if (n === 9) { G.renown += 40; G.gold += 300; say('Mapa complet! Has navegat per tots els mars de l\'arxipèlag: +40 de renom i 300 doblons.', 'good'); }
     }
   }
 }
@@ -3690,7 +3690,7 @@ function update(dt) {
   // si perds homes, el quadern de bitàcora es desplega i es fa gran uns segons
   if (G.lastCrew != null && p.crew < G.lastCrew) G.logAlertUntil = G.time + 3.5;
   G.lastCrew = p.crew;
-  // ruta per a la carta: un punt cada 120 px navegats
+  // ruta per al mapa: un punt cada 120 px navegats
   { const lr = G.route[G.route.length - 1], S = WORLD.size, mx = wrapIdx(p.x, S), my = wrapIdx(p.y, S);
     if (!lr || Math.hypot(wrapD(lr[0] - mx, S), wrapD(lr[1] - my, S)) > 120) { G.route.push([mx, my]); if (G.route.length > 900) G.route.splice(0, 2); } }
   // càmera: s'apropa sola quan un vaixell és a tocar i s'allunya quan es separen
@@ -3824,7 +3824,7 @@ function setBrake(on) {
 // el clic esquerre activa o atura el foc lliure i el dret canvia de munició.
 canvas.addEventListener('contextmenu', e => e.preventDefault());
 canvas.addEventListener('pointerdown', e => {
-  // clic a la carta: la desplega o la plega
+  // clic al mapa: la desplega o la plega
   if (G.mode === 'port' && G.bigMap) { closePortMap(); e.preventDefault(); return; }
   if (G.mode === 'sea' && (G.bigMap || (e.clientX >= MINI.x && e.clientX <= MINI.x + MINI.m && e.clientY >= MINI.y && e.clientY <= MINI.y + MINI.m))) { G.bigMap = !G.bigMap; e.preventDefault(); return; }
   if (e.pointerType === 'mouse') {
