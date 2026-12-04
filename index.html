@@ -474,6 +474,31 @@ body.bigmap #bigNotice{display:none}
 
 /* caça: el comptador de dalt també es fa gran */
 .pill.gold.hudpay{position:relative;transform-origin:right top;z-index:6}
+
+/* emblema del vaixell llegendari al rètol del títol */
+#logBtn .emblem{position:relative;display:inline-block;width:20px;height:20px;vertical-align:-5px;margin-right:6px;filter:drop-shadow(0 0 4px rgba(255,210,90,.9))}
+#logBtn .emblem[hidden]{display:none}
+#logBtn .emblem svg{width:100%;height:100%;display:block}
+#logBtn .lt{position:relative}
+#logBtn.legend .emblem{animation:emblemIn 1.4s ease}
+@keyframes emblemIn{0%{transform:scale(0) rotate(-180deg)}60%{transform:scale(1.8) rotate(10deg)}100%{transform:scale(1)}}
+/* final èpic: l'escena del port en construcció */
+.card.end.epic #portBuild{display:block;width:100%;max-width:640px;height:auto;margin:6px auto 10px;border-radius:10px;border:2px solid #8a6418;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+
+/* creixement dels ports amb el comerç */
+.growth { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; align-items: center; margin: 2px 0 6px; }
+.growth .lvl { font-family: Cinzel, Georgia, serif; font-weight: 700; color: #8a5a1a; white-space: nowrap; }
+.growth .gbar { height: 10px; border-radius: 6px; background: rgba(43,29,16,.18); overflow: hidden; border: 1px solid rgba(43,29,16,.35); }
+.growth .gbar i { display: block; height: 100%; background: linear-gradient(90deg, #c9962f, #ffd860); }
+.growth small { grid-column: 1 / -1; color: #5a4a30; }
+.growth small.perks { color: #3d6b2a; font-weight: 600; }
+
+.growth .lvl b { color: #c9962f; } .growth .lvl i { font-style: normal; color: rgba(43,29,16,.22); }
+.growth.grew { animation: grewPulse 1.6s ease 2; border-radius: 8px; }
+@keyframes grewPulse { 0%,100% { background: transparent; } 40% { background: rgba(255,216,96,.45); box-shadow: 0 0 0 6px rgba(255,216,96,.25); } }
+.bribe { display: grid; grid-template-columns: 22px 1fr; gap: 6px 10px; align-items: start; background: rgba(43,29,16,.08); border: 1.5px dashed #8a6a34; border-radius: 10px; padding: 8px 10px; margin: 6px 0; }
+.bribe .flag { width: 22px; height: 15px; border-radius: 2px; margin-top: 4px; }
+.bribe p { margin: 0; } .bribe .row2 { grid-column: 1 / -1; margin: 0; }
 </style>
 <div id="app">
   <canvas id="sea" aria-label="Mar de l'arxipèlag"></canvas>
@@ -512,7 +537,7 @@ body.bigmap #bigNotice{display:none}
       <button class="rbtn ctx stash" data-act="stash" id="stashBtn" title="Amagatall (T)" aria-label="Amagatall" hidden><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="13" width="22" height="13" rx="2" fill="currentColor"/><path d="M5 15q0-7 11-7t11 7z" fill="currentColor" opacity=".8"/><rect x="5" y="16" width="22" height="2.4" fill="#3a2412"/><rect x="14" y="14" width="4" height="6" rx="1" fill="#e2b850"/></svg></button>
     </div>
   </div>
-  <div id="chips"><button id="logBtn" class="chip title" aria-expanded="false"><i class="hpfill"></i><span class="lt"></span></button><span id="crewChip" class="chip crew" hidden></span><span id="freeChip" class="chip free" hidden>Foc lliure</span><span id="beastChip" class="chip beasts" title="Bèsties capturades" hidden></span><div id="contractList" hidden></div><div id="logbook" hidden></div></div>
+  <div id="chips"><button id="logBtn" class="chip title" aria-expanded="false"><i class="hpfill"></i><i class="emblem" hidden title="Vaixell llegendari: totes les millores"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#f1cf6a" stroke="#7a5414" stroke-width="1.6"/><path d="M5 9l2.5 2L12 6l4.5 5L19 9l-1.4 5H6.4z" fill="#a8352a" stroke="#5a3a10" stroke-width="1.1" stroke-linejoin="round"/><path d="M12 12.5v6.5M9.5 14.5h5M7.5 16.5c.8 1.6 2.5 2.6 4.5 2.6s3.7-1 4.5-2.6" stroke="#5a3a10" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg></i><span class="lt"></span></button><span id="crewChip" class="chip crew" hidden></span><span id="freeChip" class="chip free" hidden>Foc lliure</span><span id="beastChip" class="chip beasts" title="Bèsties capturades" hidden></span><div id="contractList" hidden></div><div id="logbook" hidden></div></div>
   <div id="prompt" hidden></div>
   <div id="bigNotice" hidden></div>
   <div id="tutorial" hidden><span class="tstep"></span><span class="ttext"></span><button class="tskip" type="button">Salta</button></div>
@@ -521,7 +546,7 @@ body.bigmap #bigNotice{display:none}
 </div>
 <script>(function(){'use strict';
 // ---- 00-config.js ----
-const GAME_VERSION = '0.44';   // es mostra petit a la pantalla d'inici
+const GAME_VERSION = '0.46';   // es mostra petit a la pantalla d'inici
 // Valors ajustables del joc. Tot el que sigui "afinar" va aquí.
 const TUNING = {
   worldSize: 4200,
@@ -567,10 +592,11 @@ const UPGRADES = [
 ];
 
 const FACTIONS = {
-  valdor: { name: 'Corona de Valdor', short: 'Valdor', color: '#a8352a' },
-  alba: { name: "República d'Alba", short: 'Alba', color: '#2e5f9a' },
+  valdor: { name: 'Corona de Vall d’Or', short: 'Vall d’Or', of: 'de Vall d’Or', flag: 'vermella', color: '#a8352a' },
+  alba: { name: "República d'Alba", short: 'Alba', of: 'd’Alba', flag: 'blava', color: '#2e5f9a' },
   sal: { name: 'Lliga de la Sal', short: 'la Lliga', color: '#c9a03a' },
   bestia: { name: 'Bèsties del mar', short: 'les bèsties', color: '#3d5a5e' },
+  garsa: { name: 'El teu port', short: 'Port Garsa', color: '#2f7d5b' },
   boira: { name: 'Germanor de la Boira', short: 'la Germanor', color: '#1d1d1d' },
 };
 
@@ -626,7 +652,7 @@ const SHIP_NAMES = ['La Gavina', 'Rosa dels Vents', 'Sant Pau', 'La Marieta', 'B
 
 // Missions (contractes) que es van encadenant. {n} és la quantitat.
 const MISSIONS = [
-  { kind: 'sink', faction: 'alba', n: 2, reward: 350, text: "Enfonsa {n} vaixells d'Alba (bandera blava)" },
+  { kind: 'sink', faction: 'rival', n: 2, reward: 350, text: 'Enfonsa {n} vaixells {enemy}' },
   { kind: 'sink', faction: 'boira', n: 1, reward: 300, text: 'Enfonsa {n} bergantí de la Germanor (bandera negra)' },
   { kind: 'sink', n: 3, reward: 400, text: 'Enfonsa {n} vaixells enemics' },
   { kind: 'explore', n: 6, reward: 250, text: "Cartografia un {n}% més de l'arxipèlag" },
@@ -679,19 +705,23 @@ function windFactor(heading, windDir) {
 
 function hasOfficer(state, id) { return state.officers.some(o => o.id === id && o.present); }
 
+// Bàndols: les dues corones donen patents de cors. Amb patent, l'enemic és l'altra corona.
+const CROWNS = ['valdor', 'alba'], CAPITAL = { valdor: 'Port Reial', alba: 'Albamar' };
+function sideOf(state) { return state.side || 'valdor'; }
+function rivalOf(f) { return f === 'alba' ? 'valdor' : 'alba'; }
 function isHostile(state, ship) {
   if (ship.provoked) return true;
   if (ship.faction === 'bestia') return true;
-  if (ship.faction === 'alba' || ship.faction === 'boira') return true;
-  if (ship.faction === 'valdor') return !state.patent;
+  if (ship.faction === 'boira') return true;
+  if (CROWNS.includes(ship.faction)) return !state.patent || ship.faction !== sideOf(state);
   return false;
 }
 
 // Port hostil: es pot atacar sense ser pirateria
 function portHostile(state, port) {
   if (port.provoked) return true;
-  if (port.faction === 'alba' || port.faction === 'boira') return true;
-  if (port.faction === 'valdor') return !state.patent;
+  if (port.faction === 'boira') return true;
+  if (CROWNS.includes(port.faction)) return !state.patent || port.faction !== sideOf(state);
   return state.rep[port.faction] <= -30;
 }
 
@@ -708,31 +738,41 @@ function registerAttack(state, ship) {
 }
 
 function checkPatent(state) {
-  if (state.patent && (state.infamy >= 50 || state.rep.valdor <= -20)) {
+  const sd = sideOf(state);
+  if (state.patent && (state.infamy >= 50 || state.rep[sd] <= -20)) {
     state.patent = false;
-    state.rep.valdor = Math.min(state.rep.valdor, -40);
-    return 'Valdor et revoca la patent de cors. Ara ets pirata.';
+    state.rep[sd] = Math.min(state.rep[sd], -40);
+    return `${FACTIONS[sd].short} et revoca la patent de cors. Ara ets pirata.`;
   }
   return null;
 }
 
 function canDock(state, port) {
   if (port.razedUntil && (state.time || 0) < port.razedUntil) return false;   // en runes
-  if (port.faction === 'boira') return true;
+  if (port.faction === 'boira' || port.faction === 'garsa') return true;
   return state.rep[port.faction] > -30;
 }
 
 function playerTitle(state) {
-  if (state.patent) return 'Corsari de Valdor';
+  if (state.patent) return `Corsari ${FACTIONS[sideOf(state)].of}`;
   return state.infamy >= 80 ? 'Terror de la Boira' : 'Pirata';
 }
 
 // Preus: cada port té multiplicadors propis. Comprar encareix i vendre abarateix (saturació).
+// Els ports creixen amb el comerç que hi portes: cada caixa venuda o lliurada hi suma.
+const TRADE_LEVELS = [
+  { at: 0, name: 'Llogaret', art: 'un llogaret' },
+  { at: 30, name: 'Vila', art: 'una vila', perk: 'mercat més ric (venda +8%) i calafats barats (reparar -25%)' },
+  { at: 90, name: 'Ciutat', art: 'una ciutat', perk: 'llotja de mercaders: 4 encàrrecs i paguen un 20% més' },
+  { at: 200, name: 'Gran port', art: 'un gran port', perk: 'drassana reial (millores -15%) i taverna plena (reclutar a meitat de preu)' },
+];
+function portLevel(port) { const t = (port && port.trade) || 0; let l = 0; TRADE_LEVELS.forEach((L, i) => { if (t >= L.at) l = i; }); return l; }
 function goodPrice(port, goodId, side) {
   const g = GOODS.find(x => x.id === goodId);
   let p = g.base * port.mult[goodId];
   if (port.faction === 'boira') p *= side === 'sell' ? 0.85 : 1.1; // perista: compra de tot, però paga poc
   p *= side === 'buy' ? 1.08 : 0.92;
+  if (side === 'sell' && portLevel(port) >= 1) p *= 1.08;   // una vila amb comerç paga millor
   return Math.max(1, Math.round(p));
 }
 function tradeImpact(port, goodId, side) {
@@ -795,8 +835,8 @@ function upgradeCost(upg, id) {
   const u = UPGRADES.find(x => x.id === id), lvl = upg[id];
   return lvl < u.costs.length ? u.costs[lvl] : null;
 }
-function buyUpgrade(state, ship, id) {
-  const cost = upgradeCost(state.upg, id);
+function buyUpgrade(state, ship, id, price) {
+  const cost = price != null ? price : upgradeCost(state.upg, id);
   if (cost === null || state.gold < cost) return false;
   state.gold -= cost; state.upg[id] += 1;
   applyUpgrades(ship, state.upg);
@@ -919,8 +959,8 @@ function pickSpawn(d, rng) {
   return { type: 'bergant', faction: 'boira' };
 }
 
-// Ports de casa: els de Valdor mentre tinguis la patent. Reparen gratis i no es poden atacar.
-function isHomePort(port) { return port.faction === 'valdor' && G.patent; }
+// Ports de casa: els de Vall d’Or mentre tinguis la patent. Reparen gratis i no es poden atacar.
+function isHomePort(port) { return port.faction === 'garsa' || (G.patent && port.faction === sideOf(G)); }
 
 // La carta és un trencaclosques de 3×3 trossos: n'obtens un quan has explorat prou aquella mar
 const PIECES = 3, PIECE_NEED = 0.45;
@@ -968,7 +1008,7 @@ function generateWorld(seed) {
     for (let k = 0; k < 2; k++) radii = radii.map((v, i, a) => (a[(i + a.length - 1) % a.length] + v * 2 + a[(i + 1) % a.length]) / 4);
     islands.push({ x, y, r, radii, used: false, hx: Math.round(x), hy: Math.round(y) });
   }
-  // Cada facció s'instal·la a la seva zona: Valdor a l'oest, Alba a l'est, la Lliga al centre, la Germanor al sud.
+  // Cada facció s'instal·la a la seva zona: Vall d’Or a l'oest, Alba a l'est, la Lliga al centre, la Germanor al sud.
   const score = {
     valdor: i => -i.x, alba: i => i.x,
     sal: i => -Math.abs(i.x - S / 2) - Math.abs(i.y - S / 2) * 0.5,
@@ -1268,7 +1308,7 @@ function fireBroadside(ship, side, auto) {
 }
 
 // Vaixells de la teva bandera: mentre tinguis la patent, són dels teus i no s'hi pot disparar
-function isOwnShip(s) { return G.patent && s.faction === 'valdor' && !s.ai?.hunter; }
+function isOwnShip(s) { return G.patent && s.faction === sideOf(G) && !s.ai?.hunter; }
 
 function updateShots(dt) {
   const keep = [];
@@ -1407,7 +1447,7 @@ function defendFromHome(pt, dt) {
 // Recompensa per vaixells de guerra enemics (evita haver de farmejar)
 function bountyFor(ship) {
   if (ship.type === 'mercant') return 0;
-  if (ship.faction === 'valdor' && G.patent) return 0;
+  if (ship.faction === sideOf(G) && G.patent) return 0;
   return TUNING.bounty[ship.type] || 0;
 }
 
@@ -1523,7 +1563,7 @@ function onSunk(ship) {
   if (bounty) G.gold += bounty;
   missionEvent('sink', { faction: ship.faction });
   G.renown += ship.type === 'mercant' ? 3 : 8;
-  if (ship.faction === 'alba') { G.rep.valdor = clamp(G.rep.valdor + 5, -100, 100); G.rep.alba = clamp(G.rep.alba - 5, -100, 100); }
+  if (CROWNS.includes(ship.faction) && ship.faction !== sideOf(G)) { const sd = sideOf(G); G.rep[sd] = clamp(G.rep[sd] + 5, -100, 100); G.rep[ship.faction] = clamp(G.rep[ship.faction] - 5, -100, 100); }
   say(bounty ? `${ship.name} s'enfonsa. Recompensa: ${bounty} doblons. Recull les restes que suren!` : `${ship.name} s'enfonsa. Passa per sobre de les restes per recollir-les.`, 'good');
 }
 
@@ -2025,7 +2065,17 @@ function drawChest(g, x, y, z) {
   g.restore();
 }
 // al joc: munt de terra remenada, una pala clavada i el cofre a la platja de l'illa
+function drawFinaleChests() {
+  if (!G.finale) return;
+  for (const c of G.finale.chests) if (c.st === 0) {
+    const pulse = 30 + Math.sin(renderT * 3) * 5;
+    ctx.fillStyle = 'rgba(255,214,90,.22)'; ctx.beginPath(); ctx.arc(c.x, c.y, pulse + 10, 0, TAU); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,214,90,.8)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(c.x, c.y, pulse, 0, TAU); ctx.stroke();
+    drawChest(ctx, c.x, c.y + Math.sin(renderT * 2) * 0.8, 16);
+  }
+}
 function drawStashes() {
+  drawFinaleChests();
   for (const [key, st] of Object.entries(G.stashes || {})) {
     if (!stashFull(st)) continue;
     const isl = WORLD.islands[key]; if (!isl) continue;
@@ -2176,6 +2226,13 @@ function drawChart(S, full) {
     }
     ctx.stroke(); ctx.restore();
   }
+  // cofres de la missió final: X daurada gran que parpelleja
+  if (G.finale) for (const c of G.finale.chests) if (c.st === 0) {
+    const sx = M(c.x) * k, sy = M(c.y) * k, z = full ? 14 : 6, on = Math.sin(renderT * 5) > -0.3;
+    ctx.save(); ctx.globalAlpha = on ? 1 : 0.55; ctx.strokeStyle = '#ffcf40'; ctx.lineWidth = full ? 5 : 3; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(sx - z, sy - z); ctx.lineTo(sx + z, sy + z); ctx.moveTo(sx + z, sy - z); ctx.lineTo(sx - z, sy + z); ctx.stroke();
+    ctx.strokeStyle = '#a8352a'; ctx.lineWidth = full ? 2 : 1.2; ctx.stroke(); ctx.restore();
+  }
   // amagatalls: creu daurada amb un cofret
   for (const [key, st] of Object.entries(G.stashes || {})) {
     if (!st.gold && !Object.values(st.cargo).some(v => v)) continue;
@@ -2210,6 +2267,8 @@ function drawChart(S, full) {
       if (cs.length) { const sc = 1 + Math.max(0, Math.sin(renderT * 7)) * 0.12; ctx.translate(lx, py + fs + 6); ctx.scale(sc, sc); ctx.translate(-lx, -(py + fs + 6)); }
       ctx.lineWidth = 5; ctx.strokeStyle = cs.length ? (blink ? '#3a2412' : 'rgba(241,223,180,.95)') : 'rgba(241,223,180,.92)'; ctx.strokeText(port.name, lx, py + fs + 6);
       ctx.fillStyle = cs.length ? (blink ? '#ffcf40' : '#a8352a') : '#2b1d10'; ctx.fillText(port.name, lx, py + fs + 6);
+      const pl = portLevel(port);
+      if (pl) { ctx.font = `700 ${fs - 4}px Georgia, serif`; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(241,223,180,.95)'; ctx.strokeText('★'.repeat(pl), lx, py + fs * 2 + 6); ctx.fillStyle = '#b8862a'; ctx.fillText('★'.repeat(pl), lx, py + fs * 2 + 6); }
       ctx.restore();
     }
     if (cs.length) {   // destí d'un encàrrec: ruta daurada des del vaixell, caixa grossa i rètol amb el temps
@@ -2451,9 +2510,51 @@ function drawCloudPuffs(cx, cy, hw, hh) {
     }
 }
 
+// Edificis del port segons el comerç: barraques al principi, després vila, ciutat i gran port amb far
+function drawTown(port) {
+  const lvl = portLevel(port), nx = Math.cos(port.angle), ny = Math.sin(port.angle), px = -ny, py = nx;
+  const deep = Math.max(40, dist(port.coastX, port.coastY, port.island.x, port.island.y) * 0.8);
+  const at = (d, s) => [port.coastX - nx * d + px * s, port.coastY - ny * d + py * s];
+  const house = (d, s, w, h, roof) => {
+    const [hx, hy] = at(d, s);
+    ctx.fillStyle = 'rgba(30,20,10,.25)'; ctx.fillRect(hx - w / 2 + 3, hy - h / 2 + 3, w, h);
+    ctx.fillStyle = '#efe2c4'; ctx.fillRect(hx - w / 2, hy - h / 2, w, h);
+    ctx.fillStyle = roof; ctx.beginPath(); ctx.moveTo(hx - w / 2 - 2, hy - h / 2 + 2); ctx.lineTo(hx, hy - h / 2 - h * 0.55); ctx.lineTo(hx + w / 2 + 2, hy - h / 2 + 2); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = 'rgba(43,29,16,.6)'; ctx.lineWidth = 1; ctx.strokeRect(hx - w / 2, hy - h / 2, w, h);
+    ctx.fillStyle = '#5a361a'; ctx.fillRect(hx - 2, hy + h / 2 - 6, 4, 6);
+  };
+  const roofs = ['#a8352a', '#b8662a', '#8e3b2a', '#c27a34'];
+  // llogaret: dues barraques de pescadors
+  const spots = [[34, 34, 14, 10], [30, -40, 12, 9]];
+  if (lvl >= 1) spots.push([58, 18, 16, 12], [62, -22, 16, 12], [46, 64, 14, 11]);
+  if (lvl >= 2) spots.push([86, 0, 20, 15], [84, 44, 16, 12], [80, -50, 16, 12], [104, 26, 16, 12], [52, -72, 15, 11]);
+  if (lvl >= 3) spots.push([118, -20, 18, 14], [124, 56, 16, 12], [100, -76, 16, 12], [70, 96, 15, 11]);
+  spots.forEach(([d, s, w, h], i) => { if (d < deep) house(d, s, w, h, roofs[i % roofs.length]); });
+  if (lvl >= 1) {   // magatzem amb caixes al costat del moll
+    const [wx, wy] = at(20, 70);
+    ctx.fillStyle = '#8a5a30'; ctx.fillRect(wx - 16, wy - 9, 32, 18); ctx.strokeStyle = '#4a2d16'; ctx.lineWidth = 1.5; ctx.strokeRect(wx - 16, wy - 9, 32, 18);
+    ctx.fillStyle = '#c9962f'; for (let i = 0; i < 3; i++) ctx.fillRect(wx - 14 + i * 9, wy + 11, 7, 7);
+  }
+  if (lvl >= 2) {   // segon moll i parades del mercat
+    ctx.save(); const [mx, my] = at(-10, -64); ctx.translate(mx, my); ctx.rotate(port.angle);
+    ctx.fillStyle = '#7a4f2a'; ctx.fillRect(0, -6, 62, 12); ctx.strokeStyle = '#5a361a'; ctx.lineWidth = 1.2;
+    for (let i = 0; i < 62; i += 7) { ctx.beginPath(); ctx.moveTo(i, -6); ctx.lineTo(i, 6); ctx.stroke(); }
+    ctx.restore();
+    for (let i = 0; i < 3; i++) { const [sx, sy] = at(64, -4 + (i - 1) * 16); ctx.fillStyle = i % 2 ? '#e8d9a8' : '#c0281c'; ctx.beginPath(); ctx.moveTo(sx - 7, sy + 4); ctx.lineTo(sx, sy - 6); ctx.lineTo(sx + 7, sy + 4); ctx.closePath(); ctx.fill(); }
+  }
+  if (lvl >= 3) {   // far amb llum que gira
+    const [lx, ly] = at(6, -96);
+    ctx.fillStyle = '#efe2c4'; ctx.beginPath(); ctx.moveTo(lx - 7, ly + 10); ctx.lineTo(lx - 4, ly - 26); ctx.lineTo(lx + 4, ly - 26); ctx.lineTo(lx + 7, ly + 10); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#a8352a'; ctx.fillRect(lx - 5, ly - 12, 10, 5); ctx.fillRect(lx - 6, ly + 1, 12, 4);
+    ctx.fillStyle = '#ffd860'; ctx.beginPath(); ctx.arc(lx, ly - 29, 4, 0, TAU); ctx.fill();
+    const a = renderT * 1.6; ctx.fillStyle = 'rgba(255,220,110,.22)';
+    ctx.beginPath(); ctx.moveTo(lx, ly - 29); ctx.arc(lx, ly - 29, 140, a - 0.18, a + 0.18); ctx.closePath(); ctx.fill();
+  }
+}
 function drawPort(port) {
   const { x, y, angle } = port;
   const nx = Math.cos(angle), ny = Math.sin(angle);
+  if (port.faction !== 'boira' && fortStanding(port)) drawTown(port);
   // moll de taulons
   ctx.save(); ctx.translate((port.coastX + x) / 2, (port.coastY + y) / 2); ctx.rotate(angle);
   const len = dist(port.coastX, port.coastY, x, y) + 20;
@@ -2515,7 +2616,7 @@ function roundRect(g, x, y, w, h, r) {
 }
 
 // ---------- Vaixells ----------
-function shipTrim(s) { return s.isPlayer ? (G.patent ? FACTIONS.valdor.color : '#1d1d1d') : FACTIONS[s.faction].color; }
+function shipTrim(s) { return s.isPlayer ? (G.patent ? FACTIONS[sideOf(G)].color : '#1d1d1d') : FACTIONS[s.faction].color; }
 function shipScale(s) { return s.r * 2.9; }   // mida en píxels del sprite
 // el teu vaixell creix com més millores porta (fins a un 45 % amb tot al màxim)
 function gearScale(s) { return s === G.player || s.isPlayer ? 1 + 0.025 * (G.upg.cannon + G.upg.reload + G.upg.hull + G.upg.sails) : 1; }
@@ -2609,7 +2710,7 @@ function drawFlag(s, fx, k) {
   const a = G.wind.dir - s.angle + Math.sin(renderT * 1.7 + s.id) * 0.12;
   const L = 26 * k, H = 16 * k, ph = renderT * 7 + s.id * 1.3;
   const pirate = s.isPlayer ? !G.patent : s.faction === 'boira';
-  const field = pirate ? '#1a1714' : s.isPlayer ? FACTIONS.valdor.color : FACTIONS[s.faction].color;
+  const field = pirate ? '#1a1714' : s.isPlayer ? FACTIONS[sideOf(G)].color : FACTIONS[s.faction].color;
   ctx.save(); ctx.translate(fx, 0);
   // asta
   ctx.fillStyle = '#2b1a0e'; ctx.beginPath(); ctx.arc(0, 0, 2.2 * k, 0, TAU); ctx.fill();
@@ -2628,7 +2729,7 @@ function drawFlag(s, fx, k) {
     ctx.strokeStyle = '#efe6d2'; ctx.lineWidth = 1.6 * k; ctx.lineCap = 'round';
     ctx.beginPath(); ctx.moveTo(L * 0.3, mid - H * 0.3); ctx.lineTo(L * 0.7, mid + H * 0.3); ctx.moveTo(L * 0.3, mid + H * 0.3); ctx.lineTo(L * 0.7, mid - H * 0.3); ctx.stroke();
     ctx.fillStyle = '#efe6d2'; ctx.beginPath(); ctx.arc(L * 0.5, mid - H * 0.05, H * 0.2, 0, TAU); ctx.fill();
-  } else if (s.isPlayer || s.faction === 'valdor') {   // Valdor: creu daurada
+  } else if ((s.isPlayer ? sideOf(G) : s.faction) === 'valdor') {   // Vall d’Or: creu daurada
     ctx.fillStyle = '#e2b850'; ctx.fillRect(L * 0.3, -H, 3.2 * k, H * 2); ctx.fillRect(0, mid - 1.6 * k, L, 3.2 * k);
   } else {   // altres: franja clara
     ctx.fillStyle = 'rgba(240,228,200,.85)'; ctx.fillRect(0, mid - H * 0.12, L, H * 0.24);
@@ -3091,7 +3192,10 @@ function drawMinimap(W, H) {
   // pergamí enrotllat, com la icona de les instruccions: vores ondulades i dos rodets de fusta
   const wav = () => { ctx.beginPath(); ctx.moveTo(0, 4); for (let i = 1; i <= 8; i++) ctx.quadraticCurveTo(m * (i - 0.5) / 8, i % 2 ? -3 : 9, m * i / 8, 4); ctx.lineTo(m, m - 4); for (let i = 7; i >= 0; i--) ctx.quadraticCurveTo(m * (i + 0.5) / 8, i % 2 ? m + 3 : m - 9, m * i / 8, m - 4); ctx.closePath(); };
   ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 8; ctx.fillStyle = '#d9bf86'; wav(); ctx.fill(); ctx.shadowBlur = 0;
-  ctx.save(); wav(); ctx.clip(); drawChart(m, false); ctx.restore();
+  { // només el tros del trencaclosques on navegues, ampliat; en clicar s'obre el mapa sencer
+    const WS = WORLD.size, cx = Math.floor(wrapIdx(G.player.x, WS) / (WS / PIECES)), cy = Math.floor(wrapIdx(G.player.y, WS) / (WS / PIECES));
+    ctx.save(); wav(); ctx.clip(); ctx.translate(-cx * m, -cy * m); drawChart(m * PIECES, false); ctx.restore();
+  }
   wav(); ctx.strokeStyle = '#6e4b10'; ctx.lineWidth = 1.5; ctx.stroke();
   for (const rx of [-5, m + 5]) {   // rodets
     const rg = ctx.createLinearGradient(rx - 6, 0, rx + 6, 0); rg.addColorStop(0, '#5a3a1e'); rg.addColorStop(0.5, '#b08050'); rg.addColorStop(1, '#4a2d16');
@@ -3180,6 +3284,7 @@ function updateHUD() {
   const hf = clamp(p.hull / p.hullMax, 0, 1);
   // la salut del buc és el mateix rètol del títol: s'omple de verd, groc o vermell
   el.logBtn.style.setProperty('--hp', hf.toFixed(3));
+  { const em = el.logBtn.querySelector('.emblem'), lg = playerForm().tot >= 12; if (em.hidden === lg) { em.hidden = !lg; if (lg) { el.logBtn.classList.remove('legend'); void el.logBtn.offsetWidth; el.logBtn.classList.add('legend'); } } }   // vaixell llegendari
   el.logBtn.dataset.hp = hf > 0.6 ? 'ok' : hf > 0.35 ? 'mid' : hf > 0.2 ? 'low' : 'crit';
   if (hf <= 0.2 && hf > 0 && !G.hpAlarm && G.mode === 'sea') { G.hpAlarm = true; showBigNotice('Alerta! Queda poca vida', 'El buc no aguantarà gaire: torna a port a reparar', 3500, 'alarm'); playAlarm(); }
   else if (hf > 0.3) G.hpAlarm = false;   // a punt d'enfonsar-se: tot vermell
@@ -3190,9 +3295,17 @@ function updateHUD() {
   el.windTxt.textContent = G.braking ? "Frenant" : `Vela ${eff}%`;
   el.wind.className = (eff >= 85 ? 'good' : eff >= 50 ? 'mid' : 'bad') + (p.hull / p.hullMax < 0.35 ? ' danger' : '');
   const m = G.mission;
+  finaleTick();
+  if (G.finale) {   // l'última missió substitueix les altres
+    const hid = finaleCount(0), on = finaleCount(1), done = finaleCount(2);
+    el.mission.querySelector('.mtitle').textContent = hid ? `Desenterra els cofres amagats (${FINALE_CHESTS - hid}/${FINALE_CHESTS})` : `Porta els cofres a Port Garsa (${done}/${FINALE_CHESTS})`;
+    el.mission.querySelector('.mbar i').style.width = `${(FINALE_CHESTS - hid + done) / (FINALE_CHESTS * 2) * 100}%`;
+    el.mission.querySelector('.mreward').textContent = on ? `${on} a bord` : '★';
+  } else {
   el.mission.querySelector('.mtitle').textContent = missionText(m);
   el.mission.querySelector('.mbar i').style.width = `${clamp(m.progress / m.n * 100, 0, 100)}%`;
   el.mission.querySelector('.mreward').textContent = `+${m.reward}`;
+  }
   el.logBtn.querySelector('.lt').textContent = `${playerTitle(G)} · ${Math.ceil(p.hull)}/${p.hullMax}  ${G.logOpen ? '▴' : '▾'}`;
   el.logBtn.classList.toggle('pirate', !G.patent);
   el.logBtn.setAttribute('aria-expanded', G.logOpen ? 'true' : 'false');
@@ -3253,7 +3366,8 @@ function closeModal() { el.modal.hidden = true; el.card.innerHTML = ''; }
 // ---------- Missions ----------
 function missionText(m) {
   const d = MISSIONS[m.idx];
-  return d.text.replace('{n}', m.n) + (m.n > 1 && d.kind !== 'explore' ? ` (${m.progress}/${m.n})` : '');
+  const ef = missionFaction(d);
+  return d.text.replace('{n}', m.n).replace('{enemy}', `${FACTIONS[ef].of || 'de ' + FACTIONS[ef].short} (bandera ${FACTIONS[ef].flag || 'negra'})`) + (m.n > 1 && d.kind !== 'explore' ? ` (${m.progress}/${m.n})` : '');
 }
 function newMission(exclude) {
   let idx;
@@ -3265,8 +3379,9 @@ function newMission(exclude) {
 }
 // zona aproximada de la missió al mapa: on viu la facció que has d'enfonsar, el port que has de trobar
 // (amb un decalatge perquè sigui aproximada) o el tros de mapa per explorar més proper
-function missionFaction(d) { return d.faction || (G.patent ? 'alba' : 'valdor'); }
+function missionFaction(d) { return d.faction && d.faction !== 'rival' ? d.faction : G.patent ? rivalOf(sideOf(G)) : sideOf(G); }
 function missionZone() {
+  if (G.finale) return finaleZone();
   const m = G.mission, d = m && MISSIONS[m.idx]; if (!d) return null;
   const WS = WORLD.size, p = G.player, R = WS * 0.075;
   const wd = (a, b) => { const dx = Math.abs(a.x - b.x), dy = Math.abs(a.y - b.y); return Math.hypot(Math.min(dx, WS - dx), Math.min(dy, WS - dy)); };
@@ -3290,9 +3405,10 @@ function inMissionZone(x, y) {
 }
 
 function missionEvent(kind, data = {}) {
+  if (G.finale) return;
   const m = G.mission, d = MISSIONS[m.idx];
   if (d.kind !== kind) return;
-  if (kind === 'sink' && d.faction && d.faction !== data.faction) return;
+  if (kind === 'sink' && d.faction && missionFaction(d) !== data.faction) return;
   if (kind === 'visit' && d.port !== data.port) return;
   if (kind === 'explore') m.progress = chartedPct() >= 100 ? m.n : chartedPct() - m.base; else if (kind === 'visit') m.progress = m.n; else m.progress += 1;   // arribar-hi ja la compleix (també partides desades amb 1/2)
   if (m.progress >= m.n) {
@@ -3315,9 +3431,9 @@ function showIntro() {
   openModal(`
     <div class="ribbon"><h1>Patent de Cors</h1></div>
     <p class="sub">Llei o bandera negra <span class="ver">v${GAME_VERSION}</span></p>
-    <p class="lede">Tens un vaixell petit (balandra), 24 homes i un permís de corsari de Valdor (el teu territori) per atacar-ne un altre.</p>
+    <p class="lede">Tens un vaixell petit (balandra), 24 homes i un permís de corsari de Vall d’Or (el teu territori) per atacar-ne un altre.</p>
     <p class="lede">Si vols ser ric, compleix les missions i millora el vaixell per fer-te més fort.</p>
-    <p>La meta: reunir <b>${TUNING.goalGold.toLocaleString('ca')} doblons</b> per retirar-te.</p>
+    <p>La meta: reunir <b>${TUNING.goalGold.toLocaleString('ca')} doblons</b>, comprar una illa i fundar-hi el teu propi port. Després, l'última missió.</p>
     ${legacyLine}
     <div class="row2 introbtns"><button class="gbtn blue" data-act="help">Instruccions</button></div>
     ${sv ? `<button class="gbtn green big" data-act="continue">Continua la partida</button>
@@ -3352,7 +3468,7 @@ function showHelp() {
       ${row(helpIcon('coin'), '<b>Doblons.</b> Necessites ' + TUNING.goalGold.toLocaleString('ca') + ' per retirar-te.')}
       ${row(helpIcon('star'), '<b>Renom.</b> El guanyes enfonsant vaixells i cremant forts. Passa al següent capità.')}
       ${row('<svg class="swatch wind" viewBox="-50 -50 100 100" aria-hidden="true"><circle r="46" fill="#ecdcb4" stroke="#6e4b10" stroke-width="5"/><g fill="#8a6a34" opacity=".6"><path d="M0-34 5-5 34 0 5 5 0 34-5 5-34 0-5-5z"/></g><path d="M0-44 6-33-6-33z" fill="#e7c262" stroke="#3a2412" stroke-width="2"/><g transform="rotate(35)"><path d="M-30 0 Q-10-6 16-4 L16-11 38 0 16 11 16 4 Q-10 6-30 0z" fill="#f4f6f2" stroke="#1d3b40" stroke-width="3" stroke-linejoin="round"/></g><circle r="5" fill="#3a2412"/></svg>', '<b>Rosa dels vents:</b> la fletxa blanca mostra cap on bufa el vent i el triangle daurat, el teu rumb. Com més ràpid i millor aprofites el vent, més gran es fa; de cara al vent s\'encongeix. El % és l\'aprofitament de la vela; de través és com vas més ràpid.')}
-      ${row(helpIcon('hull'), '<b>Salut del buc:</b> és el rètol del teu títol, a dalt al centre («Corsari de Valdor · 100/100»). S\'omple de verd, groc o vermell. Per sota d\'un terç la pantalla batega en vermell: torna a port a reparar.')}
+      ${row(helpIcon('hull'), '<b>Salut del buc:</b> és el rètol del teu títol, a dalt al centre («Corsari de Vall d’Or · 100/100»). S\'omple de verd, groc o vermell. Per sota d\'un terç la pantalla batega en vermell: torna a port a reparar.')}
       ${row(helpIcon('book'), '<b>Quadern de bitàcora</b> (<kbd>Q</kbd> o clic al títol): tripulació, moral, bodega, infàmia, veles, munició i maniobra.')}
       ${row(helpIcon('chart'), '<b>Mapa pirata</b> (a dalt a l\'esquerra): només hi surt el que has navegat; la línia vermella és la teva ruta i les creus, els naufragis. Les bèsties marines hi queden marcades on les vas veure per última vegada. El cercle ratllat vermell és la zona aproximada de la missió. Clica\'l o <kbd>C</kbd> per desplegar-lo. El mar no té vores: si surts per un costat, entres per l\'altre.')}
       ${row(helpIcon('loot'), '<b>Etiqueta de botí:</b> els doblons que porta cada vaixell. Com més gran i lluent, més ric. A sota, la barra del seu buc.')}
@@ -3456,10 +3572,28 @@ function portOffers(port) {
   if (!port.offers || G.time - (port.offersAt || -999) > 120) {
     const dests = WORLD.ports.filter(pt => pt !== port && pt.faction !== 'boira' && canDock(G, pt));
     port.offers = []; port.offersAt = G.time;
-    for (let i = 0; i < 3 && dests.length; i++) port.offers.push(makeContract(port, pick(Math.random, dests), Math.random, WORLD.size, G.time));
+    const big = portLevel(port) >= 2;
+    for (let i = 0; i < (big ? 4 : 3) && dests.length; i++) {
+      const o = makeContract(port, pick(Math.random, dests), Math.random, WORLD.size, G.time);
+      if (big) o.pay = Math.round(o.pay * 1.2 / 10) * 10;
+      port.offers.push(o);
+    }
   }
   return port.offers;
 }
+// Sumar comerç a un port. Si puja de nivell, el port creix i obre un servei nou.
+function addTrade(port, pts) {
+  if (!port || port.faction === 'boira' || pts <= 0) return;
+  const l0 = portLevel(port); port.trade = (port.trade || 0) + pts; const l1 = portLevel(port);
+  if (l1 > l0) {
+    const L = TRADE_LEVELS[l1];
+    G.portGrew = `${port.name} creix gràcies al teu comerç: ara és ${L.art}! Nou: ${L.perk}.`;
+    G.portGrewFx = true;
+    say(G.portGrew, 'good'); playPickup();
+  }
+}
+function portRepairMult(port) { return portLevel(port) >= 1 ? 0.75 : 1; }
+function portUpgCost(id) { const c = upgradeCost(G.upg, id); return c === null ? null : portLevel(G.currentPort) >= 3 ? Math.round(c * 0.85 / 5) * 5 : c; }
 function closePortMap() { G.bigMap = false; if (G.mode === 'port') renderPort(); else if (G.mode === 'pause') showPause(); }   // tornes on eres: port o pausa
 function goodName(id) { return (GOODS.find(g => g.id === id) || { name: id }).name; }
 
@@ -3470,13 +3604,22 @@ function enterPort(port, limited) {
   const gold0 = G.gold;
   if (!limited) G.morale = clamp(G.morale + 5, 0, 100);
   missionEvent('visit', { port: port.name });   // la notícia arriba encara que el port et sigui tancat: la barca dels mercaders la porta a terra
+  G.bribe = null;
+  if (!limited && G.patent && port.faction !== 'boira' && port.faction !== 'garsa' && G.time - ((G.bribes || {})[port.name] ?? -1e9) > 240) {   // un emissari de l'altra corona et vol comprar
+    const to = rivalOf(sideOf(G));
+    G.bribe = { to, amount: Math.round((180 + G.renown * 4 + playerForm().tot * 25) / 10) * 10 };
+    (G.bribes = G.bribes || {})[port.name] = G.time;
+  }
   const delivered = deliverContracts(G, port, G.time);
+  G.portGrew = null;
+  for (const c of delivered) addTrade(port, c.qty + 4);
   for (const c of delivered) say(c.late ? `Encàrrec lliurat tard a ${port.name}: només et paguen ${c.paid} doblons.` : `Encàrrec lliurat a ${port.name}: +${c.paid} doblons i renom.`, c.late ? 'bad' : 'good');
   for (const o of G.officers) if (o.present && o.loyalty < 30) {
     o.present = false;
     say(`${o.name} baixa a terra i no torna. Diu que un capità que no reparteix no és capità.`, 'bad');
   }
-  renderPort();
+  const fin = finaleDeliver(port);
+  renderPort(fin || G.portGrew || '');
   if (G.gold > gold0) payday(G.gold - gold0);   // encàrrecs i missions cobrades aquí
 }
 
@@ -3521,21 +3664,21 @@ function renderPort(note = '') {
   let body = '';
   if (tab === 'drassana') {
     const cards = UPGRADES.map(u => {
-      const lvl = G.upg[u.id], cost = upgradeCost(G.upg, u.id);
+      const lvl = G.upg[u.id], cost = portUpgCost(u.id);
       const pips = [0, 1, 2].map(i => `<i class="${i < lvl ? 'on' : ''}"></i>`).join('');
       return `<div class="upg"><div class="ic">${ICONS[u.id]}</div><div class="ut"><b>${u.name}</b><span class="pips">${pips}</span>
         <small>${UPG_STAT[u.id](lvl)}${cost !== null ? ` <em>→ ${UPG_STAT[u.id](lvl + 1).replace(/^\D+/, '')}</em>` : ''}</small></div>
         ${cost !== null ? `<button class="gbtn orange" data-act="upgrade" data-u="${u.id}" ${G.gold >= cost ? '' : 'disabled'}><span class="coin"></span>${fmt(cost)}</button>` : '<span class="max">Màxim</span>'}</div>`;
     }).join('');
-    const home = isHomePort(port);   // a casa (ports de Valdor amb patent) les reparacions són gratis
-    const hullCost = home ? 0 : Math.ceil((p.hullMax - p.hull) * TUNING.repairCostHull), sailCost = home ? 0 : Math.ceil((100 - p.sails) * TUNING.repairCostSails);
+    const home = isHomePort(port);   // a casa (ports de Vall d’Or amb patent) les reparacions són gratis
+    const rm = portRepairMult(port), hullCost = home ? 0 : Math.ceil((p.hullMax - p.hull) * TUNING.repairCostHull * rm), sailCost = home ? 0 : Math.ceil((100 - p.sails) * TUNING.repairCostSails * rm);
     const hullNeed = p.hull < p.hullMax, sailNeed = p.sails < 100;
     body = `<div class="yard"><canvas id="shipPreview" width="560" height="300"></canvas>
       <div class="shipstats"><b>La Garsa</b><span>${playerForm().cls} · ${playerForm().tot} de 12 millores</span>${bar(p.hull, p.hullMax, 'hp')}<small class="${p.hull < p.hullMax ? 'needtxt' : ''}">Buc ${Math.round(p.hull)}/${p.hullMax}</small>${bar(p.sails, 100, 'sl')}<small class="${p.sails < 100 ? 'needtxt' : ''}">Veles ${Math.round(p.sails)}/100</small></div></div>
       <div class="upgs">${cards}</div>
       <div class="row2"><button class="gbtn ${hullNeed ? 'red need' : 'blue'}" data-act="repairHull" ${hullNeed && G.gold >= hullCost ? '' : 'disabled'}>${hullNeed ? `Repara el buc · ${hullCost || 'gratis'}` : 'Buc sencer'}</button>
       <button class="gbtn ${sailNeed ? 'red need' : 'blue'}" data-act="repairSails" ${sailNeed && G.gold >= sailCost ? '' : 'disabled'}>${sailNeed ? `Cus les veles · ${sailCost || 'gratis'}` : 'Veles senceres'}</button></div>
-      ${home ? `<p class="meta">A casa: la drassana del Rei et repara de franc${G.currentPort.name === 'Port Reial' ? " i a la taverna els voluntaris s'enrolen sense cobrar" : ''}.</p>` : ''}`;
+      ${home ? `<p class="meta">A casa: la drassana del Rei et repara de franc${G.currentPort.name === CAPITAL[sideOf(G)] ? " i a la taverna els voluntaris s'enrolen sense cobrar" : ''}.</p>` : ''}`;
   } else if (tab === 'mercat') {
     const cap = SHIP_TYPES[p.type].cargo, used = holdUsed(G);
     const rows = GOODS.map(g => {
@@ -3560,7 +3703,7 @@ function renderPort(note = '') {
     const roundCost = p.crew * TUNING.roundCostPerCrew, crewMax = SHIP_TYPES[p.type].crewMax;
     const officers = G.officers.map(o => `<li class="${o.present ? '' : 'gone'}"><b>${esc(o.name)}</b>, ${o.role.toLowerCase()} <span>${o.present ? `Lleialtat ${o.loyalty}` : 'Ha desertat'}</span><small>${o.perk}</small></li>`).join('');
     const pardon = port.faction === 'sal' && !G.patent
-      ? `<div class="pardon"><p>Un notari de la Lliga t'ofereix un indult de Valdor, segellat i tot. No preguntis d'on el treu.</p>
+      ? `<div class="pardon"><p>Un notari de la Lliga t'ofereix un indult ${FACTIONS[sideOf(G)].of}, segellat i tot. No preguntis d'on el treu.</p>
          <button class="gbtn orange" data-act="pardon" ${G.gold < TUNING.pardonCost ? 'disabled' : ''}>Paga l'indult · ${TUNING.pardonCost}</button></div>` : '';
     const rc = recruitCost();   // a casa, els voluntaris s'enrolen de franc
     body = `<div class="row2"><button class="gbtn blue" data-act="recruit" data-n="1" ${G.gold >= rc && p.crew < crewMax ? '' : 'disabled'}>Recluta 1 · ${rc || 'gratis'}</button>
@@ -3569,13 +3712,21 @@ function renderPort(note = '') {
       <p class="meta">Tripulació ${p.crew}/${crewMax}. Moral ${Math.round(G.morale)}.</p>
       <h3>Oficials</h3><ul class="officers">${officers}</ul>${pardon}`;
   }
-  const retire = G.gold >= TUNING.goalGold ? `<button class="gbtn orange" data-act="retire">Retira't amb ${fmt(G.gold)}</button>` : '';
+  const retire = !G.garsa && G.gold >= TUNING.goalGold ? `<button class="gbtn orange" data-act="retire">Compra una illa i funda el teu port · ${fmt(TUNING.goalGold)}</button>` : '';
   openModal(`
     <div class="porthead"><span class="flag" style="background:${FACTIONS[port.faction].color}"></span><h2>${port.name}</h2>
       <div class="pill gold"><i class="coin"></i><b>${fmt(G.gold)}</b></div></div>
     ${G.portLimited ? `<p class="note">${port.name} et té el port tancat, però una barca de mercaders s'acosta al teu costat: aquí només es fan encàrrecs.</p>` : ''}
-    <p class="meta">${FACTIONS[port.faction].name}. ${port.faction === 'boira' ? 'Aquí ningú pregunta de qui era la càrrega.' : `La teva reputació aquí: ${G.rep[port.faction]}.`}</p>
+    ${port.faction === 'boira' ? '' : (() => { const l = portLevel(port), L = TRADE_LEVELS[l], N = TRADE_LEVELS[l + 1], t = port.trade || 0;
+      const f = N ? (t - L.at) / (N.at - L.at) : 1;
+      const fx = G.portGrewFx; G.portGrewFx = false;
+      return `<div class="growth${fx ? ' grew' : ''}"><span class="lvl"><b>${'★'.repeat(l)}</b><i>${'★'.repeat(3 - l)}</i> ${L.name}</span><span class="gbar"><i style="width:${Math.round(f * 100)}%"></i></span>
+        <small>${N ? `Comerç ${t}/${N.at}: ven-hi mercaderia o porta-hi encàrrecs i creixerà fins a ${N.art}` : 'El port més gran de l\'arxipèlag, gràcies a tu'}</small>
+        ${l ? `<small class="perks">Serveis: ${TRADE_LEVELS.slice(1, l + 1).map(x => x.perk).join(' · ')}</small>` : ''}</div>`; })()}
+    <p class="meta">${FACTIONS[port.faction].name}. ${port.faction === 'garsa' ? `És casa teva: reparacions de franc.${G.finale ? ` Cofres a les voltes: ${finaleCount(2)} de ${FINALE_CHESTS}.` : ''}` : port.faction === 'boira' ? 'Aquí ningú pregunta de qui era la càrrega.' : `La teva reputació aquí: ${G.rep[port.faction]}.`}</p>
     ${note ? `<p class="note">${esc(note)}</p>` : ''}
+    ${G.bribe ? `<div class="bribe"><span class="flag" style="background:${FACTIONS[G.bribe.to].color}"></span><p>Un emissari ${FACTIONS[G.bribe.to].of} se t'asseu al costat i fa dringar una bossa: <b>${fmt(G.bribe.amount)} doblons</b> i una patent nova si hisses la bandera ${FACTIONS[G.bribe.to].flag}. Els teus homes ho han sentit tot.</p>
+      <div class="row2"><button class="gbtn orange" data-act="bribeYes">Canvia de bàndol · +${fmt(G.bribe.amount)}</button><button class="gbtn blue" data-act="bribeNo">Fidel ${FACTIONS[sideOf(G)].of}</button></div></div>` : ''}
     <div class="tabbody">${body}</div>
     <div class="dock">${tabs}<button class="gbtn mapbtn" data-act="portMap">Mapa</button>${G.portLimited ? '' : retire}<button class="gbtn green" data-act="sail">Salpa!</button></div>`, 'port');
   if (tab === 'drassana') drawShipPreview();
@@ -3599,7 +3750,7 @@ function drawShipPreview() {
   g.restore();
 }
 
-function recruitCost() { return G.patent && G.currentPort && G.currentPort.name === 'Port Reial' ? 0 : TUNING.recruitCost; }   // a Port Reial, la capital, s'hi enrolen de franc
+function recruitCost() { return G.patent && G.currentPort && G.currentPort.name === CAPITAL[sideOf(G)] ? 0 : portLevel(G.currentPort) >= 3 ? Math.round(TUNING.recruitCost / 2) : TUNING.recruitCost; }   // a Port Reial, la capital, s'hi enrolen de franc
 function portAction(act, data) {
   const goldIn = G.gold;
   const port = G.currentPort, p = G.player;
@@ -3619,9 +3770,9 @@ function portAction(act, data) {
   if (act === 'upgrade') {
     const u = UPGRADES.find(x => x.id === data.u);
     const cls0 = playerForm().cls;
-    if (buyUpgrade(G, p, data.u)) {
+    if (buyUpgrade(G, p, data.u, portUpgCost(data.u))) {
       const cls1 = playerForm().cls, art1 = playerForm().art;
-      note = cls1 !== cls0 ? `La Garsa surt de la drassana transformada: ara és ${art1}!` : `${u.name}: ${G.upg[data.u]} de 3. Mira el vaixell: els mestres d'aixa l'han canviat.`;
+      note = playerForm().tot >= 12 ? 'La Garsa és llegendària: totes les millores! Al rètol del títol ara hi llueix el seu emblema.' : cls1 !== cls0 ? `La Garsa surt de la drassana transformada: ara és ${art1}!` : `${u.name}: ${G.upg[data.u]} de 3. Mira el vaixell: els mestres d'aixa l'han canviat.`;
       playCoins(9);
     }
   } else if (act === 'buy' || act === 'sell' || act === 'sellall') {
@@ -3629,22 +3780,41 @@ function portAction(act, data) {
     for (let i = 0; i < n; i++) {
       const side = act === 'buy' ? 'buy' : 'sell', price = goodPrice(port, data.g, side);
       if (side === 'buy') { if (G.gold < price || holdUsed(G) >= SHIP_TYPES[p.type].cargo) break; G.gold -= price; G.cargo[data.g] = (G.cargo[data.g] || 0) + 1; }
-      else { if (!G.cargo[data.g]) break; G.gold += price; G.cargo[data.g]--; }
+      else { if (!G.cargo[data.g]) break; G.gold += price; G.cargo[data.g]--; G.portGrew = null; addTrade(port, 1); if (G.portGrew) note = G.portGrew; }
       tradeImpact(port, data.g, side);
     }
     if (G.gold !== gold0) playCoins(act === 'sellall' ? Math.min(12, 4 + n) : 4);
-  } else if (act === 'repairHull') { G.gold -= isHomePort(G.currentPort) ? 0 : Math.ceil((p.hullMax - p.hull) * TUNING.repairCostHull); p.hull = p.hullMax; note = 'Els calafats tapen els forats amb estopa i quitrà.'; }
-  else if (act === 'repairSails') { G.gold -= isHomePort(G.currentPort) ? 0 : Math.ceil((100 - p.sails) * TUNING.repairCostSails); p.sails = 100; note = 'Les veles tornen a fer olor de lona nova.'; }
+  } else if (act === 'repairHull') { G.gold -= isHomePort(G.currentPort) ? 0 : Math.ceil((p.hullMax - p.hull) * TUNING.repairCostHull * portRepairMult(port)); p.hull = p.hullMax; note = 'Els calafats tapen els forats amb estopa i quitrà.'; }
+  else if (act === 'repairSails') { G.gold -= isHomePort(G.currentPort) ? 0 : Math.ceil((100 - p.sails) * TUNING.repairCostSails * portRepairMult(port)); p.sails = 100; note = 'Les veles tornen a fer olor de lona nova.'; }
   else if (act === 'recruit') { const n = +data.n; G.gold -= recruitCost() * n; p.crew += n; G.morale = clamp(G.morale - n, 0, 100); note = n > 1 ? 'Cinc cares noves, cap de fiar.' : 'Un grumet amb més ganes que dents.'; }
   else if (act === 'round') { G.gold -= p.crew * TUNING.roundCostPerCrew; G.morale = clamp(G.morale + 25, 0, 100); G.portRound = true; note = 'La taverna canta el teu nom, mal pronunciat.'; }
   else if (act === 'pardon') {
-    G.gold -= TUNING.pardonCost; G.infamy = Math.max(0, G.infamy - 35); G.rep.valdor = 0;
-    if (G.infamy < 50) { G.patent = true; note = "Amb l'indult a la butxaca, tornes a ser corsari de Valdor."; }
-    else note = "L'indult no cobreix tanta infàmia. Valdor encara et vol penjat.";
+    G.gold -= TUNING.pardonCost; G.infamy = Math.max(0, G.infamy - 35); G.rep[sideOf(G)] = 0;
+    if (G.infamy < 50) { G.patent = true; note = `Amb l'indult a la butxaca, tornes a ser corsari ${FACTIONS[sideOf(G)].of}.`; }
+    else note = `L'indult no cobreix tanta infàmia. ${FACTIONS[sideOf(G)].short} encara et vol penjat.`;
   }
-  else if (act === 'retire') return endGame(true, `Et retires a ${port.name} amb ${G.gold.toLocaleString('ca')} doblons. Ningú no sap ben bé d'on han sortit.`);
+  else if (act === 'bribeYes' && G.bribe) {
+    const from = sideOf(G), to = G.bribe.to, amount = G.bribe.amount; G.bribe = null;
+    G.side = to; G.patent = true; G.gold += amount; p.faction = to;
+    G.rep[to] = Math.max(G.rep[to], 20); G.rep[from] = Math.min(G.rep[from], -40);
+    // els deslleials no agraden a tothom: part de la tripulació salta al moll i algun oficial plega
+    const lost = Math.min(Math.max(0, p.crew - 4), Math.round(p.crew * (0.1 + Math.random() * 0.25)));
+    p.crew -= lost; G.morale = clamp(G.morale - 20, 0, 100);
+    const gone = [];
+    for (const o of G.officers) if (o.present) { if (Math.random() < (100 - o.loyalty) / 100 * 0.9) { o.present = false; gone.push(o.name); } else o.loyalty = Math.max(0, o.loyalty - 10); }
+    note = `Hisses la bandera ${FACTIONS[to].flag}: ara ets corsari ${FACTIONS[to].of}. ${lost ? `${lost} mariners salten al moll cridant «No servim traïdors!»` : 'La tripulació calla i obeeix'}${gone.length ? `, i ${gone.join(' i ')} ${gone.length > 1 ? 'pleguen' : 'plega'} sense dir adéu` : ''}.${port.faction === from ? ' Aquest port ja és enemic: salpa abans que se n\'adonin!' : ''}`;
+    say(note, lost || gone.length ? 'bad' : 'good');
+    if (G.mission && MISSIONS[G.mission.idx].faction === 'rival') G.mission.progress = 0;
+  }
+  else if (act === 'bribeNo' && G.bribe) {
+    G.bribe = null; const sd = sideOf(G); G.rep[sd] = clamp(G.rep[sd] + 3, -100, 100);
+    for (const o of G.officers) if (o.present) o.loyalty = Math.min(100, o.loyalty + 5);
+    note = `Escups als peus de l'emissari. La tripulació ho celebra: més lleialtat dels oficials i reputació ${FACTIONS[sd].of}.`;
+  }
+  else if (act === 'retire' && !G.garsa && G.gold >= TUNING.goalGold) { G.gold -= TUNING.goalGold; foundGarsa(); playCoins(14); setTimeout(() => saveGame(false), 0); return showFounding(); }
   else if (act === 'sail') { closeModal(); G.mode = 'sea'; G.player.speed = 20; return; }
-  if (G.gold < goldIn && /^(repair|recruit|round|pardon)/.test(act)) playCoins(5);   // pagar també sona
+  if (G.gold < goldIn && /^(repair|recruit|round|pardon)/.test(act)) playCoins(5);
+  if (act === 'bribeYes' && G.gold > goldIn) { renderPort(note); payday(G.gold - goldIn); return; }   // pagar també sona
   renderPort(note);
 }
 
@@ -3691,7 +3861,7 @@ function stashAction(act, data) {
 }
 
 // ---------- Final ----------
-function endGame(won, text) {
+function endGame(won, text, retired) {
   G.mode = won ? 'won' : 'over';
   G.player.dead = !won;
   const L = G.legacy;
@@ -3700,12 +3870,168 @@ function endGame(won, text) {
   L.best = Math.max(L.best || 0, G.gold);
   saveLegacy(L); clearSave();   // el capità ha acabat: la partida desada ja no serveix
   const mins = Math.floor(G.time / 60);
-  openModal(`<div class="ribbon"><h1>${won ? 'Retir daurat' : 'Fi del capità'}</h1></div>
+  openModal(`<div class="ribbon"><h1>${retired ? 'Llegenda de l\'arxipèlag' : won ? 'Retir daurat' : 'Fi del capità'}</h1></div>
+    ${retired ? '<canvas id="portBuild" width="640" height="340"></canvas>' : ''}
     <p class="lede">${esc(text)}</p>
     <div class="stats"><div><b>${fmt(G.gold)}</b><span>doblons</span></div><div><b>${G.renown}</b><span>renom</span></div>
       <div><b>${chartedPct()}%</b><span>cartografiat</span></div><div><b>${mins} min</b><span>a la mar</span></div></div>
     <p>El teu llegat passa al següent capità: els mapes que has dibuixat i ${Math.min(400, L.renown * 2)} doblons de renom acumulat.</p>
-    <button class="gbtn green big" data-act="restart">Nou capità</button>`, 'end');
+    <button class="gbtn green big" data-act="restart">Nou capità</button>`, retired ? 'end epic' : 'end');
+  if (retired) buildPortScene();
+}
+
+// ---------- Port Garsa i la missió final ----------
+const FINALE_CHESTS = 4;
+function makeGarsaPort(islIdx, angle) {
+  const isl = WORLD.islands[islIdx]; isl.used = true;
+  const coast = radiusAt(isl, angle);
+  const port = { name: 'Port Garsa', faction: 'garsa', island: isl, angle,
+    x: isl.x + Math.cos(angle) * (coast + 30), y: isl.y + Math.sin(angle) * (coast + 30),
+    coastX: isl.x + Math.cos(angle) * (coast - 4), coastY: isl.y + Math.sin(angle) * (coast - 4),
+    baseMult: {}, mult: {}, cheap: GOODS[0].id, dear: GOODS[1].id };
+  for (const g of GOODS) port.baseMult[g.id] = port.mult[g.id] = 1;
+  WORLD.ports.push(port); chartDirty = true;
+  return port;
+}
+function garsaPort() { return WORLD.ports.find(pt => pt.faction === 'garsa'); }
+function foundGarsa() {
+  const p = G.player, free = WORLD.islands.map((isl, i) => ({ isl, i })).filter(({ isl, i }) => !WORLD.ports.some(pt => pt.island === isl) && !((G.stashes || {})[i] && stashFull(G.stashes[i])));
+  free.sort((a, b) => dist(a.isl.x, a.isl.y, p.x, p.y) - dist(b.isl.x, b.isl.y, p.x, p.y));
+  const home = free[0], angle = Math.atan2(p.y - home.isl.y, p.x - home.isl.x);
+  G.garsa = { isl: home.i, angle };
+  makeGarsaPort(home.i, angle);
+  // els cofres de la vella Germanor: a les illes desertes més llunyanes de Port Garsa
+  const far = free.slice(1).sort((a, b) => dist(b.isl.x, b.isl.y, home.isl.x, home.isl.y) - dist(a.isl.x, a.isl.y, home.isl.x, home.isl.y));
+  const picks = []; for (const f of far) { if (picks.length >= FINALE_CHESTS) break; if (picks.every(q => dist(q.isl.x, q.isl.y, f.isl.x, f.isl.y) > 700)) picks.push(f); }
+  for (const f of far) { if (picks.length >= FINALE_CHESTS) break; if (!picks.includes(f)) picks.push(f); }
+  G.finale = { chests: picks.map(f => ({ isl: f.i, x: f.isl.x, y: f.isl.y, st: 0 })) };   // st 0 amagat, 1 a bord, 2 a Port Garsa
+}
+function finaleCount(st) { return G.finale ? G.finale.chests.filter(c => c.st === st).length : 0; }
+function finaleTick() {   // desenterrar en passar arran de l'illa del cofre
+  if (!G.finale || G.mode !== 'sea') return;
+  const p = G.player;
+  for (const c of G.finale.chests) if (c.st === 0) {
+    const isl = WORLD.islands[c.isl];
+    if (dist(p.x, p.y, isl.x, isl.y) < radiusAt(isl, Math.atan2(p.y - isl.y, p.x - isl.x)) + p.r + 120) {
+      c.st = 1; const got = FINALE_CHESTS - finaleCount(0);
+      showBigNotice('Cofre desenterrat!', got < FINALE_CHESTS ? `${got} de ${FINALE_CHESTS} · porta'ls a Port Garsa` : 'Tots! Ara porta\'ls a Port Garsa', 3200);
+      say(`Els homes caven a la sorra i en treuen un cofre ferrat de la vella Germanor (${got}/${FINALE_CHESTS}).`, 'good');
+      playCoins(12);
+    }
+  }
+}
+function finaleDeliver(port) {   // en atracar a Port Garsa, es descarreguen els cofres
+  if (!G.finale || port.faction !== 'garsa') return '';
+  const n = finaleCount(1); if (!n) return '';
+  for (const c of G.finale.chests) if (c.st === 1) c.st = 2;
+  playCoins(14);
+  const left = FINALE_CHESTS - finaleCount(2);
+  if (!left) { setTimeout(() => endGame(true, `Els ${FINALE_CHESTS} cofres de la vella Germanor descansen a les voltes de Port Garsa. Ningú a l'arxipèlag no té un port tan ric ni un capità amb tanta llegenda. La Garsa ja no ha de salpar mai més, però ho farà igualment.`, true), 900); return 'L\'últim cofre toca el moll. Les campanes de Port Garsa repiquen!'; }
+  return `Descarregues ${n} ${n > 1 ? 'cofres' : 'cofre'} a les voltes de Port Garsa. En falten ${left}.`;
+}
+function finaleZone() {
+  if (!G.finale) return null;
+  const p = G.player, hid = G.finale.chests.filter(c => c.st === 0).sort((a, b) => dist(a.x, a.y, p.x, p.y) - dist(b.x, b.y, p.x, p.y))[0];
+  if (hid) { if (!hid.zone) { const a = Math.random() * TAU, r = 60 + Math.random() * 120; hid.zone = { x: hid.x + Math.cos(a) * r, y: hid.y + Math.sin(a) * r, r: WORLD.size * 0.06 }; } return hid.zone; }
+  const gp = garsaPort(); return gp ? { x: gp.x, y: gp.y, r: 120 } : null;
+}
+function showFounding() {
+  openModal(`<div class="ribbon"><h1>Port Garsa</h1></div>
+    <canvas id="portBuild" width="640" height="340"></canvas>
+    <p class="lede">Compres una illa deserta i hi aixeques el teu propi port. Des d'avui, els mapes de l'arxipèlag hi diran Port Garsa.</p>
+    <p><b>Última missió:</b> els vells capitans de la Germanor van enterrar ${FINALE_CHESTS} cofres a les illes desertes. Desenterra'ls tots i porta'ls a Port Garsa. Llavors seràs la llegenda de l'arxipèlag.</p>
+    <button class="gbtn green big" data-act="sail">Salpa a buscar els cofres</button>`, 'end epic');
+  buildPortScene();
+}
+
+// ---------- Final èpic: compres una illa i hi construeixes el teu port ----------
+const BUILD_STEPS = [[0, 'Compres una illa deserta'], [2.2, 'Claves el moll'], [4, 'Aixeques les primeres cases'], [5.8, 'Un fort a la punta'], [7.4, 'Hisses la teva bandera'], [9, 'Benvingut a Port Garsa!']];
+function buildPortScene() {
+  const c = document.getElementById('portBuild'); if (!c) return;
+  const g = c.getContext('2d'), W = c.width, H = c.height, t0 = performance.now();
+  const ease = v => 1 - Math.pow(1 - Math.min(1, Math.max(0, v)), 3);
+  const pop = (t, a) => ease((t - a) / 0.6);
+  let lastStep = -1;
+  const frame = () => {
+    if (!c.isConnected) return;
+    const t = (performance.now() - t0) / 1000;
+    // mar
+    const sg = g.createLinearGradient(0, 0, 0, H); sg.addColorStop(0, '#3f8c8a'); sg.addColorStop(1, '#1d4c55'); g.fillStyle = sg; g.fillRect(0, 0, W, H);
+    g.strokeStyle = 'rgba(230,245,240,.35)'; g.lineWidth = 2;
+    for (let i = 0; i < 14; i++) { const x = (i * 97 + t * 18) % (W + 60) - 30, y = 30 + (i * 53) % (H - 40); g.beginPath(); g.arc(x, y, 10, Math.PI * 1.1, Math.PI * 1.9); g.stroke(); }
+    // illa
+    const ik = pop(t, 0);
+    g.save(); g.translate(W * 0.42, H * 0.55); g.scale(ik, ik);
+    g.fillStyle = 'rgba(120,200,190,.45)'; g.beginPath(); g.ellipse(0, 6, 225, 112, 0, 0, TAU); g.fill();
+    g.fillStyle = '#e6cf98'; g.beginPath(); g.ellipse(0, 0, 205, 98, 0, 0, TAU); g.fill(); g.strokeStyle = '#b89a5c'; g.lineWidth = 2; g.stroke();
+    g.fillStyle = '#5f9a4a'; g.beginPath(); g.ellipse(-12, -8, 170, 72, 0, 0, TAU); g.fill();
+    g.fillStyle = '#4d8540'; for (const [x, y] of [[-120, -30], [-80, 20], [90, -35], [140, 5], [-150, 10]]) { g.beginPath(); g.arc(x, y, 14, 0, TAU); g.fill(); }
+    g.restore();
+    const ox = W * 0.42, oy = H * 0.55;
+    // cartell de «venut»
+    if (t > 0.6 && t < 3.2) {
+      g.save(); g.globalAlpha = Math.min(1, (t - 0.6) * 3, (3.2 - t) * 3); g.translate(ox - 60, oy - 30);
+      g.fillStyle = '#5a3a1e'; g.fillRect(-2, -10, 4, 34); g.fillStyle = '#e8d3a2'; g.strokeStyle = '#3a2412'; g.lineWidth = 2; g.fillRect(-34, -34, 68, 24); g.strokeRect(-34, -34, 68, 24);
+      g.fillStyle = '#8e1f16'; g.font = '700 13px Cinzel, Georgia, serif'; g.textAlign = 'center'; g.fillText('VENUDA', 0, -17); g.restore();
+    }
+    // moll
+    const pk = Math.min(1, Math.max(0, (t - 2.2) / 1.4)), planks = Math.floor(pk * 12);
+    for (let i = 0; i < planks; i++) { const x = ox + 120 + i * 11, y = oy + 40 + i * 4.2; g.fillStyle = i % 2 ? '#8a5a32' : '#7a4f2a'; g.fillRect(x, y - 8, 10, 22); g.fillStyle = '#4a2d16'; g.fillRect(x + 3, y + 14, 3, 6); }
+    // cases
+    const houses = [[-70, -40], [-30, -55], [10, -42], [50, -58], [-10, -10], [40, -18], [80, -30]];
+    houses.forEach(([hx, hy], i) => {
+      const k = pop(t, 4 + i * 0.22); if (k <= 0) return;
+      g.save(); g.translate(ox + hx, oy + hy); g.scale(k, k);
+      g.fillStyle = '#efe4c8'; g.strokeStyle = '#3a2412'; g.lineWidth = 1.5; g.fillRect(-11, -8, 22, 16); g.strokeRect(-11, -8, 22, 16);
+      g.fillStyle = i % 3 ? '#a8352a' : '#b8792e'; g.beginPath(); g.moveTo(-14, -8); g.lineTo(0, -20); g.lineTo(14, -8); g.closePath(); g.fill(); g.stroke();
+      g.fillStyle = t > 9 ? '#ffd35a' : '#5a3a1e'; g.fillRect(-3, -2, 6, 10);   // a la nit, llum a les finestres
+      g.restore();
+    });
+    // fort a la punta
+    const fk = pop(t, 5.8);
+    if (fk > 0) {
+      g.save(); g.translate(ox - 165, oy + 5); g.scale(fk, fk);
+      g.fillStyle = '#9a958a'; g.strokeStyle = '#3a3630'; g.lineWidth = 2; g.beginPath(); g.arc(0, 0, 26, 0, TAU); g.fill(); g.stroke();
+      for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; g.fillStyle = '#7d786e'; g.fillRect(Math.cos(a) * 24 - 4, Math.sin(a) * 24 - 4, 8, 8); }
+      g.fillStyle = '#262626'; g.fillRect(-36, -4, 14, 6); g.fillRect(-30, 14, 12, 5);
+      g.restore();
+    }
+    // la Garsa arriba al moll
+    if (t > 6) {
+      const k = ease((t - 6) / 2.6), sx = W + 80 - (W + 80 - (ox + 230)) * k, sy = oy + 92;
+      g.save(); g.translate(sx, sy); g.rotate(Math.PI); g.scale(1.3, 1.3);
+      const ghost = { ...G.player, x: 0, y: 0, angle: 0, sail: k < 1 ? 1 : 0.1, sails: 100, hull: G.player.hullMax };
+      if (playerForm().tot > 0) drawPlayerShip(g, ghost, shipTrim(G.player));
+      else { const sp = sprite('balandra'); if (sp) { const S = shipScale(G.player); g.rotate(Math.PI / 2); g.drawImage(sp, -S / 2, -S / 2, S, S); } else drawShipBody(g, ghost, shipTrim(G.player)); }
+      g.restore();
+    }
+    // bandera
+    const fl = ease((t - 7.4) / 1.2);
+    if (fl > 0) {
+      const px = ox + 5, py = oy - 75;
+      g.fillStyle = '#5a3a1e'; g.fillRect(px - 2, py - 40, 4, 60);
+      const fy = py + 10 - 48 * fl, wv = Math.sin(t * 6) * 3;
+      g.fillStyle = '#a8352a'; g.beginPath(); g.moveTo(px + 2, fy); g.quadraticCurveTo(px + 20, fy - 4 + wv, px + 38, fy + 2); g.lineTo(px + 38, fy + 24); g.quadraticCurveTo(px + 20, fy + 20 + wv, px + 2, fy + 24); g.closePath(); g.fill();
+      g.fillStyle = '#f1cf6a'; g.beginPath(); g.arc(px + 20, fy + 12, 6, 0, TAU); g.fill();   // emblema de la Garsa
+      g.fillStyle = '#3a2412'; g.beginPath(); g.ellipse(px + 20, fy + 12, 3.5, 2, -0.5, 0, TAU); g.fill();
+    }
+    // focs artificials
+    if (t > 9) {
+      for (let b = 0; b < 4; b++) {
+        const ph = ((t - 9) * 0.7 + b * 0.27) % 1, bx = 90 + ((b * 151) % (W - 180)), by = 40 + (b * 37) % 70, col = ['#ffd35a', '#ff7a5c', '#bfe8ff', '#f6efd8'][b];
+        for (let i = 0; i < 14; i++) { const a = i / 14 * TAU, r = 6 + ph * 42; g.fillStyle = col; g.globalAlpha = 1 - ph; g.beginPath(); g.arc(bx + Math.cos(a) * r, by + Math.sin(a) * r + ph * ph * 12, 2.2, 0, TAU); g.fill(); }
+        g.globalAlpha = 1;
+      }
+    }
+    // rètol de l'etapa
+    let step = 0; BUILD_STEPS.forEach(([a], i) => { if (t >= a) step = i; });
+    if (step !== lastStep) { lastStep = step; if (step === 5) playCoins(14); else playPickup('gold'); }
+    const cap = BUILD_STEPS[step][1], ca = Math.min(1, (t - BUILD_STEPS[step][0]) * 2);
+    g.globalAlpha = ca; g.font = `700 ${step === 5 ? 28 : 22}px Cinzel, Georgia, serif`; g.textAlign = 'center'; g.lineJoin = 'round';
+    g.lineWidth = 6; g.strokeStyle = 'rgba(30,20,10,.85)'; g.strokeText(cap, W / 2, 36); g.fillStyle = step === 5 ? '#ffd35a' : '#f6e7bf'; g.fillText(cap, W / 2, 36); g.globalAlpha = 1;
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
 }
 
 // ---- 70-main.js ----
@@ -3724,13 +4050,13 @@ function saveLegacy(l) { try { localStorage.setItem(LEGACY_KEY, JSON.stringify(l
 // Els vaixells de la mar no: en carregar en surten de nous.
 const SAVE_KEY = 'patentDeCors.partida';
 const SAVE_FIELDS = ['time', 'sailSet', 'missionsDone', 'pieces', 'stashes', 'route', 'marks', 'wind', 'gold', 'cargo', 'morale', 'infamy', 'renown',
-  'rep', 'patent', 'upg', 'officers', 'fog', 'mission', 'captainNo', 'muted', 'log', 'beastSeen', 'contracts', 'beastKills', 'shipwrecks'];
+  'rep', 'patent', 'upg', 'officers', 'fog', 'mission', 'captainNo', 'muted', 'log', 'beastSeen', 'contracts', 'beastKills', 'shipwrecks', 'side', 'bribes', 'garsa', 'finale'];
 const PLAYER_SKIP = new Set(['trail', 'trailT', 'ai', 'course', 'bumpT']);
 function readSave() { try { const d = JSON.parse(localStorage.getItem(SAVE_KEY)); return d && d.v === 1 ? d : null; } catch (e) { return null; } }
 function clearSave() { try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* res */ } }
 function saveGame(manual) {
   if (!G || !G.player || G.player.dead || G.mode === 'over' || G.mode === 'won' || G.mode === 'intro') return false;
-  const d = { v: 1, at: Date.now(), g: {}, player: {}, ports: WORLD.ports.map(pt => ({ mult: pt.mult, hp: pt.hp, angry: pt.angry, razedUntil: pt.razedUntil, offers: pt.offers, offersAt: pt.offersAt })) };
+  const d = { v: 1, at: Date.now(), g: {}, player: {}, ports: WORLD.ports.map(pt => ({ mult: pt.mult, hp: pt.hp, angry: pt.angry, razedUntil: pt.razedUntil, offers: pt.offers, offersAt: pt.offersAt, trade: pt.trade || 0 })) };
   for (const k of SAVE_FIELDS) d.g[k] = G[k];
   for (const k in G.player) if (!PLAYER_SKIP.has(k) && typeof G.player[k] !== 'function') d.player[k] = G.player[k];
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(d)); } catch (e) { if (manual) say('No s\'ha pogut desar la partida en aquest navegador.', 'bad'); return false; }
@@ -3742,6 +4068,7 @@ function loadGame() {
   const d = readSave(); if (!d) return false;
   newGame();
   for (const k of SAVE_FIELDS) if (d.g[k] !== undefined) G[k] = d.g[k];
+  if (G.garsa) makeGarsaPort(G.garsa.isl, G.garsa.angle);
   if (!G.fog || G.fog.length !== G.fogN * G.fogN) G.fog = new Array(G.fogN * G.fogN).fill(0);
   d.ports.forEach((s, i) => { const pt = WORLD.ports[i]; if (pt && s) Object.assign(pt, s); });
   const p = G.player;
@@ -3815,12 +4142,13 @@ const MAX_WRECKS = 3;
 function shipwrecked(s) {
   G.shipwrecks = (G.shipwrecks || 0) + 1;
   if (G.shipwrecks >= MAX_WRECKS) return endGame(false, s.text + ' Era el tercer naufragi: el capità penja el barret i es queda a terra per sempre.');
-  const home = WORLD.ports.find(pt => pt.name === (G.patent ? 'Port Reial' : 'Cala Boira')) || WORLD.ports[0];
+  const home = WORLD.ports.find(pt => pt.name === (G.patent ? CAPITAL[sideOf(G)] : 'Cala Boira')) || WORLD.ports[0];
   const lostGold = Math.round(G.gold * 0.4), lostCargo = holdUsed(G);
+  if (G.finale) for (const c of G.finale.chests) if (c.st === 1) c.st = 0;   // els cofres a bord se'n van al fons... i tornen a la seva illa (llegendes)
   G.gold -= lostGold; G.cargo = {}; G.contracts = []; G.salvage = null; G.braking = false;
   G.upg = { cannon: 0, reload: 0, hull: 0, sails: 0 };
   G.morale = TUNING.morale.start;
-  const old = G.player, p = makeShip(G, 'balandra', 'valdor', home.x + Math.cos(home.angle) * 110, home.y + Math.sin(home.angle) * 110, home.angle);
+  const old = G.player, p = makeShip(G, 'balandra', sideOf(G), home.x + Math.cos(home.angle) * 110, home.y + Math.sin(home.angle) * 110, home.angle);
   Object.assign(p, { isPlayer: true, name: old.name, sail: 0.5, course: null, ammo: old.ammo });
   applyUpgrades(p, G.upg); G.player = p; applyGrowth();
   G.ships = G.ships.filter(x => dist(x.x, x.y, p.x, p.y) > 900);   // la mar es calma una estona
@@ -3846,7 +4174,7 @@ function newGame() {
     nextId: 0, time: 0, mode: 'intro', warned: {}, sinking: null, sailSet: 1, missionsDone: 0, pieces: new Array(9).fill(false), stashes: {}, contracts: [], logOpen: false, freeFire: false, zoomMul: 1, zoomClose: false, dockLock: true, ships: [], shots: [], fx: [], wrecks: [], flotsam: [], route: [], marks: [], bigMap: false, log: [],
     wind: { dir: start.angle + 1.4, strength: 0.85, targetDir: start.angle + 1.4, targetStrength: 0.85, timer: 30 },
     gold: TUNING.startGold + Math.min(400, legacy.renown * 2), cargo: {}, morale: TUNING.morale.start, infamy: 0, renown: 0,
-    rep: { valdor: 20, alba: -40, sal: 0, boira: -10 }, patent: true,
+    rep: { valdor: 20, alba: -40, sal: 0, boira: -10 }, patent: true, side: 'valdor', bribes: {},
     upg: { cannon: 0, reload: 0, hull: 0, sails: 0 },
     officers: OFFICERS.map(o => ({ ...o, loyalty: 60, present: true })),
     fog: legacy.fog && legacy.fog.length === N * N ? legacy.fog.slice() : new Array(N * N).fill(0), fogN: N,
@@ -3883,7 +4211,7 @@ function spawnShip(opt) {
   const p = G.player;
   let { type, faction } = opt, hunter = false;
   if (!type) {
-    if (!G.patent && Math.random() < 0.35) { type = 'fragata'; faction = 'valdor'; hunter = true; }
+    if (!G.patent && Math.random() < 0.35) { type = 'fragata'; faction = sideOf(G); hunter = true; }
     else ({ type, faction } = pickSpawn(difficulty(G), Math.random));
     const md = MISSIONS[G.mission.idx];   // dins la zona d'una missió d'enfonsar, hi ronden els vaixells que busques
     if (md.kind === 'sink' && inMissionZone(p.x, p.y) && Math.random() < 0.45) {
@@ -4058,6 +4386,7 @@ function nearStashIsland() {
   const p = G.player;
   for (const isl of WORLD.islands) {
     if (WORLD.ports.some(pt => pt.island === isl)) continue;
+    if (G.finale && G.finale.chests.some(c => c.st === 0 && WORLD.islands[c.isl] === isl)) continue;
     const d = dist(p.x, p.y, isl.x, isl.y);
     if (d < radiusAt(isl, Math.atan2(p.y - isl.y, p.x - isl.x)) + p.r + 110) return isl;
   }
