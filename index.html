@@ -507,6 +507,23 @@ body.bigmap #bigNotice{display:none}
 #logbook{max-height:calc(100vh - 140px);overflow:auto}
 #logbook .stats2{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px;font-size:12px;line-height:1.15}
 #logbook .stats2 b{display:block;font-size:15px;color:#3a2412}
+
+/* desplegable del títol del mapa gran */
+#mapStats{position:fixed;z-index:30;overflow:auto;padding:10px 14px 12px;border-radius:6px;color:#3a2412;
+  background:radial-gradient(ellipse at 50% 30%,#f3e3bb 0%,#e6cf98 70%,#d6b97a 100%);border:2px solid #6e4b10;box-shadow:0 10px 28px rgba(0,0,0,.45),inset 0 0 30px rgba(110,75,16,.25);
+  font-family:'IM Fell English',Georgia,serif;animation:mapStatsIn .22s ease-out;transform-origin:top left}
+#mapStats[hidden]{display:none}
+@keyframes mapStatsIn{from{opacity:0;transform:scaleY(.6)}to{opacity:1;transform:none}}
+#mapStats h5{margin:4px 0 6px;font:700 12.5px 'Cinzel',Georgia,serif;letter-spacing:.08em;color:#6e4b10;border-bottom:1px dashed rgba(90,60,25,.4);padding-bottom:2px}
+#mapStats .stats2{display:grid;grid-template-columns:1fr 1fr;gap:5px 14px;margin-bottom:8px}
+#mapStats .stats2 span{display:flex;flex-direction:column;font-size:12.5px;line-height:1.1;color:rgba(58,36,18,.8)}
+#mapStats .stats2 b{font-size:17px;color:#3a2412}
+#mapStats ul.achv{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+#mapStats ul.achv li{display:flex;flex-direction:column;line-height:1.15;color:rgba(58,36,18,.45)}
+#mapStats ul.achv li b{font:700 12.5px 'Cinzel',Georgia,serif}
+#mapStats ul.achv li span{font-size:12px;font-style:italic}
+#mapStats ul.achv li.on{color:#8a5a10}
+#mapStats ul.achv li.on span{color:rgba(58,36,18,.7)}
 </style>
 <div id="app">
   <canvas id="sea" aria-label="Mar de l'arxipèlag"></canvas>
@@ -546,6 +563,7 @@ body.bigmap #bigNotice{display:none}
     </div>
   </div>
   <div id="chips"><button id="logBtn" class="chip title" aria-expanded="false"><i class="hpfill"></i><i class="emblem" hidden title="Vaixell llegendari: totes les millores"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#f1cf6a" stroke="#7a5414" stroke-width="1.6"/><path d="M5 9l2.5 2L12 6l4.5 5L19 9l-1.4 5H6.4z" fill="#a8352a" stroke="#5a3a10" stroke-width="1.1" stroke-linejoin="round"/><path d="M12 12.5v6.5M9.5 14.5h5M7.5 16.5c.8 1.6 2.5 2.6 4.5 2.6s3.7-1 4.5-2.6" stroke="#5a3a10" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg></i><span class="lt"></span></button><span id="crewChip" class="chip crew" hidden></span><span id="freeChip" class="chip free" hidden>Foc lliure</span><span id="beastChip" class="chip beasts" title="Bèsties capturades" hidden></span><div id="contractList" hidden></div><div id="logbook" hidden></div></div>
+  <div id="mapStats" hidden></div>
   <div id="prompt" hidden></div>
   <div id="bigNotice" hidden></div>
   <div id="tutorial" hidden><span class="tstep"></span><span class="ttext"></span><button class="tskip" type="button">Salta</button></div>
@@ -554,7 +572,7 @@ body.bigmap #bigNotice{display:none}
 </div>
 <script>(function(){'use strict';
 // ---- 00-config.js ----
-const GAME_VERSION = '0.51';   // es mostra petit a la pantalla d'inici
+const GAME_VERSION = '0.52';   // es mostra petit a la pantalla d'inici
 // Valors ajustables del joc. Tot el que sigui "afinar" va aquí.
 const TUNING = {
   worldSize: 4200,
@@ -2355,8 +2373,19 @@ function drawChart(S, full) {
     ctx.beginPath(); ctx.arc(0, 0, 26, 0, TAU); ctx.stroke();
     for (let i = 0; i < 4; i++) { ctx.rotate(Math.PI / 2); ctx.beginPath(); ctx.moveTo(0, -30); ctx.lineTo(5, -5); ctx.lineTo(-5, -5); ctx.closePath(); ctx.fill(); }
     ctx.font = '700 12px Cinzel, Georgia, serif'; ctx.textAlign = 'center'; ctx.fillText('N', 0, -33); ctx.restore();
-    ctx.font = `700 ${S < 500 ? 16 : 22}px Cinzel, Georgia, serif`; ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(58,36,18,.85)'; ctx.fillText("Mapa de l'Arxipèlag", 22, 36);
-    ctx.font = 'italic 14px "IM Fell English", Georgia, serif'; ctx.fillText(`Cartografiat: ${chartedPct()}%`, 22, 56);
+    // títol desplegable: obre les estadístiques i els assoliments
+    const tfs = S < 500 ? 16 : 22, open = !!G.mapStats;
+    ctx.font = `700 ${tfs}px Cinzel, Georgia, serif`; ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(58,36,18,.85)';
+    const title = "Mapa de l'Arxipèlag", ttw = ctx.measureText(title).width;
+    ctx.fillText(title, 22, 36);
+    ctx.save(); ctx.translate(22 + ttw + 14, 36 - tfs * 0.33); ctx.fillStyle = open ? '#8e1f16' : 'rgba(58,36,18,.85)';
+    ctx.beginPath(); if (open) { ctx.moveTo(-6, 4); ctx.lineTo(6, 4); ctx.lineTo(0, -5); } else { ctx.moveTo(-6, -4); ctx.lineTo(6, -4); ctx.lineTo(0, 5); } ctx.closePath(); ctx.fill(); ctx.restore();
+    ctx.font = 'italic 14px "IM Fell English", Georgia, serif'; ctx.fillStyle = 'rgba(58,36,18,.85)';
+    const sub = `Cartografiat: ${chartedPct()}% · Assoliments ${Object.keys(G.achv || {}).length}/${ACHIEVEMENTS.length}`;
+    ctx.fillText(sub, 22, 56);
+    const hw = Math.max(ttw + 30, ctx.measureText(sub).width) + 16;
+    Object.assign(MAPTITLE, { x: BIGMAP.x + 10, y: BIGMAP.y + 8, w: hw, h: 58 });
+    if (!open && renderT % 6 < 0.9) { ctx.strokeStyle = `rgba(142,31,22,${0.5 * Math.sin(renderT % 6 / 0.9 * Math.PI)})`; ctx.lineWidth = 2; roundRect(ctx, 10, 8, hw, 58, 8); ctx.stroke(); }   // un toc de tant en tant: es pot clicar
     // botó de tancar: segell de lacre amb una creu, i un rètol a baix que diu com tornar al mar
     const bx = S - 38, by = 38, pulse = 1 + Math.sin(renderT * 3) * 0.04;
     ctx.save(); ctx.translate(bx, by); ctx.scale(pulse, pulse);
@@ -3191,12 +3220,14 @@ function drawJoystick() {
 }
 
 const MINI = { x: 0, y: 0, m: 0 };
+const BIGMAP = { x: 0, y: 0, S: 0 }, MAPTITLE = { x: 0, y: 0, w: 0, h: 0 };
 function drawMinimap(W, H) {
   const m = W < 600 ? 92 : 130;
   const x = 22 + safeLeft(), y = 74 + safeTop();
   Object.assign(MINI, { x, y, m });
   if (G.bigMap) {   // carta gran desplegada
     const S = Math.min(W, H) - 60, bx = (W - S) / 2, by = (H - S) / 2;
+    Object.assign(BIGMAP, { x: bx, y: by, S });
     ctx.save(); ctx.fillStyle = 'rgba(10,20,22,.55)'; ctx.fillRect(0, 0, W, H);
     ctx.translate(bx, by); ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 24; ctx.fillStyle = '#d9bf86'; ctx.fillRect(0, 0, S, S); ctx.shadowBlur = 0;
     ctx.beginPath(); ctx.rect(0, 0, S, S); ctx.clip(); drawChart(Math.round(S), true);
@@ -3263,7 +3294,7 @@ const BEAST_SVG = {
   serp: '<svg viewBox="0 0 44 28"><path d="M4 17q2-8 18-9 14 0 19 8-6 6-19 6Q8 22 4 17z" fill="#1b1d22"/><path d="M20 9l4-8 3 8z" fill="#1b1d22"/><ellipse cx="33" cy="14" rx="3" ry="1.6" fill="#f4f1e8"/><path d="M12 19q10 3 22-1" stroke="#f4f1e8" stroke-width="2.4" fill="none"/><path d="M5 17L1 12v10z" fill="#1b1d22"/></svg>',
   blanc: '<svg viewBox="0 0 44 28"><path d="M6 22q10-6 16-20 2 12 16 20z" fill="#dfe6ea" stroke="#5d6f78" stroke-width="1.5"/><path d="M2 23h40" stroke="#cfe3e6" stroke-width="2"/><path d="M14 16l4-3M24 14l3 3" stroke="#a8352a" stroke-width="1.3"/></svg>',
 };
-// Assoliments del quadern de bitàcora
+// Assoliments (es veuen al desplegable del títol del mapa gran)
 const ACHIEVEMENTS = [
   { id: 'pescador', name: 'Gran pescador', hint: 'Caça 5 bèsties marines', test: () => beastTotal() >= 5 },
   { id: 'blanc', name: 'Caçador de llegendes', hint: 'Caça el Gran Blanc, el tauró que gairebé ningú no ha vist', test: () => (G.beastKills || {}).blanc > 0 },
@@ -3276,6 +3307,20 @@ const ACHIEVEMENTS = [
   { id: 'banderes', name: 'Dues banderes', hint: 'Canvia de bàndol', test: () => !!st().turncoat },
   { id: 'fundador', name: 'Fundador', hint: 'Funda Port Garsa', test: () => !!G.garsa },
 ];
+// Desplegable del títol del mapa gran: estadístiques i assoliments
+function renderMapStats() {
+  const box = document.getElementById('mapStats'), show = !!(G.bigMap && G.mapStats && BIGMAP.S);
+  box.hidden = !show; if (!show) return;
+  const pad = 18, small = BIGMAP.S < 500, top = BIGMAP.y + 72;
+  if (small) Object.assign(box.style, { left: '16px', top: `${top}px`, width: `${Math.min(420, innerWidth - 32)}px`, maxHeight: `${innerHeight - top - 16}px` });   // mòbil: el mapa és petit, el desplegable en surt
+  else Object.assign(box.style, { left: `${BIGMAP.x + pad}px`, top: `${top}px`, width: `${Math.min(420, BIGMAP.S - pad * 2)}px`, maxHeight: `${BIGMAP.S - 72 - 54}px` });
+  const done = G.achv || {};
+  const html = `<h5>Estadístiques</h5>
+    <div class="stats2">${[[st().sunk, 'vaixells enfonsats'], [beastTotal(), 'bèsties caçades'], [st().delivered, 'encàrrecs lliurats'], [st().rescued, 'nàufrags rescatats'], [st().sold, 'caixes venudes'], [fmt(st().maxGold), 'rècord de doblons'], [`${Math.floor(G.time / 60)} min`, 'a la mar'], [`${chartedPct()}%`, 'cartografiat']].map(([v, l]) => `<span><b>${v}</b>${l}</span>`).join('')}</div>
+    <h5>Assoliments ${Object.keys(done).length}/${ACHIEVEMENTS.length}</h5>
+    <ul class="achv">${ACHIEVEMENTS.map(a => `<li class="${done[a.id] ? 'on' : ''}"><b>${done[a.id] ? '★' : '☆'} ${a.name}</b><span>${esc(a.hint)}</span></li>`).join('')}</ul>`;
+  if (box._h !== html) { box._h = html; box.innerHTML = html; }
+}
 function st() { return G.stats || (G.stats = { sunk: 0, delivered: 0, rescued: 0, sold: 0, maxGold: 0 }); }
 function beastTotal() { return Object.values(G.beastKills || {}).reduce((a, b) => a + b, 0); }
 function checkAchievements() {
@@ -3283,7 +3328,7 @@ function checkAchievements() {
   for (const a of ACHIEVEMENTS) if (!G.achv[a.id] && a.test()) {
     G.achv[a.id] = Math.round(G.time);
     if (G.mode === 'sea') showBigNotice('Assoliment!', a.name, 3000);
-    say(`Assoliment al quadern de bitàcora: ${a.name}.`, 'good'); playPickup('gold');
+    say(`Assoliment: ${a.name}. Els tens tots al mapa, clicant-ne el títol.`, 'good'); playPickup('gold');
   }
 }
 // Estrella del renom: cada 100 de renom és un nivell; cada quart (25) l'estrella canvia de color i creix
@@ -3363,6 +3408,7 @@ function updateHUD() {
       chip._k = key;
     } }
   document.body.classList.toggle('bigmap', !!G.bigMap);
+  renderMapStats();
   const alert = G.time < (G.logAlertUntil || 0), showLog = G.logOpen || alert;
   el.logbook.hidden = !showLog;
   el.logbook.classList.toggle('alert', alert);
@@ -3381,10 +3427,6 @@ function updateHUD() {
       ${row('Munició', TUNING.shot[p.ammo].short)}
       ${row('Maniobra', G.braking ? 'Frenant' : sailName(G.sailSet))}
       ${row('Perill', seaPhase(difficulty(G)), difficulty(G), difficulty(G) >= 0.6 ? 'warn' : '')}
-      <h5>Estadístiques</h5>
-      <div class="stats2">${[[st().sunk, 'vaixells enfonsats'], [beastTotal(), 'bèsties caçades'], [st().delivered, 'encàrrecs lliurats'], [st().rescued, 'nàufrags rescatats'], [st().sold, 'caixes venudes'], [fmt(st().maxGold), 'rècord de doblons'], [`${Math.floor(G.time / 60)} min`, 'a la mar'], [`${chartedPct()}%`, 'cartografiat']].map(([v, l]) => `<span><b>${v}</b>${l}</span>`).join('')}</div>
-      <h5>Assoliments ${Object.keys(G.achv || {}).length}/${ACHIEVEMENTS.length}</h5>
-      <div class="achv">${ACHIEVEMENTS.map(a => `<span class="${(G.achv || {})[a.id] ? 'on' : ''}" title="${esc(a.hint)}">${(G.achv || {})[a.id] ? '★' : '☆'} ${a.name}</span>`).join('')}</div>
       ${row('Bèsties', Object.keys(BEASTS).filter(t => (G.beastKills || {})[t]).map(t => `${G.beastKills[t]} ${SHIP_TYPES[t].label.split(' ')[0].toLowerCase()}`).join(' · ') || 'cap')}
       ${(G.contracts || []).map(c => { const left = c.deadline - G.time; return row(`📦 ${c.qty} ${goodName(c.good).toLowerCase()} → ${c.to}`, left > 0 ? `${Math.floor(left / 60)}:${String(Math.floor(left % 60)).padStart(2, '0')}` : 'tard', null, left <= 0 ? 'warn' : ''); }).join('')}`;
     if (html !== el.logbook._h) { el.logbook.innerHTML = html; el.logbook._h = html; }
@@ -3516,7 +3558,7 @@ function showHelp() {
       ${row('<svg class="swatch wind" viewBox="-50 -50 100 100" aria-hidden="true"><circle r="46" fill="#ecdcb4" stroke="#6e4b10" stroke-width="5"/><g fill="#8a6a34" opacity=".6"><path d="M0-34 5-5 34 0 5 5 0 34-5 5-34 0-5-5z"/></g><path d="M0-44 6-33-6-33z" fill="#e7c262" stroke="#3a2412" stroke-width="2"/><g transform="rotate(35)"><path d="M-30 0 Q-10-6 16-4 L16-11 38 0 16 11 16 4 Q-10 6-30 0z" fill="#f4f6f2" stroke="#1d3b40" stroke-width="3" stroke-linejoin="round"/></g><circle r="5" fill="#3a2412"/></svg>', '<b>Rosa dels vents:</b> la fletxa blanca mostra cap on bufa el vent i el triangle daurat, el teu rumb. Com més ràpid i millor aprofites el vent, més gran es fa; de cara al vent s\'encongeix. El % és l\'aprofitament de la vela; de través és com vas més ràpid.')}
       ${row(helpIcon('hull'), '<b>Salut del buc:</b> és el rètol del teu títol, a dalt al centre («Corsari de Vall d’Or · 100/100»). S\'omple de verd, groc o vermell. Per sota d\'un terç la pantalla batega en vermell: torna a port a reparar.')}
       ${row(helpIcon('book'), '<b>Quadern de bitàcora</b> (<kbd>Q</kbd> o clic al títol): tripulació, moral, bodega, infàmia, veles, munició i maniobra.')}
-      ${row(helpIcon('chart'), '<b>Mapa pirata</b> (a dalt a l\'esquerra): només hi surt el que has navegat; la línia vermella és la teva ruta i les creus, els naufragis. Les bèsties marines hi queden marcades on les vas veure per última vegada. El cercle ratllat vermell és la zona aproximada de la missió. Clica\'l o <kbd>C</kbd> per desplegar-lo. El mar no té vores: si surts per un costat, entres per l\'altre.')}
+      ${row(helpIcon('chart'), '<b>Mapa pirata</b> (a dalt a l\'esquerra): només hi surt el que has navegat; la línia vermella és la teva ruta i les creus, els naufragis. Les bèsties marines hi queden marcades on les vas veure per última vegada. Clica el títol del mapa gran per desplegar-hi les <b>estadístiques</b> i els <b>assoliments</b>. El cercle ratllat vermell és la zona aproximada de la missió. Clica\'l o <kbd>C</kbd> per desplegar-lo. El mar no té vores: si surts per un costat, entres per l\'altre.')}
       ${row(helpIcon('loot'), '<b>Etiqueta de botí:</b> els doblons que porta cada vaixell. Com més gran i lluent, més ric. A sota, la barra del seu buc.')}
       ${row(helpIcon('ring'), '<b>Anell vermell:</b> vaixell enemic. Groc: neutral que ara és a tret pel foc lliure.')}
       ${row(helpIcon('port'), '<b>Cercle del port:</b> línia discontínua, és obert: entra-hi i atraques sol. Línia vermella gruixuda i seguida, és tancat (no et deixen entrar o és en runes).')}
@@ -4532,7 +4574,11 @@ function setBrake(on) {
 // Amb ratolí: el vaixell segueix el cursor (lluny = tota la vela, a prop = mitja, damunt = arriada),
 // el clic esquerre activa o atura el foc lliure i el dret canvia de munició.
 canvas.addEventListener('contextmenu', e => e.preventDefault());
+document.getElementById('mapStats').addEventListener('click', () => { G.mapStats = false; });   // tocar el desplegable el plega
 canvas.addEventListener('pointerdown', e => {
+  // clic al títol del mapa gran: desplega o plega les estadístiques i els assoliments
+  if (G.bigMap && e.clientX >= MAPTITLE.x && e.clientX <= MAPTITLE.x + MAPTITLE.w && e.clientY >= MAPTITLE.y && e.clientY <= MAPTITLE.y + MAPTITLE.h) { G.mapStats = !G.mapStats; e.preventDefault(); return; }
+  if (G.bigMap && G.mapStats) { G.mapStats = false; e.preventDefault(); return; }   // primer es plega el desplegable
   // clic al mapa: la desplega o la plega
   if ((G.mode === 'port' || G.mode === 'pause') && G.bigMap) { closePortMap(); e.preventDefault(); return; }
   if (G.mode === 'sea' && (G.bigMap || (e.clientX >= MINI.x && e.clientX <= MINI.x + MINI.m && e.clientY >= MINI.y && e.clientY <= MINI.y + MINI.m))) { G.bigMap = !G.bigMap; e.preventDefault(); return; }
