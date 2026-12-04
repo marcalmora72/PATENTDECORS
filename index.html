@@ -2506,6 +2506,7 @@ function drawWhirl(wh) {
 
 function drawCloudPuffs(cx, cy, hw, hh) {
   // núvols que passen per sobre del mar
+  if (G.noPuffs) return;   // captures netes
   const sp = sprite('nuvol'), step = 900;
   for (let gx = Math.floor((cx - hw) / step) - 1; gx <= Math.ceil((cx + hw) / step) + 1; gx++)
     for (let gy = Math.floor((cy - hh) / step) - 1; gy <= Math.ceil((cy + hh) / step) + 1; gy++) {
@@ -3510,7 +3511,7 @@ function showHelp() {
     <h3>La pantalla</h3>
     <div class="help">
       ${row(helpIcon('mission'), '<b>Missió</b> (a dalt al centre): què has de fer ara, la recompensa i la barra de progrés.')}
-      ${row(helpIcon('coin'), '<b>Doblons.</b> Necessites ' + TUNING.goalGold.toLocaleString('ca') + ' per retirar-te.')}
+      ${row(helpIcon('coin'), '<b>Doblons.</b> Necessites ' + TUNING.goalGold.toLocaleString('ca') + ' per comprar una illa i fundar-hi Port Garsa.')}
       ${row(helpIcon('star'), '<b>Renom.</b> El guanyes enfonsant vaixells i cremant forts. Passa al següent capità.')}
       ${row('<svg class="swatch wind" viewBox="-50 -50 100 100" aria-hidden="true"><circle r="46" fill="#ecdcb4" stroke="#6e4b10" stroke-width="5"/><g fill="#8a6a34" opacity=".6"><path d="M0-34 5-5 34 0 5 5 0 34-5 5-34 0-5-5z"/></g><path d="M0-44 6-33-6-33z" fill="#e7c262" stroke="#3a2412" stroke-width="2"/><g transform="rotate(35)"><path d="M-30 0 Q-10-6 16-4 L16-11 38 0 16 11 16 4 Q-10 6-30 0z" fill="#f4f6f2" stroke="#1d3b40" stroke-width="3" stroke-linejoin="round"/></g><circle r="5" fill="#3a2412"/></svg>', '<b>Rosa dels vents:</b> la fletxa blanca mostra cap on bufa el vent i el triangle daurat, el teu rumb. Com més ràpid i millor aprofites el vent, més gran es fa; de cara al vent s\'encongeix. El % és l\'aprofitament de la vela; de través és com vas més ràpid.')}
       ${row(helpIcon('hull'), '<b>Salut del buc:</b> és el rètol del teu títol, a dalt al centre («Corsari de Vall d’Or · 100/100»). S\'omple de verd, groc o vermell. Per sota d\'un terç la pantalla batega en vermell: torna a port a reparar.')}
@@ -3524,7 +3525,7 @@ function showHelp() {
       ${row(helpIcon('port'), '<b>Encàrrecs</b> (pestanya del port): porta caixes segellades a un altre port i cobra. Ocupen bodega; el destí surt al mapa amb una caixa daurada. Si arribes fora de termini, només cobres el 25 %. Els ports tancats en pau t\'envien una barca només per als encàrrecs.')}
       ${row(helpIcon('loot'), '<b>Naufragis:</b> el vaixell enfonsat deixa doblons, fusta (repara el buc), mercaderia i nàufrags agafats a un tauló. En passar-hi a prop el vaixell arria veles sol, ho recull i al cap de 5 segons torna a obrir-les (no ho fa amb un enemic a tocar). Els nàufrags s\'enrolen a la tripulació.')}
       ${row(helpIcon('loot'), '<b>Amagatalls</b> (<kbd>T</kbd> o el cofre): a prop d\'una illa sense port pots enterrar mercaderia i doblons, i recuperar-los després. Surten amb una creu daurada al mapa.')}
-      ${row(helpIcon('ring'), '<b>Bèsties marines:</b> balenes, calamars, pops, taurons i orques. Diuen que hi ha un tauró blanc gegant, però gairebé ningú no l\'ha vist. La carn alimenta la tripulació, i l\'oli, la tinta, les aletes o les escates es venen bé. A més, cada captura té recompensa en doblons. Compte: els taurons i les serps t\'empaiten i mosseguen, el pop s\'arrapa al buc i et frena, i el calamar fuig deixant un núvol de tinta.')}
+      ${row(helpIcon('ring'), '<b>Bèsties marines:</b> balenes, calamars, pops, taurons i orques. Diuen que hi ha un tauró blanc gegant, però gairebé ningú no l\'ha vist. La carn alimenta la tripulació, i l\'oli, la tinta, les aletes o el greix d\'orca es venen bé. A més, cada captura té recompensa en doblons. Compte: els taurons i les orques t\'empaiten i mosseguen, el pop s\'arrapa al buc i et frena, i el calamar fuig deixant un núvol de tinta.')}
       ${row(helpIcon('fort'), '<b>Forts:</b> també pots atacar els ports (no els de casa teva). El fort es defensa i, si el cremes, cau botí a l\'aigua, però la seva potència envia vaixells de guerra a per tu. Al cap d\'uns minuts el reconstrueixen.')}
     </div>
     <h3>Ratolí i teclat</h3>
@@ -4585,7 +4586,7 @@ function boot() {
   window.addEventListener('resize', measureSafe);
   newGame();
   showIntro();
-  window.__pc = { get G() { return G; }, get music() { return music; }, inCombat, get WORLD() { return WORLD; }, act, enterPort, spawnShip, joy };
+  window.__pc = { get G() { return G; }, get music() { return music; }, inCombat, get WORLD() { return WORLD; }, act, enterPort, spawnShip, joy, revealAll() { G.fog.fill(1); chartFull = null; chartDirty = true; buildFogCanvas(); } };
   requestAnimationFrame(frame);
 }
 boot();
