@@ -465,6 +465,12 @@ body.bigmap #bigNotice{display:none}
 
 /* avís d'alarma: vermell intens */
 #bigNotice.alarm{color:#ff6a4d;text-shadow:0 3px 0 #3a0a04,0 0 22px rgba(255,40,20,.8)}
+
+/* pocs mariners: xip vermell que batega */
+#crewChip{display:inline-flex;align-items:center;padding:2px 12px;margin-left:6px;border-radius:99px;font:700 13px Cinzel,Georgia,serif;color:#fff;background:rgba(140,24,14,.95);border:1.5px solid #ff7a5c;animation:hpAlarm 1.1s ease-in-out infinite}
+#crewChip[hidden]{display:none}
+#crewChip[data-lvl=crit]{background:rgba(175,18,8,.97);border-color:#ffd0c0;animation:hpAlarm .55s ease-in-out infinite,crewBig .55s ease-in-out infinite}
+@keyframes crewBig{0%,100%{transform:scale(1.05)}50%{transform:scale(1.25)}}
 </style>
 <div id="app">
   <canvas id="sea" aria-label="Mar de l'arxipèlag"></canvas>
@@ -503,7 +509,7 @@ body.bigmap #bigNotice{display:none}
       <button class="rbtn ctx stash" data-act="stash" id="stashBtn" title="Amagatall (T)" aria-label="Amagatall" hidden><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="13" width="22" height="13" rx="2" fill="currentColor"/><path d="M5 15q0-7 11-7t11 7z" fill="currentColor" opacity=".8"/><rect x="5" y="16" width="22" height="2.4" fill="#3a2412"/><rect x="14" y="14" width="4" height="6" rx="1" fill="#e2b850"/></svg></button>
     </div>
   </div>
-  <div id="chips"><button id="logBtn" class="chip title" aria-expanded="false"><i class="hpfill"></i><span class="lt"></span></button><span id="freeChip" class="chip free" hidden>Foc lliure</span><span id="beastChip" class="chip beasts" title="Bèsties capturades" hidden></span><div id="contractList" hidden></div><div id="logbook" hidden></div></div>
+  <div id="chips"><button id="logBtn" class="chip title" aria-expanded="false"><i class="hpfill"></i><span class="lt"></span></button><span id="crewChip" class="chip crew" hidden></span><span id="freeChip" class="chip free" hidden>Foc lliure</span><span id="beastChip" class="chip beasts" title="Bèsties capturades" hidden></span><div id="contractList" hidden></div><div id="logbook" hidden></div></div>
   <div id="prompt" hidden></div>
   <div id="bigNotice" hidden></div>
   <div id="tutorial" hidden><span class="tstep"></span><span class="ttext"></span><button class="tskip" type="button">Salta</button></div>
@@ -512,7 +518,7 @@ body.bigmap #bigNotice{display:none}
 </div>
 <script>(function(){'use strict';
 // ---- 00-config.js ----
-const GAME_VERSION = '0.41';   // es mostra petit a la pantalla d'inici
+const GAME_VERSION = '0.42';   // es mostra petit a la pantalla d'inici
 // Valors ajustables del joc. Tot el que sigui "afinar" va aquí.
 const TUNING = {
   worldSize: 4200,
@@ -3136,6 +3142,14 @@ function updateRenownStar() {
 
 function updateHUD() {
   const p = G.player;
+  { // pocs mariners: xip vermell que batega sota el rètol, i avís gran el primer cop
+    const cm = SHIP_TYPES[p.type].crewMax, cf = p.crew / cm, chip = document.getElementById('crewChip');
+    const low = cf <= 0.35, crit = cf <= 0.2;
+    chip.hidden = !low || G.mode !== 'sea';
+    if (low) { chip.textContent = `Mariners ${p.crew}/${cm}${crit ? ' · molt pocs!' : ''}`; chip.dataset.lvl = crit ? 'crit' : 'low'; }
+    if (crit && !G.crewAlarm && G.mode === 'sea') { G.crewAlarm = true; showBigNotice('Alerta! Queden pocs mariners', 'Rescata nàufrags o recluta a la taverna', 3500, 'alarm'); playAlarm(); }
+    else if (cf > 0.3) G.crewAlarm = false;
+  }
   if (G.mode === 'sea' && MISSIONS[G.mission.idx].kind === 'explore' && chartedPct() >= 100) missionEvent('explore');   // mapa complet: la missió de cartografiar es cobra
   el.goldTxt.textContent = fmt(G.gold);
   el.renTxt.textContent = G.renown;
