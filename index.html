@@ -554,7 +554,7 @@ body.bigmap #bigNotice{display:none}
 </div>
 <script>(function(){'use strict';
 // ---- 00-config.js ----
-const GAME_VERSION = '0.50';   // es mostra petit a la pantalla d'inici
+const GAME_VERSION = '0.51';   // es mostra petit a la pantalla d'inici
 // Valors ajustables del joc. Tot el que sigui "afinar" va aquí.
 const TUNING = {
   worldSize: 4200,
@@ -3270,7 +3270,7 @@ const ACHIEVEMENTS = [
   { id: 'llop', name: 'Llop de mar', hint: 'Enfonsa 10 vaixells', test: () => st().sunk >= 10 },
   { id: 'mercader', name: 'Mercader de confiança', hint: 'Lliura 5 encàrrecs', test: () => st().delivered >= 5 },
   { id: 'samarita', name: 'Bon samarità', hint: 'Rescata 10 nàufrags', test: () => st().rescued >= 10 },
-  { id: 'cartograf', name: 'Cartògraf', hint: 'Completa els 9 trossos del mapa', test: () => (G.pieces || []).every(Boolean) },
+  { id: 'cartograf', name: 'Cartògraf', hint: 'Completa tu el mapa: els 9 trossos (els heretats d\'altres capitans no basten)', test: () => (G.pieces || []).every(Boolean) && (G.ownPieces || 0) > 0 },
   { id: 'llegenda', name: 'Vaixell llegendari', hint: 'Posa les 12 millores a La Garsa', test: () => playerForm().tot >= 12 },
   { id: 'ric', name: 'Ric com un rei', hint: `Tingues ${TUNING.goalGold.toLocaleString('ca')} doblons alhora`, test: () => G.gold >= TUNING.goalGold },
   { id: 'banderes', name: 'Dues banderes', hint: 'Canvia de bàndol', test: () => !!st().turncoat },
@@ -3484,7 +3484,7 @@ function showIntro() {
     <div class="row2 introbtns"><button class="gbtn blue" data-act="help">Instruccions</button></div>
     ${sv ? `<button class="gbtn green big" data-act="continue">Continua la partida</button>
     <p class="savedline">Desada el ${savedWhen(sv.at)} · ${fmt(sv.g.gold)} doblons · renom ${sv.g.renown}</p>
-    <button class="gbtn" data-act="newGame">Nova partida</button>` : `<button class="gbtn green big" data-act="start">Salpa!</button>`}`, 'intro');
+    <button class="gbtn" data-act="askNew">Nova partida</button>` : `<button class="gbtn green big" data-act="start">Salpa!</button>`}`, 'intro');
 }
 
 // ---------- Instruccions (HUD i controls) ----------
@@ -3608,13 +3608,14 @@ function showPause() {
 
 // Confirmació abans d'esborrar-ho tot: no es pot desfer
 function showAskNew() {
-  G.mode = 'pause';
+  G.askFrom = G.mode === 'intro' ? 'intro' : 'pause';
+  if (G.askFrom === 'pause') G.mode = 'pause';
   openModal(`
     <div class="ribbon small"><h2>Nova partida?</h2></div>
     <p class="lede">Comences de zero amb La Garsa a Port Reial. Es perdrà la partida desada i també el llegat dels capitans anteriors: mapes explorats, renom heretat i rècords.</p>
     <p class="meta">Això no es pot desfer.</p>
     <button class="gbtn red big" data-act="wipeNew">Sí, comença de zero</button>
-    <button class="gbtn green" data-act="backPause">No, continua la partida</button>`, 'pausecard');
+    <button class="gbtn green" data-act="backPause">${G.askFrom === 'intro' ? 'No, torna enrere' : 'No, continua la partida'}</button>`, 'pausecard');
 }
 
 function closeHelp() {
@@ -4109,7 +4110,7 @@ function saveLegacy(l) { try { localStorage.setItem(LEGACY_KEY, JSON.stringify(l
 // Els vaixells de la mar no: en carregar en surten de nous.
 const SAVE_KEY = 'patentDeCors.partida';
 const SAVE_FIELDS = ['time', 'sailSet', 'missionsDone', 'pieces', 'stashes', 'route', 'marks', 'wind', 'gold', 'cargo', 'morale', 'infamy', 'renown',
-  'rep', 'patent', 'upg', 'officers', 'fog', 'mission', 'captainNo', 'muted', 'log', 'beastSeen', 'contracts', 'beastKills', 'shipwrecks', 'side', 'bribes', 'garsa', 'finale', 'stats', 'achv', 'whiteDone'];
+  'rep', 'patent', 'upg', 'officers', 'fog', 'mission', 'captainNo', 'muted', 'log', 'beastSeen', 'contracts', 'beastKills', 'shipwrecks', 'side', 'bribes', 'garsa', 'finale', 'stats', 'achv', 'whiteDone', 'ownPieces'];
 const PLAYER_SKIP = new Set(['trail', 'trailT', 'ai', 'course', 'bumpT']);
 function readSave() { try { const d = JSON.parse(localStorage.getItem(SAVE_KEY)); return d && d.v === 1 ? d : null; } catch (e) { return null; } }
 function clearSave() { try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* res */ } }
@@ -4314,7 +4315,7 @@ function revealFog() {
   if (changed) {
     buildFogCanvas(); missionEvent('explore');
     for (const i of newPieces(G.fog, N, G.pieces)) {   // tros nou del mapa
-      G.pieces[i] = true; G.renown += 10; G.pieceFlash = { i, t: G.time };
+      G.pieces[i] = true; G.ownPieces = (G.ownPieces || 0) + 1; G.renown += 10; G.pieceFlash = { i, t: G.time };
       const n = G.pieces.filter(Boolean).length;
       say(`Tros de mapa ${n}/9: ja coneixes la mar ${PIECE_NAMES[i]}. +10 de renom.`, 'good');
       if (n === 9) { G.renown += 40; G.gold += 300; say('Mapa complet! Has navegat per tots els mars de l\'arxipèlag: +40 de renom i 300 doblons.', 'good'); }
@@ -4474,7 +4475,7 @@ function act(a) {
   if (a === 'tutorial') { closeHelp(); if (G.mode === 'pause') { closeModal(); G.mode = 'sea'; } startTutorial(true); return; }
   if (a === 'newGame') { clearSave(); closeModal(); newGame(); return act('start'); }
   if (a === 'askNew') return showAskNew();
-  if (a === 'backPause') return showPause();
+  if (a === 'backPause') return G.askFrom === 'intro' ? showIntro() : showPause();
   if (a === 'wipeNew') { clearSave(); clearLegacy(); closeModal(); newGame(); say('Nova partida: el mar és tot per descobrir.', 'good'); return act('start'); }
   if (a === 'continue') { if (loadGame()) { initAudio(); closeModal(); G.mode = 'sea'; say('Tornes a bord. La partida continua on la vas deixar.', 'good'); } return; }
   if (a === 'pauseMap') { closeModal(); G.bigMap = true; return; }   // el mapa des de la pausa; en tancar-lo tornes a la pausa
