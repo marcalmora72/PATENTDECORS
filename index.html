@@ -512,7 +512,7 @@ body.bigmap #bigNotice{display:none}
 </div>
 <script>(function(){'use strict';
 // ---- 00-config.js ----
-const GAME_VERSION = '0.39';   // es mostra petit a la pantalla d'inici
+const GAME_VERSION = '0.40';   // es mostra petit a la pantalla d'inici
 // Valors ajustables del joc. Tot el que sigui "afinar" va aquí.
 const TUNING = {
   worldSize: 4200,
@@ -3136,6 +3136,7 @@ function updateRenownStar() {
 
 function updateHUD() {
   const p = G.player;
+  if (G.mode === 'sea' && MISSIONS[G.mission.idx].kind === 'explore' && chartedPct() >= 100) missionEvent('explore');   // mapa complet: la missió de cartografiar es cobra
   el.goldTxt.textContent = fmt(G.gold);
   el.renTxt.textContent = G.renown;
   updateRenownStar();
@@ -3221,7 +3222,8 @@ function missionText(m) {
 }
 function newMission(exclude) {
   let idx;
-  do { idx = Math.floor(Math.random() * MISSIONS.length); } while (idx === exclude && MISSIONS.length > 1);
+  const full = chartedPct() > 100 - MISSIONS.find(x => x.kind === 'explore').n - 2;   // amb el mapa (gairebé) complet ja no hi ha res per cartografiar
+  do { idx = Math.floor(Math.random() * MISSIONS.length); } while ((idx === exclude || (full && MISSIONS[idx].kind === 'explore')) && MISSIONS.length > 1);
   const d = MISSIONS[idx];
   const n = d.kind === 'sink' ? d.n + Math.floor(G.renown / 60) : d.n;   // només les d'enfonsar creixen amb el renom: un port es troba una sola vegada
   G.mission = { idx, n, progress: 0, reward: Math.round(d.reward * (1 + G.renown / 150)), base: d.kind === 'explore' ? chartedPct() : 0 };
@@ -3257,7 +3259,7 @@ function missionEvent(kind, data = {}) {
   if (d.kind !== kind) return;
   if (kind === 'sink' && d.faction && d.faction !== data.faction) return;
   if (kind === 'visit' && d.port !== data.port) return;
-  if (kind === 'explore') m.progress = chartedPct() - m.base; else if (kind === 'visit') m.progress = m.n; else m.progress += 1;   // arribar-hi ja la compleix (també partides desades amb 1/2)
+  if (kind === 'explore') m.progress = chartedPct() >= 100 ? m.n : chartedPct() - m.base; else if (kind === 'visit') m.progress = m.n; else m.progress += 1;   // arribar-hi ja la compleix (també partides desades amb 1/2)
   if (m.progress >= m.n) {
     G.gold += m.reward; G.renown += 6;
     G.missionsDone = (G.missionsDone || 0) + 1; applyGrowth();
