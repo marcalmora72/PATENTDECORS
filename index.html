@@ -554,7 +554,7 @@ body.bigmap #bigNotice{display:none}
 </div>
 <script>(function(){'use strict';
 // ---- 00-config.js ----
-const GAME_VERSION = '0.48';   // es mostra petit a la pantalla d'inici
+const GAME_VERSION = '0.49';   // es mostra petit a la pantalla d'inici
 // Valors ajustables del joc. Tot el que sigui "afinar" va aquí.
 const TUNING = {
   worldSize: 4200,
@@ -804,12 +804,12 @@ function makeContract(from, to, rng, worldSize, now) {
   const time = Math.round(60 + d / 55);   // segons per arribar-hi a temps (navegant ~100 px/s, amb marge)
   return { good: g.id, qty, to: to.name, toFaction: to.faction, from: from.name, pay, time, deadline: null, dist: Math.round(d) };
 }
-// En atracar: cobra els encàrrecs per a aquest port. Tard = meitat de paga.
+// En atracar: cobra els encàrrecs per a aquest port. Tard = només el 25 % de la paga.
 function deliverContracts(state, port, now) {
   const done = [], keep = [];
   for (const c of state.contracts || []) {
     if (c.to !== port.name) { keep.push(c); continue; }
-    const late = c.deadline != null && now > c.deadline, paid = late ? Math.round(c.pay / 2) : c.pay;
+    const late = c.deadline != null && now > c.deadline, paid = late ? Math.round(c.pay * 0.25) : c.pay;
     state.gold += paid; state.renown += late ? 1 : 3;
     if (state.rep && state.rep[port.faction] != null) state.rep[port.faction] = Math.min(100, state.rep[port.faction] + (late ? 1 : 3));
     done.push({ ...c, paid, late });
@@ -3521,7 +3521,7 @@ function showHelp() {
       ${row(helpIcon('port'), '<b>Cercle del port:</b> línia discontínua, és obert: entra-hi i atraques sol. Línia vermella gruixuda i seguida, és tancat (no et deixen entrar o és en runes).')}
       ${row(helpIcon('chart'), '<b>Trossos de mapa:</b> el mapa té 9 trossos. Quan has navegat prou per una mar, n\'obtens el tros i +10 de renom. Amb els 9, mapa complet i premi.')}
       ${row(helpIcon('hull'), '<b>Naufragi:</b> si t\'enfonsen, el capità torna nàufrag al seu port amb una balandra nova. Perds la bodega, els encàrrecs, les millores i el 40 % dels doblons; conserves el mapa, el renom i els amagatalls. Al tercer naufragi et retires.')}
-      ${row(helpIcon('port'), '<b>Encàrrecs</b> (pestanya del port): porta caixes segellades a un altre port i cobra. Ocupen bodega; el destí surt al mapa amb una caixa daurada. Si arribes fora de termini, cobres la meitat. Els ports tancats en pau t\'envien una barca només per als encàrrecs.')}
+      ${row(helpIcon('port'), '<b>Encàrrecs</b> (pestanya del port): porta caixes segellades a un altre port i cobra. Ocupen bodega; el destí surt al mapa amb una caixa daurada. Si arribes fora de termini, només cobres el 25 %. Els ports tancats en pau t\'envien una barca només per als encàrrecs.')}
       ${row(helpIcon('loot'), '<b>Naufragis:</b> el vaixell enfonsat deixa doblons, fusta (repara el buc), mercaderia i nàufrags agafats a un tauló. En passar-hi a prop el vaixell arria veles sol, ho recull i al cap de 5 segons torna a obrir-les (no ho fa amb un enemic a tocar). Els nàufrags s\'enrolen a la tripulació.')}
       ${row(helpIcon('loot'), '<b>Amagatalls</b> (<kbd>T</kbd> o el cofre): a prop d\'una illa sense port pots enterrar mercaderia i doblons, i recuperar-los després. Surten amb una creu daurada al mapa.')}
       ${row(helpIcon('ring'), '<b>Bèsties marines:</b> balenes, calamars, pops, taurons i orques. Diuen que hi ha un tauró blanc gegant, però gairebé ningú no l\'ha vist. La carn alimenta la tripulació, i l\'oli, la tinta, les aletes o les escates es venen bé. A més, cada captura té recompensa en doblons. Compte: els taurons i les serps t\'empaiten i mosseguen, el pop s\'arrapa al buc i et frena, i el calamar fuig deixant un núvol de tinta.')}
@@ -3739,7 +3739,7 @@ function renderPort(note = '') {
     const offers = portOffers(port), cap = SHIP_TYPES[p.type].cargo, used = holdUsed(G), full = (G.contracts || []).length >= 3;
     const mm = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
     const rows = offers.map((o, i) => `<div class="contract"><div><b>${o.qty} caixes de ${goodName(o.good).toLowerCase()}</b> → <span class="flag" style="background:${FACTIONS[o.toFaction].color}"></span>${o.to}
-        <small>Termini ${mm(o.time)} · a temps cobres <b>${o.pay}</b>, tard la meitat</small></div>
+        <small>Termini ${mm(o.time)} · a temps cobres <b>${o.pay}</b>, tard només ${Math.round(o.pay * 0.25)} (el 25 %)</small></div>
         <button class="gbtn orange" data-act="takeContract" data-i="${i}" ${full || used + o.qty > cap ? 'disabled' : ''}>Accepta · ${o.pay}</button></div>`).join('') || '<p class="meta">Avui no hi ha res per portar. Torna més tard.</p>';
     const mine = (G.contracts || []).map(c => `<li>${c.qty} ${goodName(c.good).toLowerCase()} → <b>${c.to}</b> · ${c.deadline - G.time > 0 ? `queden ${mm(Math.floor(c.deadline - G.time))}` : 'fora de termini'}</li>`).join('');
     body = `<p class="meta">Mercaders que paguen per portar càrrega segellada a un altre port. Ocupa bodega (${used}/${cap}) i no es pot vendre. Màxim 3 encàrrecs alhora.</p>
