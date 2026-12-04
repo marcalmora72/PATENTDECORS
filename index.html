@@ -505,7 +505,7 @@ kbd{background:#f6ecd2;color:var(--ink);border:1px solid #8a6a34;box-shadow:0 2p
 </div>
 <script>(function(){'use strict';
 // ---- 00-config.js ----
-const GAME_VERSION = '0.34';   // es mostra petit a la pantalla d'inici
+const GAME_VERSION = '0.35';   // es mostra petit a la pantalla d'inici
 // Valors ajustables del joc. Tot el que sigui "afinar" va aquí.
 const TUNING = {
   worldSize: 4200,
@@ -3281,16 +3281,17 @@ function enterPort(port, limited) {
   if (!limited) tutEvent('port');
   G.mode = 'port'; setTimeout(() => saveGame(false), 0); G.currentPort = port; G.player.speed = 0; G.portRound = false;
   G.portLimited = !!limited; G.portTab = limited ? 'encarrecs' : 'drassana'; G.waitingSaid = null;
-  if (!limited) { G.morale = clamp(G.morale + 5, 0, 100); missionEvent('visit', { port: port.name }); }
+  const gold0 = G.gold;
+  if (!limited) G.morale = clamp(G.morale + 5, 0, 100);
+  missionEvent('visit', { port: port.name });   // la notícia arriba encara que el port et sigui tancat: la barca dels mercaders la porta a terra
   const delivered = deliverContracts(G, port, G.time);
   for (const c of delivered) say(c.late ? `Encàrrec lliurat tard a ${port.name}: només et paguen ${c.paid} doblons.` : `Encàrrec lliurat a ${port.name}: +${c.paid} doblons i renom.`, c.late ? 'bad' : 'good');
-  const paidNow = delivered.reduce((a, c) => a + c.paid, 0);
   for (const o of G.officers) if (o.present && o.loyalty < 30) {
     o.present = false;
     say(`${o.name} baixa a terra i no torna. Diu que un capità que no reparteix no és capità.`, 'bad');
   }
   renderPort();
-  if (paidNow > 0) payday(paidNow);
+  if (G.gold > gold0) payday(G.gold - gold0);   // encàrrecs i missions cobrades aquí
 }
 
 // cobrar un encàrrec: el comptador de doblons del port es fa gran, puja xifra a xifra i sonen monedes
