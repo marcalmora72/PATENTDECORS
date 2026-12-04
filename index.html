@@ -554,7 +554,7 @@ body.bigmap #bigNotice{display:none}
 </div>
 <script>(function(){'use strict';
 // ---- 00-config.js ----
-const GAME_VERSION = '0.49';   // es mostra petit a la pantalla d'inici
+const GAME_VERSION = '0.50';   // es mostra petit a la pantalla d'inici
 // Valors ajustables del joc. Tot el que sigui "afinar" va aquí.
 const TUNING = {
   worldSize: 4200,
@@ -3602,7 +3602,19 @@ function showPause() {
     <p class="lede">${G.savedAt ? `Últim desat: ${savedWhen(G.savedAt)}. La partida també es desa sola cada 30 segons i en atracar.` : 'La partida es desa sola cada 30 segons i en atracar.'}</p>
     <button class="gbtn green big" data-act="resume">Continua navegant</button>
     <div class="row2"><button class="gbtn" data-act="save">Desa la partida</button><button class="gbtn blue" data-act="help">Instruccions</button></div>
-    <button class="gbtn mapbtn big" data-act="pauseMap">Mapa</button>`, 'pausecard');
+    <button class="gbtn mapbtn big" data-act="pauseMap">Mapa</button>
+    <button class="gbtn red" data-act="askNew">Nova partida</button>`, 'pausecard');
+}
+
+// Confirmació abans d'esborrar-ho tot: no es pot desfer
+function showAskNew() {
+  G.mode = 'pause';
+  openModal(`
+    <div class="ribbon small"><h2>Nova partida?</h2></div>
+    <p class="lede">Comences de zero amb La Garsa a Port Reial. Es perdrà la partida desada i també el llegat dels capitans anteriors: mapes explorats, renom heretat i rècords.</p>
+    <p class="meta">Això no es pot desfer.</p>
+    <button class="gbtn red big" data-act="wipeNew">Sí, comença de zero</button>
+    <button class="gbtn green" data-act="backPause">No, continua la partida</button>`, 'pausecard');
 }
 
 function closeHelp() {
@@ -4089,6 +4101,7 @@ const joy = { active: false, id: null, cx: 0, cy: 0, x: 0, y: 0 };
 const LEGACY_KEY = 'patentDeCors.llegat';
 
 function loadLegacy() { try { return JSON.parse(localStorage.getItem(LEGACY_KEY)) || null; } catch (e) { return null; } }
+function clearLegacy() { try { localStorage.removeItem(LEGACY_KEY); } catch (e) { /* res */ } }
 function saveLegacy(l) { try { localStorage.setItem(LEGACY_KEY, JSON.stringify(l)); } catch (e) { /* sense llegat */ } }
 
 // ---------- Desar i carregar la partida ----------
@@ -4460,6 +4473,9 @@ function act(a) {
   if (a === 'restart') { closeModal(); newGame(); showIntro(); return; }
   if (a === 'tutorial') { closeHelp(); if (G.mode === 'pause') { closeModal(); G.mode = 'sea'; } startTutorial(true); return; }
   if (a === 'newGame') { clearSave(); closeModal(); newGame(); return act('start'); }
+  if (a === 'askNew') return showAskNew();
+  if (a === 'backPause') return showPause();
+  if (a === 'wipeNew') { clearSave(); clearLegacy(); closeModal(); newGame(); say('Nova partida: el mar és tot per descobrir.', 'good'); return act('start'); }
   if (a === 'continue') { if (loadGame()) { initAudio(); closeModal(); G.mode = 'sea'; say('Tornes a bord. La partida continua on la vas deixar.', 'good'); } return; }
   if (a === 'pauseMap') { closeModal(); G.bigMap = true; return; }   // el mapa des de la pausa; en tancar-lo tornes a la pausa
   if (a === 'save') { saveGame(true); if (G.mode === 'pause') showPause(); return; }
@@ -4561,7 +4577,7 @@ document.getElementById('helpBtn').addEventListener('click', () => { if (G.mode 
 el.card.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b || b.disabled) return;
   const a = b.dataset.act;
-  if (['start', 'restart', 'newGame', 'continue', 'save', 'resume', 'tutorial', 'reembark', 'pauseMap'].includes(a)) return act(a);
+  if (['start', 'restart', 'newGame', 'continue', 'save', 'resume', 'tutorial', 'reembark', 'pauseMap', 'askNew', 'backPause', 'wipeNew'].includes(a)) return act(a);
   if (a === 'help') return showHelp();
   if (a === 'helpClose') return closeHelp();
   if (G.mode === 'port') return portAction(a, b.dataset);
