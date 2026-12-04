@@ -554,7 +554,7 @@ body.bigmap #bigNotice{display:none}
 </div>
 <script>(function(){'use strict';
 // ---- 00-config.js ----
-const GAME_VERSION = '0.47';   // es mostra petit a la pantalla d'inici
+const GAME_VERSION = '0.48';   // es mostra petit a la pantalla d'inici
 // Valors ajustables del joc. Tot el que sigui "afinar" va aquí.
 const TUNING = {
   worldSize: 4200,
@@ -4204,7 +4204,7 @@ function shipwrecked(s) {
     <p class="lede">${esc(s.text)}</p>
     <p class="lede">Però el capità sura agafat a un tauló i uns pescadors el tornen a <b>${esc(home.name)}</b>. Allà l'espera una balandra vella i uns quants valents.</p>
     <div class="stats"><div><b>−${fmt(lostGold)}</b><span>doblons perduts</span></div><div><b>${lostCargo}</b><span>caixes al fons</span></div><div><b>${'⚓'.repeat(left)}${'·'.repeat(G.shipwrecks)}</b><span>${left === 1 ? 'última oportunitat' : `${left} naufragis més i et retires`}</span></div></div>
-    <p class="meta">Conserves el mapa, el renom, els oficials i els amagatalls. Les millores del vaixell s'han perdut amb ell.</p>
+    <p class="meta">Conserves el mapa, el renom, els oficials i els amagatalls. Les millores del vaixell s'han perdut amb ell. El vaixell nou és una balandra amb ${p.crew} mariners i el buc sencer: és el que ja veus al quadern de bitàcora.</p>
     <button class="gbtn green big" data-act="reembark">Torna't a embarcar</button>`, 'end');
   saveGame(false);
 }
@@ -4407,7 +4407,7 @@ function update(dt) {
   if (G.sinking) { G.sinking.t += dt; p.speed *= 0.97; if (G.sinking.t > 2.5) { const s = G.sinking; G.sinking = null; return shipwrecked(s); } return; }
   const fin = (title, text) => { G.sinking = { t: 0, title, text }; G.logOpen = false; G.shake = 12; playBump(1); };
   if (p.hull <= 0) return fin('T\'enfonses!', "La Garsa fa aigua per tots costats i s'enfonsa entre bombolles i taulons.");
-  if (p.crew <= 0) return fin('Coberta buida', "No queda ningú per maniobrar. La Garsa deriva fins que la boira se l'empassa.");
+  if (p.crew <= 0) return fin('Coberta buida', "Les bales i la metralla enemigues s'han endut l'últim mariner: el buc aguanta, però no queda ningú per maniobrar. La Garsa deriva fins que la boira se l'empassa.");
   if (G.morale <= 0) return fin('Motí!', "Motí! La tripulació et deixa en un bot amb una ampolla d'aigua i una pistola sense bala.");
 
   G.fogTimer -= dt;
