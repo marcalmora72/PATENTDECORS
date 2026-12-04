@@ -499,6 +499,14 @@ body.bigmap #bigNotice{display:none}
 .bribe { display: grid; grid-template-columns: 22px 1fr; gap: 6px 10px; align-items: start; background: rgba(43,29,16,.08); border: 1.5px dashed #8a6a34; border-radius: 10px; padding: 8px 10px; margin: 6px 0; }
 .bribe .flag { width: 22px; height: 15px; border-radius: 2px; margin-top: 4px; }
 .bribe p { margin: 0; } .bribe .row2 { grid-column: 1 / -1; margin: 0; }
+
+#logbook h5{margin:7px 0 3px;font:700 11px 'Cinzel',Georgia,serif;letter-spacing:.08em;color:#6e4b10;border-bottom:1px dashed rgba(90,60,25,.35)}
+#logbook .achv{display:flex;flex-wrap:wrap;gap:3px 6px;max-width:300px}
+#logbook .achv span{font-size:11.5px;color:rgba(58,36,18,.4);white-space:nowrap}
+#logbook .achv span.on{color:#8a5a10;font-weight:700}
+#logbook{max-height:calc(100vh - 140px);overflow:auto}
+#logbook .stats2{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px;font-size:12px;line-height:1.15}
+#logbook .stats2 b{display:block;font-size:15px;color:#3a2412}
 </style>
 <div id="app">
   <canvas id="sea" aria-label="Mar de l'arxipèlag"></canvas>
@@ -546,7 +554,7 @@ body.bigmap #bigNotice{display:none}
 </div>
 <script>(function(){'use strict';
 // ---- 00-config.js ----
-const GAME_VERSION = '0.46';   // es mostra petit a la pantalla d'inici
+const GAME_VERSION = '0.47';   // es mostra petit a la pantalla d'inici
 // Valors ajustables del joc. Tot el que sigui "afinar" va aquí.
 const TUNING = {
   worldSize: 4200,
@@ -606,7 +614,7 @@ const GOODS = [
   { id: 'especies', name: 'Espècies', base: 55 },
   { id: 'polvora', name: 'Pólvora', base: 40 },
   { id: 'oli', name: 'Oli de balena', base: 48 },
-  { id: 'escates', name: 'Escates de serp', base: 75 },
+  { id: 'escates', name: "Greix d'orca", base: 75 },
   { id: 'tinta', name: 'Tinta de calamar', base: 38 },
   { id: 'aletes', name: 'Aletes de tauró', base: 62 },
 ];
@@ -614,7 +622,8 @@ const GOODS = [
 // Bèsties: què deixen, quant renom donen i com es comporten (chase = persegueix i mossega, flee = fuig, grab = t'agafa)
 const BEASTS = {
   balena: { good: 'oli', meat: [3, 5], goods: [3, 5], renown: 3, value: 200, ai: 'wander', msg: "La balena gegant s'atura per sempre. Carn per a la tripulació i oli per vendre!" },
-  serp: { good: 'escates', meat: [2, 3], goods: [2, 3], renown: 6, value: 180, ai: 'chase', bite: 5, crewLoss: 0.6, msg: "La serp de mar s'enfonsa entre escuma. Les escates valen una fortuna al mercat." },
+  serp: { good: 'escates', meat: [2, 3], goods: [2, 3], renown: 6, value: 180, ai: 'chase', bite: 5, crewLoss: 0.6, msg: "L'orca s'enfonsa entre escuma. El seu greix val una fortuna al mercat." },
+  blanc: { good: 'aletes', meat: [3, 4], goods: [4, 6], renown: 15, value: 600, ai: 'chase', bite: 8, crewLoss: 0.8, msg: 'El Gran Blanc, el tauró que tothom creia una llegenda, gira panxa amunt. A la taverna no te\'n creuran.' },
   tauro: { good: 'aletes', meat: [1, 2], goods: [1, 2], renown: 4, value: 140, ai: 'chase', bite: 3, crewLoss: 0.4, msg: 'El tauró gira panxa amunt. Les aletes es paguen bé als ports.' },
   calamar: { good: 'tinta', meat: [2, 2], goods: [1, 2], renown: 2, value: 110, ai: 'flee', msg: 'El calamar gegant deixa un núvol negre i sura quiet. Tinta per als escrivans!' },
   pop: { good: 'tinta', meat: [2, 3], goods: [2, 2], renown: 4, value: 150, ai: 'grab', bite: 2, crewLoss: 0.25, msg: 'El pop gegant afluixa els tentacles i se\'n va a fons. Carn i tinta a l\'aigua.' },
@@ -623,7 +632,8 @@ const BEASTS = {
 const SHIP_TYPES = {
   // bèsties marines: es cacen per la carn (salut i moral dels mariners) i per vendre'n l'oli o les escates
   balena: { label: 'Balena gegant', beast: true, maxSpeed: 70, turnRate: 0.7, hull: 150, crew: 1, cannons: 0, r: 34, masts: 0, gold: [0, 0] },
-  serp: { label: 'Serp de mar', beast: true, maxSpeed: 125, turnRate: 1.6, hull: 110, crew: 1, cannons: 0, r: 26, masts: 0, gold: [0, 0] },
+  serp: { label: 'Orca', beast: true, maxSpeed: 125, turnRate: 1.6, hull: 110, crew: 1, cannons: 0, r: 26, masts: 0, gold: [0, 0] },
+  blanc: { label: 'Gran Blanc', beast: true, maxSpeed: 160, turnRate: 2.0, hull: 240, crew: 1, cannons: 0, r: 24, masts: 0, gold: [0, 0] },
   tauro: { label: 'Tauró', beast: true, maxSpeed: 150, turnRate: 2.2, hull: 60, crew: 1, cannons: 0, r: 14, masts: 0, gold: [0, 0] },
   calamar: { label: 'Calamar gegant', beast: true, maxSpeed: 120, turnRate: 1.8, hull: 70, crew: 1, cannons: 0, r: 22, masts: 0, gold: [0, 0] },
   pop: { label: 'Pop gegant', beast: true, maxSpeed: 55, turnRate: 1.0, hull: 100, crew: 1, cannons: 0, r: 26, masts: 0, gold: [0, 0] },
@@ -659,7 +669,7 @@ const MISSIONS = [
   { kind: 'visit', port: 'Cala Boira', n: 1, reward: 300, text: 'Troba el cau de Cala Boira' },
   { kind: 'visit', port: 'Mercadal', n: 1, reward: 200, text: 'Porta notícies a Mercadal' },
 ];
-const BASE_LEVEL = { balena: 2, serp: 5, tauro: 3, calamar: 2, pop: 4, mercant: 3, bergant: 6, fragata: 9, balandra: 1 };
+const BASE_LEVEL = { blanc: 9, balena: 2, serp: 5, tauro: 3, calamar: 2, pop: 4, mercant: 3, bergant: 6, fragata: 9, balandra: 1 };
 TUNING.whirl = { count: 0, r: 170, pull: 45, spin: 70, damagePerSec: 6 };
 
 // ---- 10-util.js ----
@@ -923,6 +933,7 @@ function collectFlotsam(state, ship, item) {
   if (item.kind === 'castaway') {   // nàufrags rescatats: s'enrolen a la tripulació si hi caben
     const max = SHIP_TYPES[ship.type].crewMax || ship.crew, n = Math.max(0, Math.min(item.amount, max - ship.crew));
     ship.crew += n; state.morale = clamp(state.morale + 2, 0, 100);
+    if (state.stats) state.stats.rescued += item.amount;
     return n ? `nàufrags rescatats: +${n} ${n > 1 ? 'homes' : 'home'}` : 'nàufrags rescatats, però no hi caben més homes: els deixes a port';
   }
   if (item.kind === 'gold') { state.gold += item.amount; return `+${item.amount}`; }
@@ -1247,7 +1258,7 @@ function updateBeast(b, dt) {
   let desired = Math.atan2(b.ai.wp.y - b.y, b.ai.wp.x - b.x);
   const ai = BEASTS[b.type].ai;
   if (b.type === 'balena' && b.hitByPlayer && d < 600) desired = toP + Math.PI;
-  if (ai === 'chase' && d < (b.type === 'tauro' ? 800 : 700)) desired = toP + Math.sin(G.time * (b.type === 'tauro' ? 3 : 2) + b.id) * (b.type === 'tauro' ? 0.25 : 0.4);
+  if (ai === 'chase' && d < (b.type === 'tauro' || b.type === 'blanc' ? 900 : 700)) desired = toP + Math.sin(G.time * (b.type === 'tauro' ? 3 : 2) + b.id) * (b.type === 'tauro' ? 0.25 : 0.4);
   if (ai === 'flee' && d < 450) desired = toP + Math.PI + Math.sin(G.time * 4 + b.id) * 0.5;   // el calamar fuig fent ziga-zagues
   if (ai === 'grab' && d < 320) desired = toP;   // el pop s'hi acosta a poc a poc
   const t = SHIP_TYPES[b.type], turn = clamp(angleDiff(desired, b.angle) * 2, -1, 1);
@@ -1558,6 +1569,7 @@ function onSunk(ship) {
   if (SHIP_TYPES[ship.type].beast) return beastDies(ship);
   startWreck(ship);
   if (!ship.hitByPlayer) return;
+  st().sunk++;
   G.marks.push([ship.x, ship.y]); if (G.marks.length > 40) G.marks.shift();
   const bounty = bountyFor(ship);
   if (bounty) G.gold += bounty;
@@ -1744,7 +1756,8 @@ function shipReward(s) {
 
 // ---------- Bèsties marines ----------
 function beastDies(b) {
-  if (b.hitByPlayer) { G.beastKills = G.beastKills || {}; G.beastKills[b.type] = (G.beastKills[b.type] || 0) + 1; }   // marcador de captures
+  if (b.hitByPlayer) { G.beastKills = G.beastKills || {}; G.beastKills[b.type] = (G.beastKills[b.type] || 0) + 1; }
+  if (b.type === 'blanc') { G.whiteDone = true; if (b.hitByPlayer) showBigNotice('Has caçat el Gran Blanc!', 'Una llegenda de l\'arxipèlag', 3500); }   // marcador de captures
   if (G.beastSeen) delete G.beastSeen[b.id];   // ja no cal buscar-la
   addFx('splash', b.x, b.y, 1.2); addFx('splash', b.x + 20, b.y - 10, 1.4);
   for (const it of rollFlotsam(b, Math.random)) {
@@ -2190,16 +2203,15 @@ function drawBeastGlyph(x, y, type, full, alpha, age) {
     ctx.beginPath(); ctx.ellipse(0, 0, 7, 3.6, 0, 0, TAU); ctx.fill();
     ctx.beginPath(); ctx.moveTo(-6, 0); ctx.lineTo(-11, -3.5); ctx.lineTo(-10, 0); ctx.lineTo(-11, 3.5); ctx.closePath(); ctx.fill();
     ctx.beginPath(); ctx.moveTo(3, -3.5); ctx.quadraticCurveTo(2, -8, 5, -9); ctx.stroke();   // brollador
-  } else if (type === 'tauro') {
-    ctx.fillStyle = '#4c5d66'; ctx.beginPath(); ctx.moveTo(-9, 5); ctx.quadraticCurveTo(-2, -2, 3, -9); ctx.quadraticCurveTo(2, 0, 9, 5); ctx.closePath(); ctx.fill();
+  } else if (type === 'tauro' || type === 'blanc') {
+    ctx.fillStyle = type === 'blanc' ? '#c9d3d8' : '#4c5d66'; ctx.beginPath(); ctx.moveTo(-9, 5); ctx.quadraticCurveTo(-2, -2, 3, -9); ctx.quadraticCurveTo(2, 0, 9, 5); ctx.closePath(); ctx.fill();
     ctx.strokeStyle = '#4c5d66'; ctx.beginPath(); ctx.moveTo(-12, 6); ctx.lineTo(12, 6); ctx.stroke();
   } else if (type === 'calamar' || type === 'pop') {
     ctx.fillStyle = '#a9503f'; ctx.strokeStyle = '#a9503f'; ctx.beginPath(); ctx.ellipse(0, -2, 5, 4.5, 0, 0, TAU); ctx.fill();
     for (let i = 0; i < 5; i++) { const x = -6 + i * 3; ctx.beginPath(); ctx.moveTo(x * 0.6, 1); ctx.quadraticCurveTo(x, 6, x + (i % 2 ? 2 : -2), 9); ctx.stroke(); }
-  } else {
-    ctx.strokeStyle = '#2f5a2a'; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(-10, 0);
-    for (let i = 1; i <= 4; i++) ctx.quadraticCurveTo(-10 + i * 5 - 2.5, i % 2 ? -5 : 5, -10 + i * 5, 0);
-    ctx.stroke(); ctx.fillStyle = '#2f5a2a'; ctx.beginPath(); ctx.arc(11, 0, 2.4, 0, TAU); ctx.fill();
+  } else {   // orca: aleta dorsal negra amb taca blanca
+    ctx.fillStyle = '#1b1d22'; ctx.beginPath(); ctx.moveTo(-8, 5); ctx.quadraticCurveTo(-1, 2, 0, -10); ctx.quadraticCurveTo(3, 1, 8, 5); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#1b1d22'; ctx.beginPath(); ctx.moveTo(-12, 6); ctx.lineTo(12, 6); ctx.stroke();
   }
   ctx.restore();
   if (full) {
@@ -2991,16 +3003,20 @@ function drawWreck(w) {
 function drawSeaCreature(b, T, ink) {
   const r = b.r;
   ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.strokeStyle = ink; ctx.lineWidth = 2;
-  if (b.type === 'tauro') {
-    const sw = Math.sin(T * 2.4) * 0.3;
+  if (b.type === 'tauro' || b.type === 'blanc') {
+    const wh = b.type === 'blanc', sw = Math.sin(T * 2.4) * 0.3;
     ctx.save(); ctx.translate(-r * 1.1, 0); ctx.rotate(sw);   // cua en mitja lluna
-    ctx.fillStyle = '#5d6f78'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-r * 0.9, -r * 0.75); ctx.quadraticCurveTo(-r * 0.5, 0, -r * 0.9, r * 0.6); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
-    const g = ctx.createLinearGradient(0, -r * 0.5, 0, r * 0.5); g.addColorStop(0, '#7c8f98'); g.addColorStop(1, '#4c5d66');
+    ctx.fillStyle = wh ? '#9aa8b0' : '#5d6f78'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-r * 0.9, -r * 0.75); ctx.quadraticCurveTo(-r * 0.5, 0, -r * 0.9, r * 0.6); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
+    const g = ctx.createLinearGradient(0, -r * 0.5, 0, r * 0.5); g.addColorStop(0, wh ? '#e8eef1' : '#7c8f98'); g.addColorStop(1, wh ? '#9aa8b0' : '#4c5d66');
     ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(r * 1.4, 0); ctx.bezierCurveTo(r * 1.1, -r * 0.55, -r * 0.6, -r * 0.5, -r * 1.15, 0); ctx.bezierCurveTo(-r * 0.6, r * 0.5, r * 1.1, r * 0.55, r * 1.4, 0); ctx.fill(); ctx.stroke();
     ctx.fillStyle = '#4c5d66';
     for (const sg of [-1, 1]) { ctx.beginPath(); ctx.moveTo(r * 0.4, sg * r * 0.35); ctx.lineTo(-r * 0.2, sg * r * (1.1 + Math.sin(T) * 0.08)); ctx.lineTo(-r * 0.05, sg * r * 0.3); ctx.closePath(); ctx.fill(); ctx.stroke(); }   // aletes pectorals
     ctx.fillStyle = '#3a4950'; ctx.beginPath(); ctx.moveTo(r * 0.25, 0); ctx.lineTo(-r * 0.45, -r * 0.12); ctx.lineTo(-r * 0.35, r * 0.12); ctx.closePath(); ctx.fill(); ctx.stroke();   // aleta dorsal (vista de dalt)
     ctx.fillStyle = ink; ctx.beginPath(); ctx.arc(r * 1.0, -r * 0.22, 2.2, 0, TAU); ctx.arc(r * 1.0, r * 0.22, 2.2, 0, TAU); ctx.fill();
+    if (wh) {   // cicatrius de mil batalles i boca de dents
+      ctx.strokeStyle = 'rgba(168,53,42,.8)'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(r * 0.2, -r * 0.35); ctx.lineTo(r * 0.55, -r * 0.1); ctx.moveTo(-r * 0.3, r * 0.15); ctx.lineTo(r * 0.05, r * 0.38); ctx.moveTo(r * 0.7, r * 0.05); ctx.lineTo(r * 0.9, r * 0.3); ctx.stroke();
+      ctx.strokeStyle = '#f4f1e8'; ctx.lineWidth = 1.2; ctx.beginPath(); for (let i = 0; i < 5; i++) { const x = r * (1.18 + i * 0.04); ctx.moveTo(x, -r * 0.12 + i * r * 0.06); ctx.lineTo(x + 3, -r * 0.1 + i * r * 0.06); } ctx.stroke();
+    }
   } else if (b.type === 'calamar') {
     const n = 8;
     for (let i = 0; i < n; i++) {   // braços curts darrere
@@ -3043,7 +3059,7 @@ function drawBeast(b) {
   }
   ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.angle);
   const ink = '#14282c';
-  if (b.type === 'tauro' || b.type === 'calamar' || b.type === 'pop') drawSeaCreature(b, T, ink);
+  if (b.type === 'tauro' || b.type === 'blanc' || b.type === 'calamar' || b.type === 'pop') drawSeaCreature(b, T, ink);
   else if (b.type === 'balena') {
     const L = b.r * 2.6, W = b.r * 0.95, tail = Math.sin(T * 1.2) * 0.35;
     // cua amb aletes
@@ -3063,23 +3079,22 @@ function drawBeast(b) {
     // brollador d'aigua de tant en tant
     const sp = (T * 0.25) % 1;
     if (sp < 0.3) { const k = sp / 0.3; ctx.fillStyle = `rgba(235,245,245,${0.7 * (1 - k)})`; for (let i = 0; i < 6; i++) { ctx.beginPath(); ctx.arc(L * 0.25 + Math.cos(i) * 10 * k, Math.sin(i * 1.7) * 12 * k, 3 + 5 * k, 0, TAU); ctx.fill(); } }
-  } else {   // serp de mar: cos ondulant a trossos
-    const n = 9, seg = b.r * 0.55;
-    const pts = [];
-    for (let i = 0; i < n; i++) pts.push([-i * seg, Math.sin(T * 2 - i * 0.7) * b.r * 0.35 * (i / n + 0.3)]);
-    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-    for (const [w, col] of [[b.r * 0.62, ink], [b.r * 0.5, '#3f7a52'], [b.r * 0.22, '#8fbf6a']]) {
-      ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath(); pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke();
+  } else {   // orca: negra i blanca, aleta dorsal alta i cua que bat
+    const r = b.r, sw = Math.sin(T * 1.8) * 0.28;
+    ctx.lineJoin = 'round'; ctx.strokeStyle = ink; ctx.lineWidth = 2;
+    ctx.save(); ctx.translate(-r * 1.15, 0); ctx.rotate(sw);   // aletes de la cua, horitzontals
+    ctx.fillStyle = '#1b1d22'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(-r * 0.3, -r * 0.2, -r * 0.6, -r * 0.7); ctx.quadraticCurveTo(-r * 0.45, -r * 0.1, -r * 0.5, 0); ctx.quadraticCurveTo(-r * 0.45, r * 0.1, -r * 0.6, r * 0.7); ctx.quadraticCurveTo(-r * 0.3, r * 0.2, 0, 0); ctx.fill(); ctx.stroke(); ctx.restore();
+    ctx.fillStyle = '#1b1d22'; ctx.beginPath(); ctx.moveTo(r * 1.35, 0); ctx.bezierCurveTo(r * 1.3, -r * 0.62, -r * 0.5, -r * 0.6, -r * 1.2, -r * 0.08); ctx.lineTo(-r * 1.2, r * 0.08); ctx.bezierCurveTo(-r * 0.5, r * 0.6, r * 1.3, r * 0.62, r * 1.35, 0); ctx.fill(); ctx.stroke();
+    for (const sg of [-1, 1]) {   // aletes pectorals arrodonides
+      ctx.beginPath(); ctx.ellipse(r * 0.45, sg * r * 0.62, r * 0.32, r * 0.16, sg * 0.6 + Math.sin(T) * 0.15 * sg, 0, TAU); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#f4f1e8'; ctx.beginPath(); ctx.ellipse(r * 0.95, sg * r * 0.28, r * 0.2, r * 0.09, sg * 0.25, 0, TAU); ctx.fill();   // taca de l'ull
+      ctx.fillStyle = 'rgba(244,241,232,.9)'; ctx.beginPath(); ctx.ellipse(-r * 0.35, sg * r * 0.36, r * 0.32, r * 0.08, -sg * 0.15, 0, TAU); ctx.fill();   // flancs blancs
+      ctx.fillStyle = '#1b1d22';
     }
-    // aleta dorsal vermellosa
-    ctx.fillStyle = '#a8352a'; ctx.strokeStyle = ink; ctx.lineWidth = 1.2;
-    for (let i = 1; i < n - 2; i += 2) { const [x, y] = pts[i]; ctx.beginPath(); ctx.moveTo(x + 6, y); ctx.lineTo(x - 2, y - 9); ctx.lineTo(x - 8, y); ctx.closePath(); ctx.fill(); ctx.stroke(); }
-    // cap amb ulls grocs i mandíbula
-    const [hx, hy] = pts[0];
-    ctx.fillStyle = '#3f7a52'; ctx.strokeStyle = ink; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(hx + b.r * 0.35, hy, b.r * 0.6, b.r * 0.38, 0, 0, TAU); ctx.fill(); ctx.stroke();
-    const jaw = 0.15 + 0.15 * Math.sin(T * 3);
-    ctx.fillStyle = '#7e2219'; ctx.beginPath(); ctx.moveTo(hx + b.r * 0.9, hy); ctx.lineTo(hx + b.r * 0.45, hy - b.r * jaw); ctx.lineTo(hx + b.r * 0.45, hy + b.r * jaw); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = '#f1cf6a'; ctx.beginPath(); ctx.arc(hx + b.r * 0.4, hy - b.r * 0.2, 3, 0, TAU); ctx.arc(hx + b.r * 0.4, hy + b.r * 0.2, 3, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#8a9096'; ctx.beginPath(); ctx.ellipse(-r * 0.15, 0, r * 0.38, r * 0.16, 0, 0, TAU); ctx.fill();   // sella grisa
+    ctx.fillStyle = '#0d0e11'; ctx.beginPath(); ctx.moveTo(r * 0.35, 0); ctx.lineTo(-r * 0.55, -r * 0.1 + Math.sin(T * 1.8) * 1.5); ctx.lineTo(-r * 0.3, r * 0.1); ctx.closePath(); ctx.fill(); ctx.stroke();   // aleta dorsal alta (vista de dalt)
+    const sp = (T * 0.3) % 1;   // esbufec
+    if (sp < 0.25) { const k = sp / 0.25; ctx.fillStyle = `rgba(235,245,245,${0.6 * (1 - k)})`; for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.arc(r * 0.7 + Math.cos(i * 1.6) * 8 * k, Math.sin(i * 1.6) * 8 * k, 2 + 4 * k, 0, TAU); ctx.fill(); } }
   }
   ctx.restore();
   if (b.submerged) {
@@ -3244,8 +3259,32 @@ const BEAST_SVG = {
   tauro: '<svg viewBox="0 0 44 28"><path d="M6 22q10-6 16-20 2 12 16 20z" fill="#7c8f98"/><path d="M2 23h40" stroke="#cfe3e6" stroke-width="2"/></svg>',
   calamar: '<svg viewBox="0 0 44 28"><path d="M40 14q-8-9-20-6v12q12 3 20-6z" fill="#e0907a"/><path d="M20 10q-8 0-16-4M20 14H2M20 18q-8 0-16 4" stroke="#b5564a" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>',
   pop: '<svg viewBox="0 0 44 28"><ellipse cx="22" cy="10" rx="9" ry="8" fill="#c94f38"/><path d="M14 14q-6 6-10 4M18 17q-2 8-6 9M26 17q2 8 6 9M30 14q6 6 10 4" stroke="#b4402f" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="19" cy="9" r="1.6" fill="#f1cf6a"/><circle cx="25" cy="9" r="1.6" fill="#f1cf6a"/></svg>',
-  serp: '<svg viewBox="0 0 44 28"><path d="M3 18q5-12 10 0t10 0 10 0" stroke="#5fa06a" stroke-width="4.5" fill="none" stroke-linecap="round"/><circle cx="37" cy="17" r="5" fill="#5fa06a"/><circle cx="38.5" cy="15.5" r="1.3" fill="#f1cf6a"/></svg>',
+  serp: '<svg viewBox="0 0 44 28"><path d="M4 17q2-8 18-9 14 0 19 8-6 6-19 6Q8 22 4 17z" fill="#1b1d22"/><path d="M20 9l4-8 3 8z" fill="#1b1d22"/><ellipse cx="33" cy="14" rx="3" ry="1.6" fill="#f4f1e8"/><path d="M12 19q10 3 22-1" stroke="#f4f1e8" stroke-width="2.4" fill="none"/><path d="M5 17L1 12v10z" fill="#1b1d22"/></svg>',
+  blanc: '<svg viewBox="0 0 44 28"><path d="M6 22q10-6 16-20 2 12 16 20z" fill="#dfe6ea" stroke="#5d6f78" stroke-width="1.5"/><path d="M2 23h40" stroke="#cfe3e6" stroke-width="2"/><path d="M14 16l4-3M24 14l3 3" stroke="#a8352a" stroke-width="1.3"/></svg>',
 };
+// Assoliments del quadern de bitàcora
+const ACHIEVEMENTS = [
+  { id: 'pescador', name: 'Gran pescador', hint: 'Caça 5 bèsties marines', test: () => beastTotal() >= 5 },
+  { id: 'blanc', name: 'Caçador de llegendes', hint: 'Caça el Gran Blanc, el tauró que gairebé ningú no ha vist', test: () => (G.beastKills || {}).blanc > 0 },
+  { id: 'llop', name: 'Llop de mar', hint: 'Enfonsa 10 vaixells', test: () => st().sunk >= 10 },
+  { id: 'mercader', name: 'Mercader de confiança', hint: 'Lliura 5 encàrrecs', test: () => st().delivered >= 5 },
+  { id: 'samarita', name: 'Bon samarità', hint: 'Rescata 10 nàufrags', test: () => st().rescued >= 10 },
+  { id: 'cartograf', name: 'Cartògraf', hint: 'Completa els 9 trossos del mapa', test: () => (G.pieces || []).every(Boolean) },
+  { id: 'llegenda', name: 'Vaixell llegendari', hint: 'Posa les 12 millores a La Garsa', test: () => playerForm().tot >= 12 },
+  { id: 'ric', name: 'Ric com un rei', hint: `Tingues ${TUNING.goalGold.toLocaleString('ca')} doblons alhora`, test: () => G.gold >= TUNING.goalGold },
+  { id: 'banderes', name: 'Dues banderes', hint: 'Canvia de bàndol', test: () => !!st().turncoat },
+  { id: 'fundador', name: 'Fundador', hint: 'Funda Port Garsa', test: () => !!G.garsa },
+];
+function st() { return G.stats || (G.stats = { sunk: 0, delivered: 0, rescued: 0, sold: 0, maxGold: 0 }); }
+function beastTotal() { return Object.values(G.beastKills || {}).reduce((a, b) => a + b, 0); }
+function checkAchievements() {
+  G.achv = G.achv || {};
+  for (const a of ACHIEVEMENTS) if (!G.achv[a.id] && a.test()) {
+    G.achv[a.id] = Math.round(G.time);
+    if (G.mode === 'sea') showBigNotice('Assoliment!', a.name, 3000);
+    say(`Assoliment al quadern de bitàcora: ${a.name}.`, 'good'); playPickup('gold');
+  }
+}
 // Estrella del renom: cada 100 de renom és un nivell; cada quart (25) l'estrella canvia de color i creix
 const RENOWN_TIERS = [['bronze', '#c98b4a'], ['plata', '#dfe3e8'], ['or', '#f1cf6a'], ['foc', '#ff7a45']];
 function renownQuarter() { return Math.floor(Math.max(0, G.renown) / 25); }
@@ -3296,6 +3335,8 @@ function updateHUD() {
   el.wind.className = (eff >= 85 ? 'good' : eff >= 50 ? 'mid' : 'bad') + (p.hull / p.hullMax < 0.35 ? ' danger' : '');
   const m = G.mission;
   finaleTick();
+  if (G.whiteNews && G.mode === 'sea') { G.whiteNews = false; showBigNotice('El Gran Blanc!', 'Un tauró blanc enorme ronda aquestes aigües', 3500, 'alarm'); playAlarm(); }
+  st().maxGold = Math.max(st().maxGold, G.gold); checkAchievements();
   if (G.finale) {   // l'última missió substitueix les altres
     const hid = finaleCount(0), on = finaleCount(1), done = finaleCount(2);
     el.mission.querySelector('.mtitle').textContent = hid ? `Desenterra els cofres amagats (${FINALE_CHESTS - hid}/${FINALE_CHESTS})` : `Porta els cofres a Port Garsa (${done}/${FINALE_CHESTS})`;
@@ -3339,6 +3380,10 @@ function updateHUD() {
       ${row('Munició', TUNING.shot[p.ammo].short)}
       ${row('Maniobra', G.braking ? 'Frenant' : sailName(G.sailSet))}
       ${row('Perill', seaPhase(difficulty(G)), difficulty(G), difficulty(G) >= 0.6 ? 'warn' : '')}
+      <h5>Estadístiques</h5>
+      <div class="stats2">${[[st().sunk, 'vaixells enfonsats'], [beastTotal(), 'bèsties caçades'], [st().delivered, 'encàrrecs lliurats'], [st().rescued, 'nàufrags rescatats'], [st().sold, 'caixes venudes'], [fmt(st().maxGold), 'rècord de doblons'], [`${Math.floor(G.time / 60)} min`, 'a la mar'], [`${chartedPct()}%`, 'cartografiat']].map(([v, l]) => `<span><b>${v}</b>${l}</span>`).join('')}</div>
+      <h5>Assoliments ${Object.keys(G.achv || {}).length}/${ACHIEVEMENTS.length}</h5>
+      <div class="achv">${ACHIEVEMENTS.map(a => `<span class="${(G.achv || {})[a.id] ? 'on' : ''}" title="${esc(a.hint)}">${(G.achv || {})[a.id] ? '★' : '☆'} ${a.name}</span>`).join('')}</div>
       ${row('Bèsties', Object.keys(BEASTS).filter(t => (G.beastKills || {})[t]).map(t => `${G.beastKills[t]} ${SHIP_TYPES[t].label.split(' ')[0].toLowerCase()}`).join(' · ') || 'cap')}
       ${(G.contracts || []).map(c => { const left = c.deadline - G.time; return row(`📦 ${c.qty} ${goodName(c.good).toLowerCase()} → ${c.to}`, left > 0 ? `${Math.floor(left / 60)}:${String(Math.floor(left % 60)).padStart(2, '0')}` : 'tard', null, left <= 0 ? 'warn' : ''); }).join('')}`;
     if (html !== el.logbook._h) { el.logbook.innerHTML = html; el.logbook._h = html; }
@@ -3479,7 +3524,7 @@ function showHelp() {
       ${row(helpIcon('port'), '<b>Encàrrecs</b> (pestanya del port): porta caixes segellades a un altre port i cobra. Ocupen bodega; el destí surt al mapa amb una caixa daurada. Si arribes fora de termini, cobres la meitat. Els ports tancats en pau t\'envien una barca només per als encàrrecs.')}
       ${row(helpIcon('loot'), '<b>Naufragis:</b> el vaixell enfonsat deixa doblons, fusta (repara el buc), mercaderia i nàufrags agafats a un tauló. En passar-hi a prop el vaixell arria veles sol, ho recull i al cap de 5 segons torna a obrir-les (no ho fa amb un enemic a tocar). Els nàufrags s\'enrolen a la tripulació.')}
       ${row(helpIcon('loot'), '<b>Amagatalls</b> (<kbd>T</kbd> o el cofre): a prop d\'una illa sense port pots enterrar mercaderia i doblons, i recuperar-los després. Surten amb una creu daurada al mapa.')}
-      ${row(helpIcon('ring'), '<b>Bèsties marines:</b> balenes, calamars, pops, taurons i serps de mar. La carn alimenta la tripulació, i l\'oli, la tinta, les aletes o les escates es venen bé. A més, cada captura té recompensa en doblons. Compte: els taurons i les serps t\'empaiten i mosseguen, el pop s\'arrapa al buc i et frena, i el calamar fuig deixant un núvol de tinta.')}
+      ${row(helpIcon('ring'), '<b>Bèsties marines:</b> balenes, calamars, pops, taurons i orques. Diuen que hi ha un tauró blanc gegant, però gairebé ningú no l\'ha vist. La carn alimenta la tripulació, i l\'oli, la tinta, les aletes o les escates es venen bé. A més, cada captura té recompensa en doblons. Compte: els taurons i les serps t\'empaiten i mosseguen, el pop s\'arrapa al buc i et frena, i el calamar fuig deixant un núvol de tinta.')}
       ${row(helpIcon('fort'), '<b>Forts:</b> també pots atacar els ports (no els de casa teva). El fort es defensa i, si el cremes, cau botí a l\'aigua, però la seva potència envia vaixells de guerra a per tu. Al cap d\'uns minuts el reconstrueixen.')}
     </div>
     <h3>Ratolí i teclat</h3>
@@ -3612,7 +3657,7 @@ function enterPort(port, limited) {
   }
   const delivered = deliverContracts(G, port, G.time);
   G.portGrew = null;
-  for (const c of delivered) addTrade(port, c.qty + 4);
+  for (const c of delivered) { addTrade(port, c.qty + 4); st().delivered++; }
   for (const c of delivered) say(c.late ? `Encàrrec lliurat tard a ${port.name}: només et paguen ${c.paid} doblons.` : `Encàrrec lliurat a ${port.name}: +${c.paid} doblons i renom.`, c.late ? 'bad' : 'good');
   for (const o of G.officers) if (o.present && o.loyalty < 30) {
     o.present = false;
@@ -3780,7 +3825,7 @@ function portAction(act, data) {
     for (let i = 0; i < n; i++) {
       const side = act === 'buy' ? 'buy' : 'sell', price = goodPrice(port, data.g, side);
       if (side === 'buy') { if (G.gold < price || holdUsed(G) >= SHIP_TYPES[p.type].cargo) break; G.gold -= price; G.cargo[data.g] = (G.cargo[data.g] || 0) + 1; }
-      else { if (!G.cargo[data.g]) break; G.gold += price; G.cargo[data.g]--; G.portGrew = null; addTrade(port, 1); if (G.portGrew) note = G.portGrew; }
+      else { if (!G.cargo[data.g]) break; G.gold += price; G.cargo[data.g]--; st().sold++; G.portGrew = null; addTrade(port, 1); if (G.portGrew) note = G.portGrew; }
       tradeImpact(port, data.g, side);
     }
     if (G.gold !== gold0) playCoins(act === 'sellall' ? Math.min(12, 4 + n) : 4);
@@ -3795,7 +3840,7 @@ function portAction(act, data) {
   }
   else if (act === 'bribeYes' && G.bribe) {
     const from = sideOf(G), to = G.bribe.to, amount = G.bribe.amount; G.bribe = null;
-    G.side = to; G.patent = true; G.gold += amount; p.faction = to;
+    G.side = to; G.patent = true; G.gold += amount; p.faction = to; st().turncoat = true;
     G.rep[to] = Math.max(G.rep[to], 20); G.rep[from] = Math.min(G.rep[from], -40);
     // els deslleials no agraden a tothom: part de la tripulació salta al moll i algun oficial plega
     const lost = Math.min(Math.max(0, p.crew - 4), Math.round(p.crew * (0.1 + Math.random() * 0.25)));
@@ -4050,7 +4095,7 @@ function saveLegacy(l) { try { localStorage.setItem(LEGACY_KEY, JSON.stringify(l
 // Els vaixells de la mar no: en carregar en surten de nous.
 const SAVE_KEY = 'patentDeCors.partida';
 const SAVE_FIELDS = ['time', 'sailSet', 'missionsDone', 'pieces', 'stashes', 'route', 'marks', 'wind', 'gold', 'cargo', 'morale', 'infamy', 'renown',
-  'rep', 'patent', 'upg', 'officers', 'fog', 'mission', 'captainNo', 'muted', 'log', 'beastSeen', 'contracts', 'beastKills', 'shipwrecks', 'side', 'bribes', 'garsa', 'finale'];
+  'rep', 'patent', 'upg', 'officers', 'fog', 'mission', 'captainNo', 'muted', 'log', 'beastSeen', 'contracts', 'beastKills', 'shipwrecks', 'side', 'bribes', 'garsa', 'finale', 'stats', 'achv', 'whiteDone'];
 const PLAYER_SKIP = new Set(['trail', 'trailT', 'ai', 'course', 'bumpT']);
 function readSave() { try { const d = JSON.parse(localStorage.getItem(SAVE_KEY)); return d && d.v === 1 ? d : null; } catch (e) { return null; } }
 function clearSave() { try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* res */ } }
@@ -4213,6 +4258,7 @@ function spawnShip(opt) {
   if (!type) {
     if (!G.patent && Math.random() < 0.35) { type = 'fragata'; faction = sideOf(G); hunter = true; }
     else ({ type, faction } = pickSpawn(difficulty(G), Math.random));
+    if (!G.whiteDone && G.time > 240 && !G.ships.some(s => s.type === 'blanc') && Math.random() < 0.025) { type = 'blanc'; faction = 'bestia'; G.whiteNews = true; }   // el Gran Blanc: n'hi ha un de sol i gairebé mai surt
     const md = MISSIONS[G.mission.idx];   // dins la zona d'una missió d'enfonsar, hi ronden els vaixells que busques
     if (md.kind === 'sink' && inMissionZone(p.x, p.y) && Math.random() < 0.45) {
       faction = missionFaction(md); type = faction === 'boira' ? 'bergant' : Math.random() < 0.5 ? 'mercant' : 'fragata';
