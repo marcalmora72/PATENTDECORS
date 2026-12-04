@@ -471,6 +471,9 @@ body.bigmap #bigNotice{display:none}
 #crewChip[hidden]{display:none}
 #crewChip[data-lvl=crit]{background:rgba(175,18,8,.97);border-color:#ffd0c0;animation:hpAlarm .55s ease-in-out infinite,crewBig .55s ease-in-out infinite}
 @keyframes crewBig{0%,100%{transform:scale(1.05)}50%{transform:scale(1.25)}}
+
+/* caça: el comptador de dalt també es fa gran */
+.pill.gold.hudpay{position:relative;transform-origin:right top;z-index:6}
 </style>
 <div id="app">
   <canvas id="sea" aria-label="Mar de l'arxipèlag"></canvas>
@@ -518,7 +521,7 @@ body.bigmap #bigNotice{display:none}
 </div>
 <script>(function(){'use strict';
 // ---- 00-config.js ----
-const GAME_VERSION = '0.42';   // es mostra petit a la pantalla d'inici
+const GAME_VERSION = '0.43';   // es mostra petit a la pantalla d'inici
 // Valors ajustables del joc. Tot el que sigui "afinar" va aquí.
 const TUNING = {
   worldSize: 4200,
@@ -1710,7 +1713,10 @@ function beastDies(b) {
   }
   if (!b.hitByPlayer) return;
   G.renown += BEASTS[b.type].renown;
-  say(BEASTS[b.type].msg, 'good');
+  const prize = Math.round(BEASTS[b.type].value * 0.5 / 10) * 10;   // els armadors paguen per cada bèstia que treus del mar
+  G.gold += prize;
+  say(`${BEASTS[b.type].msg} Recompensa de caça: +${prize} doblons.`, 'good');
+  hudPayday(prize);
 }
 // la serp mossega quan et toca: tira homes a l'aigua i esberla el buc
 function beastBite(b, p, dt) {
@@ -3151,7 +3157,8 @@ function updateHUD() {
     else if (cf > 0.3) G.crewAlarm = false;
   }
   if (G.mode === 'sea' && MISSIONS[G.mission.idx].kind === 'explore' && chartedPct() >= 100) missionEvent('explore');   // mapa complet: la missió de cartografiar es cobra
-  el.goldTxt.textContent = fmt(G.gold);
+  { const a = G.goldAnim, k = a ? Math.min(1, (performance.now() - a.t0) / a.dur) : 1;
+    el.goldTxt.textContent = fmt(a && k < 1 ? Math.round(a.from + (a.to - a.from) * (1 - Math.pow(1 - k, 3))) + (G.gold - a.to) : G.gold); }
   el.renTxt.textContent = G.renown;
   updateRenownStar();
   const eff = Math.round(windFactor(p.angle, G.wind.dir) * 100);
@@ -3342,7 +3349,7 @@ function showHelp() {
       ${row(helpIcon('port'), '<b>Encàrrecs</b> (pestanya del port): porta caixes segellades a un altre port i cobra. Ocupen bodega; el destí surt al mapa amb una caixa daurada. Si arribes fora de termini, cobres la meitat. Els ports tancats en pau t\'envien una barca només per als encàrrecs.')}
       ${row(helpIcon('loot'), '<b>Naufragis:</b> el vaixell enfonsat deixa doblons, fusta (repara el buc), mercaderia i nàufrags agafats a un tauló. En passar-hi a prop el vaixell arria veles sol, ho recull i al cap de 5 segons torna a obrir-les (no ho fa amb un enemic a tocar). Els nàufrags s\'enrolen a la tripulació.')}
       ${row(helpIcon('loot'), '<b>Amagatalls</b> (<kbd>T</kbd> o el cofre): a prop d\'una illa sense port pots enterrar mercaderia i doblons, i recuperar-los després. Surten amb una creu daurada al mapa.')}
-      ${row(helpIcon('ring'), '<b>Bèsties marines:</b> balenes, calamars, pops, taurons i serps de mar. La carn alimenta la tripulació, i l\'oli, la tinta, les aletes o les escates es venen bé. Compte: els taurons i les serps t\'empaiten i mosseguen, el pop s\'arrapa al buc i et frena, i el calamar fuig deixant un núvol de tinta.')}
+      ${row(helpIcon('ring'), '<b>Bèsties marines:</b> balenes, calamars, pops, taurons i serps de mar. La carn alimenta la tripulació, i l\'oli, la tinta, les aletes o les escates es venen bé. A més, cada captura té recompensa en doblons. Compte: els taurons i les serps t\'empaiten i mosseguen, el pop s\'arrapa al buc i et frena, i el calamar fuig deixant un núvol de tinta.')}
       ${row(helpIcon('fort'), '<b>Forts:</b> també pots atacar els ports (no els de casa teva). El fort es defensa i, si el cremes, cau botí a l\'aigua, però la seva potència envia vaixells de guerra a per tu. Al cap d\'uns minuts el reconstrueixen.')}
     </div>
     <h3>Ratolí i teclat</h3>
@@ -3459,6 +3466,15 @@ function enterPort(port, limited) {
   if (G.gold > gold0) payday(G.gold - gold0);   // encàrrecs i missions cobrades aquí
 }
 
+// cobrar al mar (caça): el comptador de doblons de dalt es fa gran, puja xifra a xifra i sonen monedes
+function hudPayday(amount) {
+  const pill = el.goldTxt.parentElement, b = el.goldTxt, to = G.gold, from = to - amount, t0 = performance.now(), dur = 1300;
+  pill.classList.remove('payday'); void pill.offsetWidth; pill.classList.add('payday', 'hudpay');
+  const plus = document.createElement('span'); plus.className = 'payplus'; plus.textContent = `+${fmt(amount)}`; pill.appendChild(plus);
+  G.goldAnim = { from, to, t0, dur };   // updateHUD respecta l'animació en lloc d'escriure el total de cop
+  setTimeout(() => { pill.classList.remove('payday'); plus.remove(); G.goldAnim = null; }, 2200);
+  playCoins(Math.min(12, 5 + Math.round(amount / 40)));
+}
 // cobrar un encàrrec: el comptador de doblons del port es fa gran, puja xifra a xifra i sonen monedes
 function payday(amount) {
   const pill = document.querySelector('#modal .porthead .pill.gold'); if (!pill) return;
