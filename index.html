@@ -378,7 +378,11 @@ kbd{background:#f6ecd2;color:var(--ink);border:1px solid #8a6a34;box-shadow:0 2p
 #logBtn{position:relative;overflow:hidden;min-width:220px;background:rgba(22,32,34,.88)!important;border:1.5px solid #c9a24a;padding:3px 14px}
 #logBtn .hpfill{position:absolute;inset:0 auto 0 0;width:calc(100% * var(--hp,1));background:linear-gradient(#7fa646,#55762a);transition:width .25s ease}
 #logBtn[data-hp=mid] .hpfill{background:linear-gradient(#c98a2a,#93611a)}
-#logBtn[data-hp=low] .hpfill{background:linear-gradient(#d0553f,#8e1f16);animation:pulse 1s ease-in-out infinite}
+#logBtn[data-hp=low] .hpfill,#logBtn[data-hp=crit] .hpfill{background:linear-gradient(#e0604a,#a3241a)}
+#logBtn[data-hp=low]{background:rgba(120,22,14,.92)!important;border-color:#ff7a5c;animation:hpAlarm 1.1s ease-in-out infinite}
+#logBtn[data-hp=crit]{background:rgba(170,18,8,.97)!important;border-color:#ffd0c0;color:#fff;animation:hpAlarm .55s ease-in-out infinite,hpBig .55s ease-in-out infinite;z-index:5}
+@keyframes hpBig{0%,100%{transform:scale(1.15)}50%{transform:scale(1.4)}}
+@keyframes hpAlarm{0%,100%{box-shadow:0 0 0 0 rgba(255,80,50,.0),0 2px 6px rgba(0,0,0,.35)}50%{box-shadow:0 0 0 3px rgba(255,80,50,.55),0 0 18px 6px rgba(255,60,30,.55)}}
 
 #logBtn .lt{position:relative;text-shadow:0 1px 2px #000}
 
@@ -455,6 +459,54 @@ kbd{background:#f6ecd2;color:var(--ink);border:1px solid #8a6a34;box-shadow:0 2p
 @keyframes payday{0%{transform:scale(1)}12%{transform:scale(1.9);box-shadow:0 0 0 3px rgba(241,207,106,.9),0 0 26px 8px rgba(241,207,106,.75)}70%{transform:scale(1.7);box-shadow:0 0 0 2px rgba(241,207,106,.8),0 0 18px 5px rgba(241,207,106,.5)}100%{transform:scale(1)}}
 .payplus{position:absolute;right:0;top:100%;font:700 17px 'Cinzel',Georgia,serif;color:#f1cf6a;text-shadow:0 1px 2px #000,0 0 8px rgba(0,0,0,.6);white-space:nowrap;animation:payplus 2.1s ease-out forwards;pointer-events:none}
 @keyframes payplus{0%{opacity:0;transform:translateY(-6px)}15%{opacity:1;transform:translateY(4px)}75%{opacity:1}100%{opacity:0;transform:translateY(-14px)}}
+
+/* amb el mapa obert no hi surt el nom gran del vaixell de la missió */
+body.bigmap #bigNotice{display:none}
+
+/* avís d'alarma: vermell intens */
+#bigNotice.alarm{color:#ff6a4d;text-shadow:0 3px 0 #3a0a04,0 0 22px rgba(255,40,20,.8)}
+
+/* pocs mariners: xip vermell que batega */
+#crewChip{display:inline-flex;align-items:center;padding:2px 12px;margin-left:6px;border-radius:99px;font:700 13px Cinzel,Georgia,serif;color:#fff;background:rgba(140,24,14,.95);border:1.5px solid #ff7a5c;animation:hpAlarm 1.1s ease-in-out infinite}
+#crewChip[hidden]{display:none}
+#crewChip[data-lvl=crit]{background:rgba(175,18,8,.97);border-color:#ffd0c0;animation:hpAlarm .55s ease-in-out infinite,crewBig .55s ease-in-out infinite}
+@keyframes crewBig{0%,100%{transform:scale(1.05)}50%{transform:scale(1.25)}}
+
+/* caça: el comptador de dalt també es fa gran */
+.pill.gold.hudpay{position:relative;transform-origin:right top;z-index:6}
+
+/* emblema del vaixell llegendari al rètol del títol */
+#logBtn .emblem{position:relative;display:inline-block;width:20px;height:20px;vertical-align:-5px;margin-right:6px;filter:drop-shadow(0 0 4px rgba(255,210,90,.9))}
+#logBtn .emblem[hidden]{display:none}
+#logBtn .emblem svg{width:100%;height:100%;display:block}
+#logBtn .lt{position:relative}
+#logBtn.legend .emblem{animation:emblemIn 1.4s ease}
+@keyframes emblemIn{0%{transform:scale(0) rotate(-180deg)}60%{transform:scale(1.8) rotate(10deg)}100%{transform:scale(1)}}
+/* final èpic: l'escena del port en construcció */
+.card.end.epic #portBuild{display:block;width:100%;max-width:640px;height:auto;margin:6px auto 10px;border-radius:10px;border:2px solid #8a6418;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+
+/* creixement dels ports amb el comerç */
+.growth { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; align-items: center; margin: 2px 0 6px; }
+.growth .lvl { font-family: Cinzel, Georgia, serif; font-weight: 700; color: #8a5a1a; white-space: nowrap; }
+.growth .gbar { height: 10px; border-radius: 6px; background: rgba(43,29,16,.18); overflow: hidden; border: 1px solid rgba(43,29,16,.35); }
+.growth .gbar i { display: block; height: 100%; background: linear-gradient(90deg, #c9962f, #ffd860); }
+.growth small { grid-column: 1 / -1; color: #5a4a30; }
+.growth small.perks { color: #3d6b2a; font-weight: 600; }
+
+.growth .lvl b { color: #c9962f; } .growth .lvl i { font-style: normal; color: rgba(43,29,16,.22); }
+.growth.grew { animation: grewPulse 1.6s ease 2; border-radius: 8px; }
+@keyframes grewPulse { 0%,100% { background: transparent; } 40% { background: rgba(255,216,96,.45); box-shadow: 0 0 0 6px rgba(255,216,96,.25); } }
+.bribe { display: grid; grid-template-columns: 22px 1fr; gap: 6px 10px; align-items: start; background: rgba(43,29,16,.08); border: 1.5px dashed #8a6a34; border-radius: 10px; padding: 8px 10px; margin: 6px 0; }
+.bribe .flag { width: 22px; height: 15px; border-radius: 2px; margin-top: 4px; }
+.bribe p { margin: 0; } .bribe .row2 { grid-column: 1 / -1; margin: 0; }
+
+#logbook h5{margin:7px 0 3px;font:700 11px 'Cinzel',Georgia,serif;letter-spacing:.08em;color:#6e4b10;border-bottom:1px dashed rgba(90,60,25,.35)}
+#logbook .achv{display:flex;flex-wrap:wrap;gap:3px 6px;max-width:300px}
+#logbook .achv span{font-size:11.5px;color:rgba(58,36,18,.4);white-space:nowrap}
+#logbook .achv span.on{color:#8a5a10;font-weight:700}
+#logbook{max-height:calc(100vh - 140px);overflow:auto}
+#logbook .stats2{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px;font-size:12px;line-height:1.15}
+#logbook .stats2 b{display:block;font-size:15px;color:#3a2412}
 </style>
 <div id="app">
   <canvas id="sea" aria-label="Mar de l'arxipèlag"></canvas>
@@ -493,7 +545,7 @@ kbd{background:#f6ecd2;color:var(--ink);border:1px solid #8a6a34;box-shadow:0 2p
       <button class="rbtn ctx stash" data-act="stash" id="stashBtn" title="Amagatall (T)" aria-label="Amagatall" hidden><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="13" width="22" height="13" rx="2" fill="currentColor"/><path d="M5 15q0-7 11-7t11 7z" fill="currentColor" opacity=".8"/><rect x="5" y="16" width="22" height="2.4" fill="#3a2412"/><rect x="14" y="14" width="4" height="6" rx="1" fill="#e2b850"/></svg></button>
     </div>
   </div>
-  <div id="chips"><button id="logBtn" class="chip title" aria-expanded="false"><i class="hpfill"></i><span class="lt"></span></button><span id="freeChip" class="chip free" hidden>Foc lliure</span><span id="beastChip" class="chip beasts" title="Bèsties capturades" hidden></span><div id="contractList" hidden></div><div id="logbook" hidden></div></div>
+  <div id="chips"><button id="logBtn" class="chip title" aria-expanded="false"><i class="hpfill"></i><i class="emblem" hidden title="Vaixell llegendari: totes les millores"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#f1cf6a" stroke="#7a5414" stroke-width="1.6"/><path d="M5 9l2.5 2L12 6l4.5 5L19 9l-1.4 5H6.4z" fill="#a8352a" stroke="#5a3a10" stroke-width="1.1" stroke-linejoin="round"/><path d="M12 12.5v6.5M9.5 14.5h5M7.5 16.5c.8 1.6 2.5 2.6 4.5 2.6s3.7-1 4.5-2.6" stroke="#5a3a10" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg></i><span class="lt"></span></button><span id="crewChip" class="chip crew" hidden></span><span id="freeChip" class="chip free" hidden>Foc lliure</span><span id="beastChip" class="chip beasts" title="Bèsties capturades" hidden></span><div id="contractList" hidden></div><div id="logbook" hidden></div></div>
   <div id="prompt" hidden></div>
   <div id="bigNotice" hidden></div>
   <div id="tutorial" hidden><span class="tstep"></span><span class="ttext"></span><button class="tskip" type="button">Salta</button></div>
@@ -502,7 +554,7 @@ kbd{background:#f6ecd2;color:var(--ink);border:1px solid #8a6a34;box-shadow:0 2p
 </div>
 <script>(function(){'use strict';
 // ---- 00-config.js ----
-const GAME_VERSION = '0.32';   // es mostra petit a la pantalla d'inici
+const GAME_VERSION = '0.49';   // es mostra petit a la pantalla d'inici
 // Valors ajustables del joc. Tot el que sigui "afinar" va aquí.
 const TUNING = {
   worldSize: 4200,
@@ -548,10 +600,11 @@ const UPGRADES = [
 ];
 
 const FACTIONS = {
-  valdor: { name: 'Corona de Valdor', short: 'Valdor', color: '#a8352a' },
-  alba: { name: "República d'Alba", short: 'Alba', color: '#2e5f9a' },
+  valdor: { name: 'Corona de Vall d’Or', short: 'Vall d’Or', of: 'de Vall d’Or', flag: 'vermella', color: '#a8352a' },
+  alba: { name: "República d'Alba", short: 'Alba', of: 'd’Alba', flag: 'blava', color: '#2e5f9a' },
   sal: { name: 'Lliga de la Sal', short: 'la Lliga', color: '#c9a03a' },
   bestia: { name: 'Bèsties del mar', short: 'les bèsties', color: '#3d5a5e' },
+  garsa: { name: 'El teu port', short: 'Port Garsa', color: '#2f7d5b' },
   boira: { name: 'Germanor de la Boira', short: 'la Germanor', color: '#1d1d1d' },
 };
 
@@ -561,7 +614,7 @@ const GOODS = [
   { id: 'especies', name: 'Espècies', base: 55 },
   { id: 'polvora', name: 'Pólvora', base: 40 },
   { id: 'oli', name: 'Oli de balena', base: 48 },
-  { id: 'escates', name: 'Escates de serp', base: 75 },
+  { id: 'escates', name: "Greix d'orca", base: 75 },
   { id: 'tinta', name: 'Tinta de calamar', base: 38 },
   { id: 'aletes', name: 'Aletes de tauró', base: 62 },
 ];
@@ -569,7 +622,8 @@ const GOODS = [
 // Bèsties: què deixen, quant renom donen i com es comporten (chase = persegueix i mossega, flee = fuig, grab = t'agafa)
 const BEASTS = {
   balena: { good: 'oli', meat: [3, 5], goods: [3, 5], renown: 3, value: 200, ai: 'wander', msg: "La balena gegant s'atura per sempre. Carn per a la tripulació i oli per vendre!" },
-  serp: { good: 'escates', meat: [2, 3], goods: [2, 3], renown: 6, value: 180, ai: 'chase', bite: 5, crewLoss: 0.6, msg: "La serp de mar s'enfonsa entre escuma. Les escates valen una fortuna al mercat." },
+  serp: { good: 'escates', meat: [2, 3], goods: [2, 3], renown: 6, value: 180, ai: 'chase', bite: 5, crewLoss: 0.6, msg: "L'orca s'enfonsa entre escuma. El seu greix val una fortuna al mercat." },
+  blanc: { good: 'aletes', meat: [3, 4], goods: [4, 6], renown: 15, value: 600, ai: 'chase', bite: 8, crewLoss: 0.8, msg: 'El Gran Blanc, el tauró que tothom creia una llegenda, gira panxa amunt. A la taverna no te\'n creuran.' },
   tauro: { good: 'aletes', meat: [1, 2], goods: [1, 2], renown: 4, value: 140, ai: 'chase', bite: 3, crewLoss: 0.4, msg: 'El tauró gira panxa amunt. Les aletes es paguen bé als ports.' },
   calamar: { good: 'tinta', meat: [2, 2], goods: [1, 2], renown: 2, value: 110, ai: 'flee', msg: 'El calamar gegant deixa un núvol negre i sura quiet. Tinta per als escrivans!' },
   pop: { good: 'tinta', meat: [2, 3], goods: [2, 2], renown: 4, value: 150, ai: 'grab', bite: 2, crewLoss: 0.25, msg: 'El pop gegant afluixa els tentacles i se\'n va a fons. Carn i tinta a l\'aigua.' },
@@ -578,7 +632,8 @@ const BEASTS = {
 const SHIP_TYPES = {
   // bèsties marines: es cacen per la carn (salut i moral dels mariners) i per vendre'n l'oli o les escates
   balena: { label: 'Balena gegant', beast: true, maxSpeed: 70, turnRate: 0.7, hull: 150, crew: 1, cannons: 0, r: 34, masts: 0, gold: [0, 0] },
-  serp: { label: 'Serp de mar', beast: true, maxSpeed: 125, turnRate: 1.6, hull: 110, crew: 1, cannons: 0, r: 26, masts: 0, gold: [0, 0] },
+  serp: { label: 'Orca', beast: true, maxSpeed: 125, turnRate: 1.6, hull: 110, crew: 1, cannons: 0, r: 26, masts: 0, gold: [0, 0] },
+  blanc: { label: 'Gran Blanc', beast: true, maxSpeed: 160, turnRate: 2.0, hull: 240, crew: 1, cannons: 0, r: 24, masts: 0, gold: [0, 0] },
   tauro: { label: 'Tauró', beast: true, maxSpeed: 150, turnRate: 2.2, hull: 60, crew: 1, cannons: 0, r: 14, masts: 0, gold: [0, 0] },
   calamar: { label: 'Calamar gegant', beast: true, maxSpeed: 120, turnRate: 1.8, hull: 70, crew: 1, cannons: 0, r: 22, masts: 0, gold: [0, 0] },
   pop: { label: 'Pop gegant', beast: true, maxSpeed: 55, turnRate: 1.0, hull: 100, crew: 1, cannons: 0, r: 26, masts: 0, gold: [0, 0] },
@@ -607,14 +662,14 @@ const SHIP_NAMES = ['La Gavina', 'Rosa dels Vents', 'Sant Pau', 'La Marieta', 'B
 
 // Missions (contractes) que es van encadenant. {n} és la quantitat.
 const MISSIONS = [
-  { kind: 'sink', faction: 'alba', n: 2, reward: 350, text: "Enfonsa {n} vaixells d'Alba" },
-  { kind: 'sink', faction: 'boira', n: 1, reward: 300, text: 'Enfonsa {n} bergantí de la Germanor' },
+  { kind: 'sink', faction: 'rival', n: 2, reward: 350, text: 'Enfonsa {n} vaixells {enemy}' },
+  { kind: 'sink', faction: 'boira', n: 1, reward: 300, text: 'Enfonsa {n} bergantí de la Germanor (bandera negra)' },
   { kind: 'sink', n: 3, reward: 400, text: 'Enfonsa {n} vaixells enemics' },
   { kind: 'explore', n: 6, reward: 250, text: "Cartografia un {n}% més de l'arxipèlag" },
   { kind: 'visit', port: 'Cala Boira', n: 1, reward: 300, text: 'Troba el cau de Cala Boira' },
   { kind: 'visit', port: 'Mercadal', n: 1, reward: 200, text: 'Porta notícies a Mercadal' },
 ];
-const BASE_LEVEL = { balena: 2, serp: 5, tauro: 3, calamar: 2, pop: 4, mercant: 3, bergant: 6, fragata: 9, balandra: 1 };
+const BASE_LEVEL = { blanc: 9, balena: 2, serp: 5, tauro: 3, calamar: 2, pop: 4, mercant: 3, bergant: 6, fragata: 9, balandra: 1 };
 TUNING.whirl = { count: 0, r: 170, pull: 45, spin: 70, damagePerSec: 6 };
 
 // ---- 10-util.js ----
@@ -660,19 +715,23 @@ function windFactor(heading, windDir) {
 
 function hasOfficer(state, id) { return state.officers.some(o => o.id === id && o.present); }
 
+// Bàndols: les dues corones donen patents de cors. Amb patent, l'enemic és l'altra corona.
+const CROWNS = ['valdor', 'alba'], CAPITAL = { valdor: 'Port Reial', alba: 'Albamar' };
+function sideOf(state) { return state.side || 'valdor'; }
+function rivalOf(f) { return f === 'alba' ? 'valdor' : 'alba'; }
 function isHostile(state, ship) {
   if (ship.provoked) return true;
   if (ship.faction === 'bestia') return true;
-  if (ship.faction === 'alba' || ship.faction === 'boira') return true;
-  if (ship.faction === 'valdor') return !state.patent;
+  if (ship.faction === 'boira') return true;
+  if (CROWNS.includes(ship.faction)) return !state.patent || ship.faction !== sideOf(state);
   return false;
 }
 
 // Port hostil: es pot atacar sense ser pirateria
 function portHostile(state, port) {
   if (port.provoked) return true;
-  if (port.faction === 'alba' || port.faction === 'boira') return true;
-  if (port.faction === 'valdor') return !state.patent;
+  if (port.faction === 'boira') return true;
+  if (CROWNS.includes(port.faction)) return !state.patent || port.faction !== sideOf(state);
   return state.rep[port.faction] <= -30;
 }
 
@@ -689,31 +748,41 @@ function registerAttack(state, ship) {
 }
 
 function checkPatent(state) {
-  if (state.patent && (state.infamy >= 50 || state.rep.valdor <= -20)) {
+  const sd = sideOf(state);
+  if (state.patent && (state.infamy >= 50 || state.rep[sd] <= -20)) {
     state.patent = false;
-    state.rep.valdor = Math.min(state.rep.valdor, -40);
-    return 'Valdor et revoca la patent de cors. Ara ets pirata.';
+    state.rep[sd] = Math.min(state.rep[sd], -40);
+    return `${FACTIONS[sd].short} et revoca la patent de cors. Ara ets pirata.`;
   }
   return null;
 }
 
 function canDock(state, port) {
   if (port.razedUntil && (state.time || 0) < port.razedUntil) return false;   // en runes
-  if (port.faction === 'boira') return true;
+  if (port.faction === 'boira' || port.faction === 'garsa') return true;
   return state.rep[port.faction] > -30;
 }
 
 function playerTitle(state) {
-  if (state.patent) return 'Corsari de Valdor';
+  if (state.patent) return `Corsari ${FACTIONS[sideOf(state)].of}`;
   return state.infamy >= 80 ? 'Terror de la Boira' : 'Pirata';
 }
 
 // Preus: cada port té multiplicadors propis. Comprar encareix i vendre abarateix (saturació).
+// Els ports creixen amb el comerç que hi portes: cada caixa venuda o lliurada hi suma.
+const TRADE_LEVELS = [
+  { at: 0, name: 'Llogaret', art: 'un llogaret' },
+  { at: 30, name: 'Vila', art: 'una vila', perk: 'mercat més ric (venda +8%) i calafats barats (reparar -25%)' },
+  { at: 90, name: 'Ciutat', art: 'una ciutat', perk: 'llotja de mercaders: 4 encàrrecs i paguen un 20% més' },
+  { at: 200, name: 'Gran port', art: 'un gran port', perk: 'drassana reial (millores -15%) i taverna plena (reclutar a meitat de preu)' },
+];
+function portLevel(port) { const t = (port && port.trade) || 0; let l = 0; TRADE_LEVELS.forEach((L, i) => { if (t >= L.at) l = i; }); return l; }
 function goodPrice(port, goodId, side) {
   const g = GOODS.find(x => x.id === goodId);
   let p = g.base * port.mult[goodId];
   if (port.faction === 'boira') p *= side === 'sell' ? 0.85 : 1.1; // perista: compra de tot, però paga poc
   p *= side === 'buy' ? 1.08 : 0.92;
+  if (side === 'sell' && portLevel(port) >= 1) p *= 1.08;   // una vila amb comerç paga millor
   return Math.max(1, Math.round(p));
 }
 function tradeImpact(port, goodId, side) {
@@ -735,12 +804,12 @@ function makeContract(from, to, rng, worldSize, now) {
   const time = Math.round(60 + d / 55);   // segons per arribar-hi a temps (navegant ~100 px/s, amb marge)
   return { good: g.id, qty, to: to.name, toFaction: to.faction, from: from.name, pay, time, deadline: null, dist: Math.round(d) };
 }
-// En atracar: cobra els encàrrecs per a aquest port. Tard = meitat de paga.
+// En atracar: cobra els encàrrecs per a aquest port. Tard = només el 25 % de la paga.
 function deliverContracts(state, port, now) {
   const done = [], keep = [];
   for (const c of state.contracts || []) {
     if (c.to !== port.name) { keep.push(c); continue; }
-    const late = c.deadline != null && now > c.deadline, paid = late ? Math.round(c.pay / 2) : c.pay;
+    const late = c.deadline != null && now > c.deadline, paid = late ? Math.round(c.pay * 0.25) : c.pay;
     state.gold += paid; state.renown += late ? 1 : 3;
     if (state.rep && state.rep[port.faction] != null) state.rep[port.faction] = Math.min(100, state.rep[port.faction] + (late ? 1 : 3));
     done.push({ ...c, paid, late });
@@ -776,8 +845,8 @@ function upgradeCost(upg, id) {
   const u = UPGRADES.find(x => x.id === id), lvl = upg[id];
   return lvl < u.costs.length ? u.costs[lvl] : null;
 }
-function buyUpgrade(state, ship, id) {
-  const cost = upgradeCost(state.upg, id);
+function buyUpgrade(state, ship, id, price) {
+  const cost = price != null ? price : upgradeCost(state.upg, id);
   if (cost === null || state.gold < cost) return false;
   state.gold -= cost; state.upg[id] += 1;
   applyUpgrades(ship, state.upg);
@@ -864,6 +933,7 @@ function collectFlotsam(state, ship, item) {
   if (item.kind === 'castaway') {   // nàufrags rescatats: s'enrolen a la tripulació si hi caben
     const max = SHIP_TYPES[ship.type].crewMax || ship.crew, n = Math.max(0, Math.min(item.amount, max - ship.crew));
     ship.crew += n; state.morale = clamp(state.morale + 2, 0, 100);
+    if (state.stats) state.stats.rescued += item.amount;
     return n ? `nàufrags rescatats: +${n} ${n > 1 ? 'homes' : 'home'}` : 'nàufrags rescatats, però no hi caben més homes: els deixes a port';
   }
   if (item.kind === 'gold') { state.gold += item.amount; return `+${item.amount}`; }
@@ -900,8 +970,8 @@ function pickSpawn(d, rng) {
   return { type: 'bergant', faction: 'boira' };
 }
 
-// Ports de casa: els de Valdor mentre tinguis la patent. Reparen gratis i no es poden atacar.
-function isHomePort(port) { return port.faction === 'valdor' && G.patent; }
+// Ports de casa: els de Vall d’Or mentre tinguis la patent. Reparen gratis i no es poden atacar.
+function isHomePort(port) { return port.faction === 'garsa' || (G.patent && port.faction === sideOf(G)); }
 
 // La carta és un trencaclosques de 3×3 trossos: n'obtens un quan has explorat prou aquella mar
 const PIECES = 3, PIECE_NEED = 0.45;
@@ -949,7 +1019,7 @@ function generateWorld(seed) {
     for (let k = 0; k < 2; k++) radii = radii.map((v, i, a) => (a[(i + a.length - 1) % a.length] + v * 2 + a[(i + 1) % a.length]) / 4);
     islands.push({ x, y, r, radii, used: false, hx: Math.round(x), hy: Math.round(y) });
   }
-  // Cada facció s'instal·la a la seva zona: Valdor a l'oest, Alba a l'est, la Lliga al centre, la Germanor al sud.
+  // Cada facció s'instal·la a la seva zona: Vall d’Or a l'oest, Alba a l'est, la Lliga al centre, la Germanor al sud.
   const score = {
     valdor: i => -i.x, alba: i => i.x,
     sal: i => -Math.abs(i.x - S / 2) - Math.abs(i.y - S / 2) * 0.5,
@@ -1188,7 +1258,7 @@ function updateBeast(b, dt) {
   let desired = Math.atan2(b.ai.wp.y - b.y, b.ai.wp.x - b.x);
   const ai = BEASTS[b.type].ai;
   if (b.type === 'balena' && b.hitByPlayer && d < 600) desired = toP + Math.PI;
-  if (ai === 'chase' && d < (b.type === 'tauro' ? 800 : 700)) desired = toP + Math.sin(G.time * (b.type === 'tauro' ? 3 : 2) + b.id) * (b.type === 'tauro' ? 0.25 : 0.4);
+  if (ai === 'chase' && d < (b.type === 'tauro' || b.type === 'blanc' ? 900 : 700)) desired = toP + Math.sin(G.time * (b.type === 'tauro' ? 3 : 2) + b.id) * (b.type === 'tauro' ? 0.25 : 0.4);
   if (ai === 'flee' && d < 450) desired = toP + Math.PI + Math.sin(G.time * 4 + b.id) * 0.5;   // el calamar fuig fent ziga-zagues
   if (ai === 'grab' && d < 320) desired = toP;   // el pop s'hi acosta a poc a poc
   const t = SHIP_TYPES[b.type], turn = clamp(angleDiff(desired, b.angle) * 2, -1, 1);
@@ -1249,7 +1319,7 @@ function fireBroadside(ship, side, auto) {
 }
 
 // Vaixells de la teva bandera: mentre tinguis la patent, són dels teus i no s'hi pot disparar
-function isOwnShip(s) { return G.patent && s.faction === 'valdor' && !s.ai?.hunter; }
+function isOwnShip(s) { return G.patent && s.faction === sideOf(G) && !s.ai?.hunter; }
 
 function updateShots(dt) {
   const keep = [];
@@ -1388,7 +1458,7 @@ function defendFromHome(pt, dt) {
 // Recompensa per vaixells de guerra enemics (evita haver de farmejar)
 function bountyFor(ship) {
   if (ship.type === 'mercant') return 0;
-  if (ship.faction === 'valdor' && G.patent) return 0;
+  if (ship.faction === sideOf(G) && G.patent) return 0;
   return TUNING.bounty[ship.type] || 0;
 }
 
@@ -1433,8 +1503,14 @@ function autoFire(ship) {
 
 // El buc baixa a poc a poc i deixa restes a l'aigua
 function startWreck(ship) {
-  G.wrecks.push({ x: ship.x, y: ship.y, angle: ship.angle, type: ship.type, faction: ship.faction, r: ship.r, sail: ship.sail, sails: ship.sails, cannons: ship.cannons, id: ship.id, isPlayer: false, t: 0, life: 5, roll: Math.random() < 0.5 ? -1 : 1 });
+  G.wrecks.push({ x: ship.x, y: ship.y, angle: ship.angle, type: ship.type, faction: ship.faction, r: ship.r, sail: ship.sail, sails: ship.sails, cannons: ship.cannons, id: ship.id, isPlayer: false, t: 0, life: 6.5, roll: Math.random() < 0.5 ? -1 : 1 });
+  let first = true;
   for (const it of rollFlotsam(ship, Math.random)) {
+    if (it.kind === 'castaway' && first) {   // un nàufrag surt de l'esquerda i crida
+      first = false; const a = ship.angle + Math.PI / 2 * (Math.random() < 0.5 ? 1 : -1);
+      G.flotsam.push({ ...it, x: ship.x, y: ship.y, vx: Math.cos(a) * 45, vy: Math.sin(a) * 45, rot: ship.angle, spin: 0.3, t: -0.4, life: 75, seed: Math.random() * 10, shout: true });
+      continue;
+    }
     const a = Math.random() * TAU, sp = 25 + Math.random() * 55;
     G.flotsam.push({ ...it, x: ship.x + Math.cos(a) * 10, y: ship.y + Math.sin(a) * 10, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, rot: Math.random() * TAU, spin: (Math.random() - 0.5) * 1.2, t: -2.2 - Math.random() * 1.6, life: 75, seed: Math.random() * 10 });
   }
@@ -1493,12 +1569,13 @@ function onSunk(ship) {
   if (SHIP_TYPES[ship.type].beast) return beastDies(ship);
   startWreck(ship);
   if (!ship.hitByPlayer) return;
+  st().sunk++;
   G.marks.push([ship.x, ship.y]); if (G.marks.length > 40) G.marks.shift();
   const bounty = bountyFor(ship);
   if (bounty) G.gold += bounty;
   missionEvent('sink', { faction: ship.faction });
   G.renown += ship.type === 'mercant' ? 3 : 8;
-  if (ship.faction === 'alba') { G.rep.valdor = clamp(G.rep.valdor + 5, -100, 100); G.rep.alba = clamp(G.rep.alba - 5, -100, 100); }
+  if (CROWNS.includes(ship.faction) && ship.faction !== sideOf(G)) { const sd = sideOf(G); G.rep[sd] = clamp(G.rep[sd] + 5, -100, 100); G.rep[ship.faction] = clamp(G.rep[ship.faction] - 5, -100, 100); }
   say(bounty ? `${ship.name} s'enfonsa. Recompensa: ${bounty} doblons. Recull les restes que suren!` : `${ship.name} s'enfonsa. Passa per sobre de les restes per recollir-les.`, 'good');
 }
 
@@ -1536,6 +1613,17 @@ function updateSeaSound(speed) {
   sea.wash.gain.setTargetAtTime(G.muted ? 0 : 0.015 + 0.09 * Math.min(1, speed / 140), t, 0.3);
   sea.swell.gain.setTargetAtTime(G.muted ? 0 : 0.12, t, 0.3);
 }
+// alarma de buc: tres tocs de campana greus
+function playAlarm() {
+  if (!audioCtx || G.muted) return;
+  const t0 = audioCtx.currentTime;
+  for (let i = 0; i < 3; i++) for (const [f, v] of [[440, 0.13], [880, 0.05], [1210, 0.03]]) {
+    const t = t0 + i * 0.32, o = audioCtx.createOscillator(), g = audioCtx.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(f, t);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.6);
+    o.connect(g).connect(audioCtx.destination); o.start(t); o.stop(t + 0.62);
+  }
+}
+
 function playBump(vol) {
   if (!audioCtx || G.muted) return;
   try {
@@ -1668,7 +1756,8 @@ function shipReward(s) {
 
 // ---------- Bèsties marines ----------
 function beastDies(b) {
-  if (b.hitByPlayer) { G.beastKills = G.beastKills || {}; G.beastKills[b.type] = (G.beastKills[b.type] || 0) + 1; }   // marcador de captures
+  if (b.hitByPlayer) { G.beastKills = G.beastKills || {}; G.beastKills[b.type] = (G.beastKills[b.type] || 0) + 1; }
+  if (b.type === 'blanc') { G.whiteDone = true; if (b.hitByPlayer) showBigNotice('Has caçat el Gran Blanc!', 'Una llegenda de l\'arxipèlag', 3500); }   // marcador de captures
   if (G.beastSeen) delete G.beastSeen[b.id];   // ja no cal buscar-la
   addFx('splash', b.x, b.y, 1.2); addFx('splash', b.x + 20, b.y - 10, 1.4);
   for (const it of rollFlotsam(b, Math.random)) {
@@ -1677,7 +1766,10 @@ function beastDies(b) {
   }
   if (!b.hitByPlayer) return;
   G.renown += BEASTS[b.type].renown;
-  say(BEASTS[b.type].msg, 'good');
+  const prize = Math.round(BEASTS[b.type].value * 0.5 / 10) * 10;   // els armadors paguen per cada bèstia que treus del mar
+  G.gold += prize;
+  say(`${BEASTS[b.type].msg} Recompensa de caça: +${prize} doblons.`, 'good');
+  hudPayday(prize);
 }
 // la serp mossega quan et toca: tira homes a l'aigua i esberla el buc
 function beastBite(b, p, dt) {
@@ -1973,6 +2065,44 @@ function drawIsland(isl) {
   } else { const s = islandSpriteDrawn(isl); ctx.drawImage(s.c, isl.x - s.size / 2, isl.y - s.size / 2); }
 }
 
+// cofre del tresor: caixa de fusta amb tapa corbada, cèrcols i pany daurat (centrat a 0,0, mida z)
+function drawChest(g, x, y, z) {
+  g.save(); g.translate(x, y); g.lineJoin = 'round';
+  g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(z * 0.15, z * 0.75, z * 1.15, z * 0.35, 0, 0, TAU); g.fill();
+  g.fillStyle = '#7a4a22'; g.strokeStyle = '#2b1a0c'; g.lineWidth = Math.max(1, z * 0.12);
+  g.beginPath(); g.rect(-z, -z * 0.15, z * 2, z * 0.9); g.fill(); g.stroke();   // caixa
+  g.fillStyle = '#93592a'; g.beginPath(); g.moveTo(-z, -z * 0.15); g.lineTo(-z, -z * 0.45); g.quadraticCurveTo(0, -z * 1.05, z, -z * 0.45); g.lineTo(z, -z * 0.15); g.closePath(); g.fill(); g.stroke();   // tapa
+  g.strokeStyle = '#d9a53c'; g.lineWidth = Math.max(1, z * 0.16);
+  for (const sx of [-0.6, 0.6]) { g.beginPath(); g.moveTo(sx * z, z * 0.75); g.lineTo(sx * z, -z * 0.15); g.quadraticCurveTo(sx * z, -z * 0.62, sx * z * 0.9, -z * 0.7); g.stroke(); }   // cèrcols
+  g.fillStyle = '#f1cf6a'; g.beginPath(); g.rect(-z * 0.18, -z * 0.32, z * 0.36, z * 0.4); g.fill(); g.strokeStyle = '#2b1a0c'; g.lineWidth = Math.max(0.8, z * 0.07); g.stroke();   // pany
+  g.restore();
+}
+// al joc: munt de terra remenada, una pala clavada i el cofre a la platja de l'illa
+function drawFinaleChests() {
+  if (!G.finale) return;
+  for (const c of G.finale.chests) if (c.st === 0) {
+    const pulse = 30 + Math.sin(renderT * 3) * 5;
+    ctx.fillStyle = 'rgba(255,214,90,.22)'; ctx.beginPath(); ctx.arc(c.x, c.y, pulse + 10, 0, TAU); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,214,90,.8)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(c.x, c.y, pulse, 0, TAU); ctx.stroke();
+    drawChest(ctx, c.x, c.y + Math.sin(renderT * 2) * 0.8, 16);
+  }
+}
+function drawStashes() {
+  drawFinaleChests();
+  for (const [key, st] of Object.entries(G.stashes || {})) {
+    if (!stashFull(st)) continue;
+    const isl = WORLD.islands[key]; if (!isl) continue;
+    const x = st.x != null ? st.x : isl.x, y = st.y != null ? st.y : isl.y;
+    ctx.fillStyle = 'rgba(120,84,44,.75)'; ctx.beginPath(); ctx.ellipse(x, y + 6, 26, 14, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = 'rgba(90,60,30,.6)'; for (let i = 0; i < 6; i++) { ctx.beginPath(); ctx.arc(x - 20 + i * 8, y + 13 + (i % 2) * 3, 2.4, 0, TAU); ctx.fill(); }
+    ctx.strokeStyle = '#5a3a1e'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(x + 22, y - 18); ctx.lineTo(x + 14, y + 4); ctx.stroke();   // pala
+    ctx.fillStyle = '#8a8f93'; ctx.beginPath(); ctx.moveTo(x + 12, y + 1); ctx.lineTo(x + 17, y + 3); ctx.lineTo(x + 13, y + 11); ctx.lineTo(x + 9, y + 8); ctx.closePath(); ctx.fill();
+    const bob = Math.sin(renderT * 2 + Number(key)) * 0.6;
+    ctx.strokeStyle = 'rgba(255,214,90,.55)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, 24 + Math.sin(renderT * 3) * 3, 0, TAU); ctx.stroke();   // lluïssor
+    drawChest(ctx, x, y + bob, 12);
+  }
+}
+
 // ---------- Carta pirata (minimapa) ----------
 // Pergamí pintat a mà: tinta sèpia, costes amb ratlles, la ruta feta amb guions vermells
 // i creus on has enfonsat vaixells. Només es veu el que has navegat.
@@ -2073,16 +2203,15 @@ function drawBeastGlyph(x, y, type, full, alpha, age) {
     ctx.beginPath(); ctx.ellipse(0, 0, 7, 3.6, 0, 0, TAU); ctx.fill();
     ctx.beginPath(); ctx.moveTo(-6, 0); ctx.lineTo(-11, -3.5); ctx.lineTo(-10, 0); ctx.lineTo(-11, 3.5); ctx.closePath(); ctx.fill();
     ctx.beginPath(); ctx.moveTo(3, -3.5); ctx.quadraticCurveTo(2, -8, 5, -9); ctx.stroke();   // brollador
-  } else if (type === 'tauro') {
-    ctx.fillStyle = '#4c5d66'; ctx.beginPath(); ctx.moveTo(-9, 5); ctx.quadraticCurveTo(-2, -2, 3, -9); ctx.quadraticCurveTo(2, 0, 9, 5); ctx.closePath(); ctx.fill();
+  } else if (type === 'tauro' || type === 'blanc') {
+    ctx.fillStyle = type === 'blanc' ? '#c9d3d8' : '#4c5d66'; ctx.beginPath(); ctx.moveTo(-9, 5); ctx.quadraticCurveTo(-2, -2, 3, -9); ctx.quadraticCurveTo(2, 0, 9, 5); ctx.closePath(); ctx.fill();
     ctx.strokeStyle = '#4c5d66'; ctx.beginPath(); ctx.moveTo(-12, 6); ctx.lineTo(12, 6); ctx.stroke();
   } else if (type === 'calamar' || type === 'pop') {
     ctx.fillStyle = '#a9503f'; ctx.strokeStyle = '#a9503f'; ctx.beginPath(); ctx.ellipse(0, -2, 5, 4.5, 0, 0, TAU); ctx.fill();
     for (let i = 0; i < 5; i++) { const x = -6 + i * 3; ctx.beginPath(); ctx.moveTo(x * 0.6, 1); ctx.quadraticCurveTo(x, 6, x + (i % 2 ? 2 : -2), 9); ctx.stroke(); }
-  } else {
-    ctx.strokeStyle = '#2f5a2a'; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(-10, 0);
-    for (let i = 1; i <= 4; i++) ctx.quadraticCurveTo(-10 + i * 5 - 2.5, i % 2 ? -5 : 5, -10 + i * 5, 0);
-    ctx.stroke(); ctx.fillStyle = '#2f5a2a'; ctx.beginPath(); ctx.arc(11, 0, 2.4, 0, TAU); ctx.fill();
+  } else {   // orca: aleta dorsal negra amb taca blanca
+    ctx.fillStyle = '#1b1d22'; ctx.beginPath(); ctx.moveTo(-8, 5); ctx.quadraticCurveTo(-1, 2, 0, -10); ctx.quadraticCurveTo(3, 1, 8, 5); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = '#1b1d22'; ctx.beginPath(); ctx.moveTo(-12, 6); ctx.lineTo(12, 6); ctx.stroke();
   }
   ctx.restore();
   if (full) {
@@ -2109,14 +2238,21 @@ function drawChart(S, full) {
     }
     ctx.stroke(); ctx.restore();
   }
+  // cofres de la missió final: X daurada gran que parpelleja
+  if (G.finale) for (const c of G.finale.chests) if (c.st === 0) {
+    const sx = M(c.x) * k, sy = M(c.y) * k, z = full ? 14 : 6, on = Math.sin(renderT * 5) > -0.3;
+    ctx.save(); ctx.globalAlpha = on ? 1 : 0.55; ctx.strokeStyle = '#ffcf40'; ctx.lineWidth = full ? 5 : 3; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(sx - z, sy - z); ctx.lineTo(sx + z, sy + z); ctx.moveTo(sx + z, sy - z); ctx.lineTo(sx - z, sy + z); ctx.stroke();
+    ctx.strokeStyle = '#a8352a'; ctx.lineWidth = full ? 2 : 1.2; ctx.stroke(); ctx.restore();
+  }
   // amagatalls: creu daurada amb un cofret
   for (const [key, st] of Object.entries(G.stashes || {})) {
     if (!st.gold && !Object.values(st.cargo).some(v => v)) continue;
     const isl = WORLD.islands[key]; if (!isl) continue;
-    const sx = M(isl.x) * k, sy = M(isl.y) * k, z = full ? 7 : 4;
-    ctx.strokeStyle = '#e2b850'; ctx.lineWidth = full ? 3.5 : 2.2; ctx.lineCap = 'round';
-    ctx.beginPath(); ctx.moveTo(sx - z, sy - z); ctx.lineTo(sx + z, sy + z); ctx.moveTo(sx + z, sy - z); ctx.lineTo(sx - z, sy + z); ctx.stroke();
-    ctx.strokeStyle = '#3a2412'; ctx.lineWidth = 1; ctx.stroke();
+    const sx = M(st.x != null ? st.x : isl.x) * k, sy = M(st.y != null ? st.y : isl.y) * k, z = full ? 12 : 5;
+    ctx.strokeStyle = '#a8352a'; ctx.lineWidth = full ? 3 : 1.8; ctx.lineCap = 'round';   // la X del tresor, i el cofre a sobre
+    ctx.beginPath(); ctx.moveTo(sx - z * 1.3, sy - z * 0.5); ctx.lineTo(sx + z * 1.3, sy + z * 1.6); ctx.moveTo(sx + z * 1.3, sy - z * 0.5); ctx.lineTo(sx - z * 1.3, sy + z * 1.6); ctx.stroke();
+    drawChest(ctx, sx, sy - z * 0.2, z);
   }
   // creus dels naufragis
   ctx.strokeStyle = '#8e1f16'; ctx.lineWidth = full ? 3 : 2; ctx.lineCap = 'round';
@@ -2129,8 +2265,24 @@ function drawChart(S, full) {
     const px = M(port.x) * k, py = M(port.y) * k, h = full ? 14 : 8;
     ctx.strokeStyle = '#2b1d10'; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px, py - h); ctx.stroke();
     ctx.fillStyle = FACTIONS[port.faction].color; ctx.beginPath(); ctx.moveTo(px, py - h); ctx.lineTo(px + h * 0.7, py - h * 0.8); ctx.lineTo(px, py - h * 0.55); ctx.closePath(); ctx.fill();
-    if (full) { ctx.font = 'italic 15px "IM Fell English", Georgia, serif'; ctx.textAlign = 'center'; ctx.fillStyle = '#2b1d10'; ctx.fillText(port.name, px, py + 14); }
     const cs = (G.contracts || []).filter(c => c.to === port.name);
+    if (cs.length) {   // on t'esperen la mercaderia: halo daurat que parpelleja
+      const on = Math.sin(renderT * 7) > -0.2, hr = (full ? 30 : 13) + Math.sin(renderT * 7) * (full ? 6 : 2.5);
+      ctx.save(); ctx.globalAlpha = on ? 0.95 : 0.35;
+      ctx.fillStyle = 'rgba(255,200,60,.35)'; ctx.beginPath(); ctx.arc(px, py, hr, 0, TAU); ctx.fill();
+      ctx.strokeStyle = '#ffcf40'; ctx.lineWidth = full ? 3.5 : 2; ctx.beginPath(); ctx.arc(px, py, hr, 0, TAU); ctx.stroke(); ctx.restore();
+    }
+    if (full) {   // nom gran, amb vora de pergamí perquè es llegeixi sobre qualsevol cosa
+      const fs = S < 500 ? 16 : 21, blink = cs.length && Math.sin(renderT * 7) > -0.2;
+      ctx.save(); ctx.font = `700 ${fs}px Cinzel, Georgia, serif`; ctx.textAlign = 'center'; ctx.lineJoin = 'round';
+      const hw = ctx.measureText(port.name).width / 2 + 6, lx = clamp(px, hw, S - hw);   // que no surti per les vores
+      if (cs.length) { const sc = 1 + Math.max(0, Math.sin(renderT * 7)) * 0.12; ctx.translate(lx, py + fs + 6); ctx.scale(sc, sc); ctx.translate(-lx, -(py + fs + 6)); }
+      ctx.lineWidth = 5; ctx.strokeStyle = cs.length ? (blink ? '#3a2412' : 'rgba(241,223,180,.95)') : 'rgba(241,223,180,.92)'; ctx.strokeText(port.name, lx, py + fs + 6);
+      ctx.fillStyle = cs.length ? (blink ? '#ffcf40' : '#a8352a') : '#2b1d10'; ctx.fillText(port.name, lx, py + fs + 6);
+      const pl = portLevel(port);
+      if (pl) { ctx.font = `700 ${fs - 4}px Georgia, serif`; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(241,223,180,.95)'; ctx.strokeText('★'.repeat(pl), lx, py + fs * 2 + 6); ctx.fillStyle = '#b8862a'; ctx.fillText('★'.repeat(pl), lx, py + fs * 2 + 6); }
+      ctx.restore();
+    }
     if (cs.length) {   // destí d'un encàrrec: ruta daurada des del vaixell, caixa grossa i rètol amb el temps
       const ex = M(p.x) * k + wrapD(port.x - p.x, WS) * k, ey = M(p.y) * k + wrapD(port.y - p.y, WS) * k;   // pel camí més curt
       ctx.save(); ctx.strokeStyle = 'rgba(184,121,46,.9)'; ctx.lineWidth = full ? 3 : 1.6; ctx.setLineDash(full ? [10, 7] : [4, 3]); ctx.lineDashOffset = -renderT * 12;
@@ -2145,8 +2297,8 @@ function drawChart(S, full) {
         const c = cs[0], left = c.deadline - G.time;
         const txt = `${cs.reduce((n, x) => n + x.qty, 0)} caixes · ${left > 0 ? `${Math.floor(left / 60)}:${String(Math.floor(left % 60)).padStart(2, '0')}` : 'fora de termini'}`;
         ctx.font = '700 15px Cinzel, Georgia, serif'; ctx.textAlign = 'center'; const tw = ctx.measureText(txt).width + 18;
-        ctx.fillStyle = 'rgba(58,36,18,.88)'; roundRect(ctx, px - tw / 2, py + pr + 18, tw, 22, 11); ctx.fill();
-        ctx.fillStyle = left > 0 ? '#f1cf6a' : '#ff8a70'; ctx.fillText(txt, px, py + pr + 34);
+        ctx.fillStyle = 'rgba(58,36,18,.88)'; roundRect(ctx, px - tw / 2, py + pr + 30, tw, 22, 11); ctx.fill();
+        ctx.fillStyle = left > 0 ? '#f1cf6a' : '#ff8a70'; ctx.fillText(txt, px, py + pr + 46);
       }
     }
   }
@@ -2156,6 +2308,23 @@ function drawChart(S, full) {
     if (age > 360) { delete G.beastSeen[id]; continue; }
     drawBeastGlyph(M(b.x) * k, M(b.y) * k, b.type, full, age < 1 ? 1 : clamp(1 - age / 420, 0.3, 0.9), age);
   }
+  { const z = missionZone();   // zona aproximada de la missió: cercle ratllat vermell
+    if (z) {
+      const zx = M(z.x) * k, zy = M(z.y) * k, zr = Math.max(full ? 26 : 9, z.r * k);
+      ctx.save(); ctx.beginPath(); ctx.arc(zx, zy, zr, 0, TAU); ctx.fillStyle = 'rgba(168,53,42,.13)'; ctx.fill(); ctx.clip();
+      ctx.strokeStyle = 'rgba(168,53,42,.28)'; ctx.lineWidth = full ? 1.5 : 1;
+      for (let o = -zr * 2; o < zr * 2; o += full ? 9 : 5) { ctx.beginPath(); ctx.moveTo(zx + o - zr, zy - zr); ctx.lineTo(zx + o + zr, zy + zr); ctx.stroke(); }
+      ctx.restore();
+      ctx.save(); ctx.strokeStyle = '#a8352a'; ctx.lineWidth = full ? 2.5 : 1.5; ctx.setLineDash(full ? [9, 6] : [4, 3]); ctx.lineDashOffset = renderT * 8;
+      ctx.beginPath(); ctx.arc(zx, zy, zr, 0, TAU); ctx.stroke(); ctx.restore();
+      if (full) {
+        ctx.font = '700 13px Cinzel, Georgia, serif'; ctx.textAlign = 'center'; const t = 'Zona de la missió', tw = ctx.measureText(t).width + 16;
+        const lx = clamp(zx, tw / 2 + 4, S - tw / 2 - 4), ly = Math.max(70, zy - zr - 26);
+        ctx.fillStyle = 'rgba(122,32,22,.88)'; roundRect(ctx, lx - tw / 2, ly, tw, 20, 10); ctx.fill();
+        ctx.fillStyle = '#f6e7c8'; ctx.fillText(t, lx, ly + 15);
+      }
+    }
+  }
   for (const s of G.ships) if (dist(s.x, s.y, p.x, p.y) < TUNING.visionRadius) {
     if (SHIP_TYPES[s.type].beast) continue;   // ja surt amb la seva silueta
     const hos = isHostile(G, s), rr = full ? 4.5 : 2.8;
@@ -2163,10 +2332,24 @@ function drawChart(S, full) {
     if (hos) { ctx.strokeStyle = 'rgba(192,40,28,.5)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(M(s.x) * k, M(s.y) * k, rr + 2 + Math.sin(renderT * 4) * 1.2, 0, TAU); ctx.stroke(); }
   }
   // el teu vaixell
-  ctx.save(); ctx.translate(M(p.x) * k, M(p.y) * k); ctx.rotate(p.angle); const z = full ? 1.8 : 1;
-  ctx.fillStyle = '#a8352a'; ctx.strokeStyle = '#2b1d10'; ctx.lineWidth = 1;
-  ctx.beginPath(); ctx.moveTo(6 * z, 0); ctx.lineTo(-4 * z, -4 * z); ctx.lineTo(-2 * z, 0); ctx.lineTo(-4 * z, 4 * z); ctx.closePath(); ctx.fill(); ctx.stroke();
-  ctx.restore();
+  { // el teu vaixell: fletxa gran vermella amb vora blanca, anells que s'expandeixen i el rètol «Tu»
+    const mx = M(p.x) * k, my = M(p.y) * k, z = full ? 3.4 : 1.7, ph = (renderT * 0.9) % 1;
+    for (const q of [ph, (ph + 0.5) % 1]) {   // ones de sonar
+      ctx.strokeStyle = `rgba(168,53,42,${0.75 * (1 - q)})`; ctx.lineWidth = full ? 2.5 : 1.5;
+      ctx.beginPath(); ctx.arc(mx, my, (full ? 10 : 5) + q * (full ? 34 : 14), 0, TAU); ctx.stroke();
+    }
+    ctx.fillStyle = 'rgba(255,240,200,.75)'; ctx.beginPath(); ctx.arc(mx, my, 6.5 * z, 0, TAU); ctx.fill();   // halo clar perquè destaqui sobre el pergamí
+    ctx.save(); ctx.translate(mx, my); ctx.rotate(p.angle);
+    ctx.beginPath(); ctx.moveTo(6 * z, 0); ctx.lineTo(-4 * z, -4.2 * z); ctx.lineTo(-1.6 * z, 0); ctx.lineTo(-4 * z, 4.2 * z); ctx.closePath();
+    ctx.lineJoin = 'round'; ctx.lineWidth = full ? 4 : 2.4; ctx.strokeStyle = '#fff8e6'; ctx.stroke();
+    ctx.fillStyle = '#c0281c'; ctx.fill(); ctx.lineWidth = 1.2; ctx.strokeStyle = '#2b1d10'; ctx.stroke();
+    ctx.restore();
+    if (full) {
+      ctx.font = '700 14px Cinzel, Georgia, serif'; ctx.textAlign = 'center'; ctx.lineJoin = 'round';
+      ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(241,223,180,.95)'; ctx.strokeText('Tu', mx, my - 6.5 * z - 8);
+      ctx.fillStyle = '#8e1f16'; ctx.fillText('Tu', mx, my - 6.5 * z - 8);
+    }
+  }
   if (full) {   // rosa dels vents dibuixada i títol
     ctx.save(); ctx.translate(S - 46, S - 46); ctx.strokeStyle = 'rgba(58,36,18,.75)'; ctx.fillStyle = 'rgba(58,36,18,.75)'; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.arc(0, 0, 26, 0, TAU); ctx.stroke();
@@ -2213,6 +2396,7 @@ function render() {
   for (const wh of WORLD.whirls) if (inView(wh.x, wh.y, wh.r)) drawWhirl(wh);
   for (const isl of WORLD.islands) if (inView(isl.x, isl.y, isl.r * 1.5 + 60)) drawIsland(isl);
   for (const port of WORLD.ports) if (inView(port.x, port.y, 160)) drawPort(port);
+  drawStashes();
   for (const w of G.wrecks) if (inView(w.x, w.y, 80)) drawWreck(w);
   for (const f of G.flotsam) if (f.t >= 0 && inView(f.x, f.y, 30)) drawFlotsam(f);
   drawRangeHints(p);
@@ -2322,6 +2506,7 @@ function drawWhirl(wh) {
 
 function drawCloudPuffs(cx, cy, hw, hh) {
   // núvols que passen per sobre del mar
+  if (G.noPuffs) return;   // captures netes
   const sp = sprite('nuvol'), step = 900;
   for (let gx = Math.floor((cx - hw) / step) - 1; gx <= Math.ceil((cx + hw) / step) + 1; gx++)
     for (let gy = Math.floor((cy - hh) / step) - 1; gy <= Math.ceil((cy + hh) / step) + 1; gy++) {
@@ -2338,9 +2523,51 @@ function drawCloudPuffs(cx, cy, hw, hh) {
     }
 }
 
+// Edificis del port segons el comerç: barraques al principi, després vila, ciutat i gran port amb far
+function drawTown(port) {
+  const lvl = portLevel(port), nx = Math.cos(port.angle), ny = Math.sin(port.angle), px = -ny, py = nx;
+  const deep = Math.max(40, dist(port.coastX, port.coastY, port.island.x, port.island.y) * 0.8);
+  const at = (d, s) => [port.coastX - nx * d + px * s, port.coastY - ny * d + py * s];
+  const house = (d, s, w, h, roof) => {
+    const [hx, hy] = at(d, s);
+    ctx.fillStyle = 'rgba(30,20,10,.25)'; ctx.fillRect(hx - w / 2 + 3, hy - h / 2 + 3, w, h);
+    ctx.fillStyle = '#efe2c4'; ctx.fillRect(hx - w / 2, hy - h / 2, w, h);
+    ctx.fillStyle = roof; ctx.beginPath(); ctx.moveTo(hx - w / 2 - 2, hy - h / 2 + 2); ctx.lineTo(hx, hy - h / 2 - h * 0.55); ctx.lineTo(hx + w / 2 + 2, hy - h / 2 + 2); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = 'rgba(43,29,16,.6)'; ctx.lineWidth = 1; ctx.strokeRect(hx - w / 2, hy - h / 2, w, h);
+    ctx.fillStyle = '#5a361a'; ctx.fillRect(hx - 2, hy + h / 2 - 6, 4, 6);
+  };
+  const roofs = ['#a8352a', '#b8662a', '#8e3b2a', '#c27a34'];
+  // llogaret: dues barraques de pescadors
+  const spots = [[34, 34, 14, 10], [30, -40, 12, 9]];
+  if (lvl >= 1) spots.push([58, 18, 16, 12], [62, -22, 16, 12], [46, 64, 14, 11]);
+  if (lvl >= 2) spots.push([86, 0, 20, 15], [84, 44, 16, 12], [80, -50, 16, 12], [104, 26, 16, 12], [52, -72, 15, 11]);
+  if (lvl >= 3) spots.push([118, -20, 18, 14], [124, 56, 16, 12], [100, -76, 16, 12], [70, 96, 15, 11]);
+  spots.forEach(([d, s, w, h], i) => { if (d < deep) house(d, s, w, h, roofs[i % roofs.length]); });
+  if (lvl >= 1) {   // magatzem amb caixes al costat del moll
+    const [wx, wy] = at(20, 70);
+    ctx.fillStyle = '#8a5a30'; ctx.fillRect(wx - 16, wy - 9, 32, 18); ctx.strokeStyle = '#4a2d16'; ctx.lineWidth = 1.5; ctx.strokeRect(wx - 16, wy - 9, 32, 18);
+    ctx.fillStyle = '#c9962f'; for (let i = 0; i < 3; i++) ctx.fillRect(wx - 14 + i * 9, wy + 11, 7, 7);
+  }
+  if (lvl >= 2) {   // segon moll i parades del mercat
+    ctx.save(); const [mx, my] = at(-10, -64); ctx.translate(mx, my); ctx.rotate(port.angle);
+    ctx.fillStyle = '#7a4f2a'; ctx.fillRect(0, -6, 62, 12); ctx.strokeStyle = '#5a361a'; ctx.lineWidth = 1.2;
+    for (let i = 0; i < 62; i += 7) { ctx.beginPath(); ctx.moveTo(i, -6); ctx.lineTo(i, 6); ctx.stroke(); }
+    ctx.restore();
+    for (let i = 0; i < 3; i++) { const [sx, sy] = at(64, -4 + (i - 1) * 16); ctx.fillStyle = i % 2 ? '#e8d9a8' : '#c0281c'; ctx.beginPath(); ctx.moveTo(sx - 7, sy + 4); ctx.lineTo(sx, sy - 6); ctx.lineTo(sx + 7, sy + 4); ctx.closePath(); ctx.fill(); }
+  }
+  if (lvl >= 3) {   // far amb llum que gira
+    const [lx, ly] = at(6, -96);
+    ctx.fillStyle = '#efe2c4'; ctx.beginPath(); ctx.moveTo(lx - 7, ly + 10); ctx.lineTo(lx - 4, ly - 26); ctx.lineTo(lx + 4, ly - 26); ctx.lineTo(lx + 7, ly + 10); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#a8352a'; ctx.fillRect(lx - 5, ly - 12, 10, 5); ctx.fillRect(lx - 6, ly + 1, 12, 4);
+    ctx.fillStyle = '#ffd860'; ctx.beginPath(); ctx.arc(lx, ly - 29, 4, 0, TAU); ctx.fill();
+    const a = renderT * 1.6; ctx.fillStyle = 'rgba(255,220,110,.22)';
+    ctx.beginPath(); ctx.moveTo(lx, ly - 29); ctx.arc(lx, ly - 29, 140, a - 0.18, a + 0.18); ctx.closePath(); ctx.fill();
+  }
+}
 function drawPort(port) {
   const { x, y, angle } = port;
   const nx = Math.cos(angle), ny = Math.sin(angle);
+  if (port.faction !== 'boira' && fortStanding(port)) drawTown(port);
   // moll de taulons
   ctx.save(); ctx.translate((port.coastX + x) / 2, (port.coastY + y) / 2); ctx.rotate(angle);
   const len = dist(port.coastX, port.coastY, x, y) + 20;
@@ -2402,14 +2629,17 @@ function roundRect(g, x, y, w, h, r) {
 }
 
 // ---------- Vaixells ----------
-function shipTrim(s) { return s.isPlayer ? (G.patent ? FACTIONS.valdor.color : '#1d1d1d') : FACTIONS[s.faction].color; }
+function shipTrim(s) { return s.isPlayer ? (G.patent ? FACTIONS[sideOf(G)].color : '#1d1d1d') : FACTIONS[s.faction].color; }
 function shipScale(s) { return s.r * 2.9; }   // mida en píxels del sprite
+// el teu vaixell creix com més millores porta (fins a un 45 % amb tot al màxim)
+function gearScale(s) { return s === G.player || s.isPlayer ? 1 + 0.025 * (G.upg.cannon + G.upg.reload + G.upg.hull + G.upg.sails) : 1; }
 
 function drawShipShadow(s) {
   if (s.submerged) return;
   if (SHIP_TYPES[s.type].beast || sprite(s.type)) {   // amb sprite pintat: ombra suau el·líptica
-    ctx.save(); ctx.translate(s.x + 8, s.y + 11); ctx.rotate(s.angle);
-    ctx.fillStyle = 'rgba(5,30,70,.25)'; ctx.beginPath(); ctx.ellipse(0, 0, s.r * 1.2, s.r * 0.42, 0, 0, TAU); ctx.fill();
+    const gs = gearScale(s);
+    ctx.save(); ctx.translate(s.x + 8 * gs, s.y + 11 * gs); ctx.rotate(s.angle);
+    ctx.fillStyle = 'rgba(5,30,70,.25)'; ctx.beginPath(); ctx.ellipse(0, 0, s.r * 1.2 * gs, s.r * 0.42 * gs, 0, 0, TAU); ctx.fill();
     ctx.restore(); return;
   }
   ctx.save(); ctx.translate(s.x + 10, s.y + 14); ctx.rotate(s.angle);
@@ -2470,9 +2700,15 @@ function drawShip(s) {
     ctx.beginPath(); ctx.arc(s.x + Math.cos(s.angle) * s.r * 1.2, s.y + Math.sin(s.angle) * s.r * 1.2, 4 + 3 * k, 0, TAU); ctx.fill();
   }
   ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(s.angle);
+  { const gs = gearScale(s); if (gs !== 1) ctx.scale(gs, gs); }
   const furled = s.sail < 0.15;
+  const isMe = s === G.player;
+  if (isMe && playerForm().tot > 0) {   // la Garsa millorada: forma pròpia segons les millores
+    const L = drawPlayerShip(ctx, s, shipTrim(s)); drawHullDamage(ctx, s, L, s.r * 0.95); drawFlag(s, -L * 0.55, s.r / 24); ctx.restore(); return;
+  }
   let sp = furled ? furledSprite(s.type) : sprite(s.type);   // veles arriades: coberta i vela plegada
   if (sp) sp = paintedHull(sp, s.type + (furled ? 'f' : ''), shipTrim(s));
+  if (sp && isMe) { const S = shipScale(s); ctx.save(); ctx.rotate(Math.PI / 2); ctx.drawImage(sp, -S / 2, -S / 2, S, S); ctx.restore(); drawHullDamage(ctx, s, S * 0.8, S * 0.3); drawFlag(s, -S * 0.42, S / 115); ctx.restore(); return; }
   if (sp) {
     const S = shipScale(s);
     ctx.save(); ctx.rotate(Math.PI / 2); ctx.drawImage(sp, -S / 2, -S / 2, S, S); ctx.restore();
@@ -2487,7 +2723,7 @@ function drawFlag(s, fx, k) {
   const a = G.wind.dir - s.angle + Math.sin(renderT * 1.7 + s.id) * 0.12;
   const L = 26 * k, H = 16 * k, ph = renderT * 7 + s.id * 1.3;
   const pirate = s.isPlayer ? !G.patent : s.faction === 'boira';
-  const field = pirate ? '#1a1714' : s.isPlayer ? FACTIONS.valdor.color : FACTIONS[s.faction].color;
+  const field = pirate ? '#1a1714' : s.isPlayer ? FACTIONS[sideOf(G)].color : FACTIONS[s.faction].color;
   ctx.save(); ctx.translate(fx, 0);
   // asta
   ctx.fillStyle = '#2b1a0e'; ctx.beginPath(); ctx.arc(0, 0, 2.2 * k, 0, TAU); ctx.fill();
@@ -2506,7 +2742,7 @@ function drawFlag(s, fx, k) {
     ctx.strokeStyle = '#efe6d2'; ctx.lineWidth = 1.6 * k; ctx.lineCap = 'round';
     ctx.beginPath(); ctx.moveTo(L * 0.3, mid - H * 0.3); ctx.lineTo(L * 0.7, mid + H * 0.3); ctx.moveTo(L * 0.3, mid + H * 0.3); ctx.lineTo(L * 0.7, mid - H * 0.3); ctx.stroke();
     ctx.fillStyle = '#efe6d2'; ctx.beginPath(); ctx.arc(L * 0.5, mid - H * 0.05, H * 0.2, 0, TAU); ctx.fill();
-  } else if (s.isPlayer || s.faction === 'valdor') {   // Valdor: creu daurada
+  } else if ((s.isPlayer ? sideOf(G) : s.faction) === 'valdor') {   // Vall d’Or: creu daurada
     ctx.fillStyle = '#e2b850'; ctx.fillRect(L * 0.3, -H, 3.2 * k, H * 2); ctx.fillRect(0, mid - 1.6 * k, L, 3.2 * k);
   } else {   // altres: franja clara
     ctx.fillStyle = 'rgba(240,228,200,.85)'; ctx.fillRect(0, mid - H * 0.12, L, H * 0.24);
@@ -2519,6 +2755,78 @@ function drawFlag(s, fx, k) {
 }
 
 function mastX(t, L, m) { return t.masts === 1 ? L * 0.05 : (m / (t.masts - 1) - 0.5) * L * 0.55; }
+
+// ---------- La Garsa es transforma amb cada millora ----------
+// Classe pel total de millores; cada millora deixa una marca visible:
+// canons -> més canons i de bronze; buc -> casc més llarg folrat de coure i castell de popa; velam -> més pals i floc; artillers -> barrils de pólvora.
+const PLAYER_CLASSES = [[0, 'Balandra', 'una balandra'], [3, 'Corbeta', 'una corbeta'], [6, 'Bergantí', 'un bergantí'], [9, 'Fragata', 'una fragata'], [12, 'Galió', 'un galió']];
+function playerForm() {
+  const u = G.upg, tot = u.cannon + u.reload + u.hull + u.sails;
+  let cls = 'Balandra', art = 'una balandra'; for (const [n, c, a] of PLAYER_CLASSES) if (tot >= n) { cls = c; art = a; }
+  return { u, tot, cls, art, masts: 1 + (u.sails >= 1 ? 1 : 0) + (u.sails >= 3 ? 1 : 0) };
+}
+function drawPlayerShip(g, s, trim) {
+  const F = playerForm(), u = F.u, L = s.r * (2.3 + 0.07 * u.hull), w = s.r * (1.02 + 0.04 * u.hull);
+  const sailCol = s.sails > 60 ? (u.sails ? '#fbf5e4' : '#ece0c0') : s.sails > 30 ? '#d6c8a6' : '#a3967a';
+  const tip = L / 2 + s.r * (0.55 + (u.sails >= 2 ? 0.25 : 0));
+  g.strokeStyle = '#5a3a1e'; g.lineWidth = 3; g.beginPath(); g.moveTo(L / 2 - 4, 0); g.lineTo(tip, 0); g.stroke();   // bauprès
+  if (u.sails >= 2 && s.sail > 0.15) {   // floc
+    g.beginPath(); g.moveTo(tip, 0); g.quadraticCurveTo(L * 0.4, -w * 0.5, L * 0.22, -w * 0.08); g.lineTo(L * 0.22, w * 0.08); g.closePath();
+    g.fillStyle = sailCol; g.fill(); g.strokeStyle = 'rgba(0,0,0,.3)'; g.lineWidth = 1; g.stroke();
+  }
+  hullPath(g, L, w); g.fillStyle = trim; g.fill(); g.fillStyle = 'rgba(70,40,20,.22)'; g.fill();
+  if (u.hull) {   // folrat de coure: franja exterior lluent (més ampla per nivell) i reblons
+    g.save(); hullPath(g, L, w); g.clip(); hullPath(g, L, w); g.lineWidth = w * (0.1 + 0.05 * u.hull); g.strokeStyle = '#c07a3e'; g.stroke();
+    g.lineWidth = 1.2; g.strokeStyle = 'rgba(255,214,160,.7)'; hullPath(g, L * (1 - 0.05 * u.hull), w * (1 - 0.1 * u.hull)); g.stroke(); g.restore();
+    if (u.hull >= 3) { g.fillStyle = '#ffe0b0'; for (let i = 0; i < 12; i++) { const x = -L * 0.42 + i * L * 0.07; for (const sg of [-1, 1]) { g.beginPath(); g.arc(x, sg * w * (x > L * 0.2 ? 0.36 : 0.45), 1.1, 0, TAU); g.fill(); } } }
+  }
+  hullPath(g, L, w); g.lineWidth = 2.5; g.strokeStyle = '#3a2416'; g.stroke();
+  g.save(); g.scale(0.8, 0.64); hullPath(g, L, w); g.fillStyle = '#c99560'; g.fill(); g.restore();
+  g.strokeStyle = 'rgba(90,55,25,.35)'; g.lineWidth = 1;
+  for (let k = -2; k <= 2; k++) { g.beginPath(); g.moveTo(-L * 0.36, k * w * 0.11); g.lineTo(L * 0.3, k * w * 0.11); g.stroke(); }
+  if (u.hull >= 2 || F.tot >= 6) {   // castell de popa amb fanal
+    g.fillStyle = '#a8763f'; g.strokeStyle = '#3a2416'; g.lineWidth = 1.6; g.beginPath(); g.rect(-L * 0.42, -w * 0.3, L * 0.2, w * 0.6); g.fill(); g.stroke();
+    g.strokeStyle = 'rgba(58,36,22,.5)'; g.lineWidth = 1; for (let k = -1; k <= 1; k++) { g.beginPath(); g.moveTo(-L * 0.42, k * w * 0.15); g.lineTo(-L * 0.22, k * w * 0.15); g.stroke(); }
+    g.fillStyle = '#ffcf40'; g.beginPath(); g.arc(-L * 0.47, 0, 2.6, 0, TAU); g.fill();
+  }
+  const n = 2 + u.cannon, big = 1 + 0.15 * u.cannon;   // canons per banda: només en surt la boca, de bronze si estan millorats
+  g.fillStyle = u.cannon ? '#9a7432' : '#2a2a2a'; g.strokeStyle = '#1d140b'; g.lineWidth = 0.7;
+  for (let i = 0; i < n; i++) {
+    const x = (i - (n - 1) / 2) * (L * 0.6 / n), edge = w / 2 * Math.min(1, 1 - Math.max(0, x / (L / 2) - 0.1) * 0.6);
+    for (const sg of [-1, 1]) { g.beginPath(); g.rect(x - 1.6 * big, sg > 0 ? edge - 1.5 : -edge - 4.5 * big + 1.5, 3.2 * big, 4.5 * big); g.fill(); g.stroke(); }
+  }
+  for (let i = 0; i < u.reload * 2; i++) {   // barrils de pólvora a coberta
+    const bx = -L * 0.16 + (i >> 1) * 7, by = (i % 2 ? 1 : -1) * w * 0.2;
+    g.fillStyle = '#6b4423'; g.beginPath(); g.arc(bx, by, 3.2, 0, TAU); g.fill(); g.strokeStyle = '#2b1d10'; g.lineWidth = 1; g.stroke();
+    g.strokeStyle = '#c9a24a'; g.beginPath(); g.arc(bx, by, 2, 0, TAU); g.stroke();
+  }
+  const t = { masts: F.masts };
+  for (let m = 0; m < t.masts; m++) {
+    const mx = mastX(t, L, m) + (t.masts === 1 ? 0 : L * 0.03), span = w * (m === t.masts - 1 && t.masts > 1 ? 1.8 : 2.1) * (1 + 0.04 * u.sails), depth = 3 + 8 * s.sail;
+    g.strokeStyle = '#5a3a1e'; g.lineWidth = 3; g.beginPath(); g.moveTo(mx, -span / 2); g.lineTo(mx, span / 2); g.stroke();
+    if (s.sail > 0.15) {
+      g.beginPath(); g.moveTo(mx - 1, -span / 2); g.quadraticCurveTo(mx + depth * 2.3, 0, mx - 1, span / 2);
+      g.lineTo(mx + 3, span / 2); g.quadraticCurveTo(mx + depth * 0.8, 0, mx + 3, -span / 2); g.closePath();
+      g.fillStyle = sailCol; g.fill(); g.strokeStyle = 'rgba(0,0,0,.3)'; g.lineWidth = 1.2; g.stroke();
+      g.save(); g.clip(); g.fillStyle = trim; g.fillRect(mx - 4, -span * 0.1, 40, span * 0.2); g.restore();
+    } else { g.strokeStyle = sailCol; g.lineWidth = 4; g.beginPath(); g.moveTo(mx + 2, -span * 0.45); g.lineTo(mx + 2, span * 0.45); g.stroke(); }   // vela plegada
+    g.fillStyle = '#3a2416'; g.beginPath(); g.arc(mx, 0, 3, 0, TAU); g.fill();
+  }
+  if (!G.patent) { g.fillStyle = '#eee'; g.beginPath(); g.arc(-L / 2 - 5, 0, 2.5, 0, TAU); g.fill(); }
+  return L;
+}
+// danys a la vista: forats i socarrims que desapareixen quan repares el buc
+function drawHullDamage(g, s, L, w) {
+  const hf = s.hull / s.hullMax; if (hf > 0.7) return;
+  const n = Math.ceil((0.7 - hf) * 12);
+  for (let i = 0; i < n; i++) {
+    const a = Math.sin(i * 12.9898 + 3.1) * 43758.5453, f1 = a - Math.floor(a), b = Math.sin(i * 78.233 + 1.7) * 12345.678, f2 = b - Math.floor(b);
+    const x = (f1 - 0.5) * L * 0.75, y = (f2 - 0.5) * w * 0.7, r = 2.5 + (i % 3);
+    g.fillStyle = 'rgba(30,20,12,.55)'; g.beginPath(); g.arc(x, y, r * 1.8, 0, TAU); g.fill();   // socarrim
+    g.fillStyle = '#140c06'; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();   // forat
+    g.strokeStyle = '#d8b07a'; g.lineWidth = 1; g.beginPath(); g.moveTo(x - r, y - r * 0.4); g.lineTo(x + r * 0.3, y + r); g.stroke();   // estella
+  }
+}
 
 // Vaixell dibuixat amb codi, apuntant a +x
 function drawShipBody(g, s, trim) {
@@ -2649,30 +2957,45 @@ function drawFx(f) {
 }
 
 // ---------- Naufragis i restes ----------
+// bafarada «Socors!» del nàufrag (en coordenades del món, sense girar amb el tauló)
+function shoutBubble(f) {
+  ctx.save(); ctx.rotate(-(f.rot || 0)); ctx.globalAlpha = Math.min(1, f.t * 3, (6 - f.t) * 2);
+  ctx.font = '700 12px Cinzel, Georgia, serif'; ctx.textAlign = 'center'; const t = 'Socors!', tw = ctx.measureText(t).width + 12, y = -30 + Math.sin(renderT * 5) * 1.5;
+  ctx.fillStyle = '#f6efd8'; ctx.strokeStyle = '#2b1a0e'; ctx.lineWidth = 1.2; roundRect(ctx, -tw / 2, y - 12, tw, 18, 8); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-3, y + 6); ctx.lineTo(0, y + 12); ctx.lineTo(4, y + 6); ctx.fill();
+  ctx.fillStyle = '#8e1f16'; ctx.fillText(t, 0, y + 2); ctx.restore();
+}
 function drawWreck(w) {
-  // s'enfonsa de popa: el buc s'inclina, l'aigua el va cobrint i la proa és l'últim que desapareix
-  const k = w.t / w.life, sink = Math.min(1, k * 1.15), L = w.r * 2.9;
+  // es parteix en dos: popa i proa se separen fent una V, i cada meitat s'enfonsa (primer la popa)
+  const k = w.t / w.life, L = w.r * 2.9, split = Math.min(1, w.t / 1.1), gap = split * w.r * 0.7 + w.t * 3;
   ctx.fillStyle = `rgba(240,248,245,${0.6 * (1 - k)})`;   // bombolles
-  for (let i = 0; i < 9; i++) { const a = i * 0.9 + w.id, rr = w.r * (0.4 + 1.1 * ((w.t * 0.8 + i * 0.37) % 1)); ctx.beginPath(); ctx.arc(w.x + Math.cos(a) * rr, w.y + Math.sin(a) * rr, 1.5 + (i % 3), 0, TAU); ctx.fill(); }
-  ctx.save(); ctx.translate(w.x, w.y); ctx.rotate(w.angle + w.roll * 0.35 * sink);
-  const cut = -L / 2 + sink * L * 1.05;   // línia de flotació que avança cap a proa
-  if (cut < L / 2) {
+  for (let i = 0; i < 12; i++) { const a = i * 0.9 + w.id, rr = w.r * (0.4 + 1.3 * ((w.t * 0.8 + i * 0.37) % 1)); ctx.beginPath(); ctx.arc(w.x + Math.cos(a) * rr, w.y + Math.sin(a) * rr, 1.5 + (i % 3), 0, TAU); ctx.fill(); }
+  ctx.save(); ctx.translate(w.x, w.y); ctx.rotate(w.angle);
+  if (w.t < 1.6) {   // estelles que salten pel cop
+    const a0 = 1 - w.t / 1.6; ctx.fillStyle = `rgba(120,78,40,${a0})`;
+    for (let i = 0; i < 14; i++) { const a = i * 2.39 + w.id, d = (20 + (i % 5) * 9) * Math.min(1, w.t * 1.8); ctx.save(); ctx.translate(Math.cos(a) * d, Math.sin(a) * d); ctx.rotate(a + w.t * 6); ctx.fillRect(-4, -1.2, 8, 2.4); ctx.restore(); }
+  }
+  const zig = (dir) => { const n = 7, hw = w.r * 1.3; ctx.moveTo(0, -hw); for (let i = 1; i <= n; i++) ctx.lineTo((i % 2 ? 4 : -4) * dir, -hw + i * 2 * hw / n); };
+  for (const half of [-1, 1]) {   // -1 popa, +1 proa
+    const sinkH = Math.min(1, Math.max(0, (k - (half < 0 ? 0 : 0.15)) * 1.25));
+    if (sinkH >= 1) continue;
     ctx.save();
-    ctx.beginPath(); ctx.rect(cut, -L, L, L * 2); ctx.clip();
-    ctx.scale(1 - 0.15 * sink, 1 - 0.3 * sink);   // escora
-    ctx.filter = `brightness(${1 - 0.45 * sink}) saturate(${1 - 0.4 * sink})`;
+    ctx.translate(half * gap, w.roll * split * 5);
+    ctx.rotate(-half * w.roll * 0.5 * split);   // les dues meitats s'aixequen fent una V
+    const sc = 1 - 0.35 * sinkH; ctx.scale(sc, sc * (1 - 0.25 * sinkH));
+    ctx.save(); ctx.beginPath(); zig(1); ctx.lineTo(half * L, w.r * 1.3); ctx.lineTo(half * L, -w.r * 1.3); ctx.closePath(); ctx.clip();
+    ctx.globalAlpha = 1 - 0.85 * sinkH; ctx.filter = `brightness(${1 - 0.45 * sinkH}) saturate(${1 - 0.4 * sinkH})`;
     const sp = sprite(w.type);
     if (sp) { ctx.save(); ctx.rotate(Math.PI / 2); ctx.drawImage(sp, -L / 2, -L / 2, L, L); ctx.restore(); }
     else drawShipBody(ctx, { ...w, sail: 1, sails: 35 }, FACTIONS[w.faction].color);   // veles esquinçades
-    ctx.filter = 'none';
-    ctx.restore();
-    // escuma on l'aigua talla el buc
-    ctx.strokeStyle = `rgba(245,250,248,${0.85 * (1 - k * 0.6)})`; ctx.lineWidth = 3; ctx.lineCap = 'round';
-    const hw = w.r * 0.9;
-    ctx.beginPath(); ctx.moveTo(cut, -hw); for (let i = 1; i <= 6; i++) ctx.lineTo(cut + Math.sin(renderT * 8 + i) * 3, -hw + i * hw / 3); ctx.stroke();
+    ctx.filter = 'none'; ctx.restore();
+    ctx.globalAlpha = (1 - sinkH) * split;   // vora trencada: fusta clara i escuma
+    ctx.strokeStyle = '#e0bf8a'; ctx.lineWidth = 2.2; ctx.beginPath(); zig(1); ctx.stroke();
+    ctx.strokeStyle = 'rgba(245,250,248,.8)'; ctx.lineWidth = 3; ctx.setLineDash([4, 5]); ctx.lineDashOffset = renderT * 20; ctx.beginPath(); zig(1); ctx.stroke(); ctx.setLineDash([]);
+    ctx.globalAlpha = 1; ctx.restore();
   }
   // pal trencat que sura una estona
-  if (k > 0.35) { ctx.globalAlpha = Math.min(1, (1 - k) * 3); ctx.strokeStyle = '#5a3a1e'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(-L * 0.45, w.r * 0.6); ctx.lineTo(-L * 0.1, w.r * 1.1); ctx.stroke(); ctx.globalAlpha = 1; }
+  if (k > 0.35) { ctx.globalAlpha = Math.min(1, (1 - k) * 3); ctx.strokeStyle = '#5a3a1e'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(-L * 0.45, w.r * 0.9); ctx.lineTo(-L * 0.1, w.r * 1.4); ctx.stroke(); ctx.globalAlpha = 1; }
   ctx.restore();
 }
 
@@ -2681,16 +3004,20 @@ function drawWreck(w) {
 function drawSeaCreature(b, T, ink) {
   const r = b.r;
   ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.strokeStyle = ink; ctx.lineWidth = 2;
-  if (b.type === 'tauro') {
-    const sw = Math.sin(T * 2.4) * 0.3;
+  if (b.type === 'tauro' || b.type === 'blanc') {
+    const wh = b.type === 'blanc', sw = Math.sin(T * 2.4) * 0.3;
     ctx.save(); ctx.translate(-r * 1.1, 0); ctx.rotate(sw);   // cua en mitja lluna
-    ctx.fillStyle = '#5d6f78'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-r * 0.9, -r * 0.75); ctx.quadraticCurveTo(-r * 0.5, 0, -r * 0.9, r * 0.6); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
-    const g = ctx.createLinearGradient(0, -r * 0.5, 0, r * 0.5); g.addColorStop(0, '#7c8f98'); g.addColorStop(1, '#4c5d66');
+    ctx.fillStyle = wh ? '#9aa8b0' : '#5d6f78'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-r * 0.9, -r * 0.75); ctx.quadraticCurveTo(-r * 0.5, 0, -r * 0.9, r * 0.6); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
+    const g = ctx.createLinearGradient(0, -r * 0.5, 0, r * 0.5); g.addColorStop(0, wh ? '#e8eef1' : '#7c8f98'); g.addColorStop(1, wh ? '#9aa8b0' : '#4c5d66');
     ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(r * 1.4, 0); ctx.bezierCurveTo(r * 1.1, -r * 0.55, -r * 0.6, -r * 0.5, -r * 1.15, 0); ctx.bezierCurveTo(-r * 0.6, r * 0.5, r * 1.1, r * 0.55, r * 1.4, 0); ctx.fill(); ctx.stroke();
     ctx.fillStyle = '#4c5d66';
     for (const sg of [-1, 1]) { ctx.beginPath(); ctx.moveTo(r * 0.4, sg * r * 0.35); ctx.lineTo(-r * 0.2, sg * r * (1.1 + Math.sin(T) * 0.08)); ctx.lineTo(-r * 0.05, sg * r * 0.3); ctx.closePath(); ctx.fill(); ctx.stroke(); }   // aletes pectorals
     ctx.fillStyle = '#3a4950'; ctx.beginPath(); ctx.moveTo(r * 0.25, 0); ctx.lineTo(-r * 0.45, -r * 0.12); ctx.lineTo(-r * 0.35, r * 0.12); ctx.closePath(); ctx.fill(); ctx.stroke();   // aleta dorsal (vista de dalt)
     ctx.fillStyle = ink; ctx.beginPath(); ctx.arc(r * 1.0, -r * 0.22, 2.2, 0, TAU); ctx.arc(r * 1.0, r * 0.22, 2.2, 0, TAU); ctx.fill();
+    if (wh) {   // cicatrius de mil batalles i boca de dents
+      ctx.strokeStyle = 'rgba(168,53,42,.8)'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(r * 0.2, -r * 0.35); ctx.lineTo(r * 0.55, -r * 0.1); ctx.moveTo(-r * 0.3, r * 0.15); ctx.lineTo(r * 0.05, r * 0.38); ctx.moveTo(r * 0.7, r * 0.05); ctx.lineTo(r * 0.9, r * 0.3); ctx.stroke();
+      ctx.strokeStyle = '#f4f1e8'; ctx.lineWidth = 1.2; ctx.beginPath(); for (let i = 0; i < 5; i++) { const x = r * (1.18 + i * 0.04); ctx.moveTo(x, -r * 0.12 + i * r * 0.06); ctx.lineTo(x + 3, -r * 0.1 + i * r * 0.06); } ctx.stroke();
+    }
   } else if (b.type === 'calamar') {
     const n = 8;
     for (let i = 0; i < n; i++) {   // braços curts darrere
@@ -2733,7 +3060,7 @@ function drawBeast(b) {
   }
   ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.angle);
   const ink = '#14282c';
-  if (b.type === 'tauro' || b.type === 'calamar' || b.type === 'pop') drawSeaCreature(b, T, ink);
+  if (b.type === 'tauro' || b.type === 'blanc' || b.type === 'calamar' || b.type === 'pop') drawSeaCreature(b, T, ink);
   else if (b.type === 'balena') {
     const L = b.r * 2.6, W = b.r * 0.95, tail = Math.sin(T * 1.2) * 0.35;
     // cua amb aletes
@@ -2753,23 +3080,22 @@ function drawBeast(b) {
     // brollador d'aigua de tant en tant
     const sp = (T * 0.25) % 1;
     if (sp < 0.3) { const k = sp / 0.3; ctx.fillStyle = `rgba(235,245,245,${0.7 * (1 - k)})`; for (let i = 0; i < 6; i++) { ctx.beginPath(); ctx.arc(L * 0.25 + Math.cos(i) * 10 * k, Math.sin(i * 1.7) * 12 * k, 3 + 5 * k, 0, TAU); ctx.fill(); } }
-  } else {   // serp de mar: cos ondulant a trossos
-    const n = 9, seg = b.r * 0.55;
-    const pts = [];
-    for (let i = 0; i < n; i++) pts.push([-i * seg, Math.sin(T * 2 - i * 0.7) * b.r * 0.35 * (i / n + 0.3)]);
-    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-    for (const [w, col] of [[b.r * 0.62, ink], [b.r * 0.5, '#3f7a52'], [b.r * 0.22, '#8fbf6a']]) {
-      ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath(); pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke();
+  } else {   // orca: negra i blanca, aleta dorsal alta i cua que bat
+    const r = b.r, sw = Math.sin(T * 1.8) * 0.28;
+    ctx.lineJoin = 'round'; ctx.strokeStyle = ink; ctx.lineWidth = 2;
+    ctx.save(); ctx.translate(-r * 1.15, 0); ctx.rotate(sw);   // aletes de la cua, horitzontals
+    ctx.fillStyle = '#1b1d22'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(-r * 0.3, -r * 0.2, -r * 0.6, -r * 0.7); ctx.quadraticCurveTo(-r * 0.45, -r * 0.1, -r * 0.5, 0); ctx.quadraticCurveTo(-r * 0.45, r * 0.1, -r * 0.6, r * 0.7); ctx.quadraticCurveTo(-r * 0.3, r * 0.2, 0, 0); ctx.fill(); ctx.stroke(); ctx.restore();
+    ctx.fillStyle = '#1b1d22'; ctx.beginPath(); ctx.moveTo(r * 1.35, 0); ctx.bezierCurveTo(r * 1.3, -r * 0.62, -r * 0.5, -r * 0.6, -r * 1.2, -r * 0.08); ctx.lineTo(-r * 1.2, r * 0.08); ctx.bezierCurveTo(-r * 0.5, r * 0.6, r * 1.3, r * 0.62, r * 1.35, 0); ctx.fill(); ctx.stroke();
+    for (const sg of [-1, 1]) {   // aletes pectorals arrodonides
+      ctx.beginPath(); ctx.ellipse(r * 0.45, sg * r * 0.62, r * 0.32, r * 0.16, sg * 0.6 + Math.sin(T) * 0.15 * sg, 0, TAU); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#f4f1e8'; ctx.beginPath(); ctx.ellipse(r * 0.95, sg * r * 0.28, r * 0.2, r * 0.09, sg * 0.25, 0, TAU); ctx.fill();   // taca de l'ull
+      ctx.fillStyle = 'rgba(244,241,232,.9)'; ctx.beginPath(); ctx.ellipse(-r * 0.35, sg * r * 0.36, r * 0.32, r * 0.08, -sg * 0.15, 0, TAU); ctx.fill();   // flancs blancs
+      ctx.fillStyle = '#1b1d22';
     }
-    // aleta dorsal vermellosa
-    ctx.fillStyle = '#a8352a'; ctx.strokeStyle = ink; ctx.lineWidth = 1.2;
-    for (let i = 1; i < n - 2; i += 2) { const [x, y] = pts[i]; ctx.beginPath(); ctx.moveTo(x + 6, y); ctx.lineTo(x - 2, y - 9); ctx.lineTo(x - 8, y); ctx.closePath(); ctx.fill(); ctx.stroke(); }
-    // cap amb ulls grocs i mandíbula
-    const [hx, hy] = pts[0];
-    ctx.fillStyle = '#3f7a52'; ctx.strokeStyle = ink; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(hx + b.r * 0.35, hy, b.r * 0.6, b.r * 0.38, 0, 0, TAU); ctx.fill(); ctx.stroke();
-    const jaw = 0.15 + 0.15 * Math.sin(T * 3);
-    ctx.fillStyle = '#7e2219'; ctx.beginPath(); ctx.moveTo(hx + b.r * 0.9, hy); ctx.lineTo(hx + b.r * 0.45, hy - b.r * jaw); ctx.lineTo(hx + b.r * 0.45, hy + b.r * jaw); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = '#f1cf6a'; ctx.beginPath(); ctx.arc(hx + b.r * 0.4, hy - b.r * 0.2, 3, 0, TAU); ctx.arc(hx + b.r * 0.4, hy + b.r * 0.2, 3, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#8a9096'; ctx.beginPath(); ctx.ellipse(-r * 0.15, 0, r * 0.38, r * 0.16, 0, 0, TAU); ctx.fill();   // sella grisa
+    ctx.fillStyle = '#0d0e11'; ctx.beginPath(); ctx.moveTo(r * 0.35, 0); ctx.lineTo(-r * 0.55, -r * 0.1 + Math.sin(T * 1.8) * 1.5); ctx.lineTo(-r * 0.3, r * 0.1); ctx.closePath(); ctx.fill(); ctx.stroke();   // aleta dorsal alta (vista de dalt)
+    const sp = (T * 0.3) % 1;   // esbufec
+    if (sp < 0.25) { const k = sp / 0.25; ctx.fillStyle = `rgba(235,245,245,${0.6 * (1 - k)})`; for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.arc(r * 0.7 + Math.cos(i * 1.6) * 8 * k, Math.sin(i * 1.6) * 8 * k, 2 + 4 * k, 0, TAU); ctx.fill(); } }
   }
   ctx.restore();
   if (b.submerged) {
@@ -2804,6 +3130,7 @@ function drawFlotsam(f) {
     const gl = (Math.sin(renderT * 5 + f.seed * 3) + 1) / 2;
     ctx.fillStyle = `rgba(255,250,220,${gl})`; ctx.beginPath(); ctx.arc(4, -12, 1.8, 0, TAU); ctx.fill();
   } else if (f.kind === 'castaway') {   // tauló amb nàufrags que fan senyals
+    if (f.shout && f.t > 0 && f.t < 6) shoutBubble(f);
     ctx.fillStyle = '#8a5a32'; ctx.fillRect(-15, -4, 30, 8); ctx.strokeRect(-15, -4, 30, 8);
     const n = Math.min(3, f.amount);
     for (let i = 0; i < n; i++) {
@@ -2881,7 +3208,10 @@ function drawMinimap(W, H) {
   // pergamí enrotllat, com la icona de les instruccions: vores ondulades i dos rodets de fusta
   const wav = () => { ctx.beginPath(); ctx.moveTo(0, 4); for (let i = 1; i <= 8; i++) ctx.quadraticCurveTo(m * (i - 0.5) / 8, i % 2 ? -3 : 9, m * i / 8, 4); ctx.lineTo(m, m - 4); for (let i = 7; i >= 0; i--) ctx.quadraticCurveTo(m * (i + 0.5) / 8, i % 2 ? m + 3 : m - 9, m * i / 8, m - 4); ctx.closePath(); };
   ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 8; ctx.fillStyle = '#d9bf86'; wav(); ctx.fill(); ctx.shadowBlur = 0;
-  ctx.save(); wav(); ctx.clip(); drawChart(m, false); ctx.restore();
+  { // només el tros del trencaclosques on navegues, ampliat; en clicar s'obre el mapa sencer
+    const WS = WORLD.size, cx = Math.floor(wrapIdx(G.player.x, WS) / (WS / PIECES)), cy = Math.floor(wrapIdx(G.player.y, WS) / (WS / PIECES));
+    ctx.save(); wav(); ctx.clip(); ctx.translate(-cx * m, -cy * m); drawChart(m * PIECES, false); ctx.restore();
+  }
   wav(); ctx.strokeStyle = '#6e4b10'; ctx.lineWidth = 1.5; ctx.stroke();
   for (const rx of [-5, m + 5]) {   // rodets
     const rg = ctx.createLinearGradient(rx - 6, 0, rx + 6, 0); rg.addColorStop(0, '#5a3a1e'); rg.addColorStop(0.5, '#b08050'); rg.addColorStop(1, '#4a2d16');
@@ -2930,8 +3260,32 @@ const BEAST_SVG = {
   tauro: '<svg viewBox="0 0 44 28"><path d="M6 22q10-6 16-20 2 12 16 20z" fill="#7c8f98"/><path d="M2 23h40" stroke="#cfe3e6" stroke-width="2"/></svg>',
   calamar: '<svg viewBox="0 0 44 28"><path d="M40 14q-8-9-20-6v12q12 3 20-6z" fill="#e0907a"/><path d="M20 10q-8 0-16-4M20 14H2M20 18q-8 0-16 4" stroke="#b5564a" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>',
   pop: '<svg viewBox="0 0 44 28"><ellipse cx="22" cy="10" rx="9" ry="8" fill="#c94f38"/><path d="M14 14q-6 6-10 4M18 17q-2 8-6 9M26 17q2 8 6 9M30 14q6 6 10 4" stroke="#b4402f" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="19" cy="9" r="1.6" fill="#f1cf6a"/><circle cx="25" cy="9" r="1.6" fill="#f1cf6a"/></svg>',
-  serp: '<svg viewBox="0 0 44 28"><path d="M3 18q5-12 10 0t10 0 10 0" stroke="#5fa06a" stroke-width="4.5" fill="none" stroke-linecap="round"/><circle cx="37" cy="17" r="5" fill="#5fa06a"/><circle cx="38.5" cy="15.5" r="1.3" fill="#f1cf6a"/></svg>',
+  serp: '<svg viewBox="0 0 44 28"><path d="M4 17q2-8 18-9 14 0 19 8-6 6-19 6Q8 22 4 17z" fill="#1b1d22"/><path d="M20 9l4-8 3 8z" fill="#1b1d22"/><ellipse cx="33" cy="14" rx="3" ry="1.6" fill="#f4f1e8"/><path d="M12 19q10 3 22-1" stroke="#f4f1e8" stroke-width="2.4" fill="none"/><path d="M5 17L1 12v10z" fill="#1b1d22"/></svg>',
+  blanc: '<svg viewBox="0 0 44 28"><path d="M6 22q10-6 16-20 2 12 16 20z" fill="#dfe6ea" stroke="#5d6f78" stroke-width="1.5"/><path d="M2 23h40" stroke="#cfe3e6" stroke-width="2"/><path d="M14 16l4-3M24 14l3 3" stroke="#a8352a" stroke-width="1.3"/></svg>',
 };
+// Assoliments del quadern de bitàcora
+const ACHIEVEMENTS = [
+  { id: 'pescador', name: 'Gran pescador', hint: 'Caça 5 bèsties marines', test: () => beastTotal() >= 5 },
+  { id: 'blanc', name: 'Caçador de llegendes', hint: 'Caça el Gran Blanc, el tauró que gairebé ningú no ha vist', test: () => (G.beastKills || {}).blanc > 0 },
+  { id: 'llop', name: 'Llop de mar', hint: 'Enfonsa 10 vaixells', test: () => st().sunk >= 10 },
+  { id: 'mercader', name: 'Mercader de confiança', hint: 'Lliura 5 encàrrecs', test: () => st().delivered >= 5 },
+  { id: 'samarita', name: 'Bon samarità', hint: 'Rescata 10 nàufrags', test: () => st().rescued >= 10 },
+  { id: 'cartograf', name: 'Cartògraf', hint: 'Completa els 9 trossos del mapa', test: () => (G.pieces || []).every(Boolean) },
+  { id: 'llegenda', name: 'Vaixell llegendari', hint: 'Posa les 12 millores a La Garsa', test: () => playerForm().tot >= 12 },
+  { id: 'ric', name: 'Ric com un rei', hint: `Tingues ${TUNING.goalGold.toLocaleString('ca')} doblons alhora`, test: () => G.gold >= TUNING.goalGold },
+  { id: 'banderes', name: 'Dues banderes', hint: 'Canvia de bàndol', test: () => !!st().turncoat },
+  { id: 'fundador', name: 'Fundador', hint: 'Funda Port Garsa', test: () => !!G.garsa },
+];
+function st() { return G.stats || (G.stats = { sunk: 0, delivered: 0, rescued: 0, sold: 0, maxGold: 0 }); }
+function beastTotal() { return Object.values(G.beastKills || {}).reduce((a, b) => a + b, 0); }
+function checkAchievements() {
+  G.achv = G.achv || {};
+  for (const a of ACHIEVEMENTS) if (!G.achv[a.id] && a.test()) {
+    G.achv[a.id] = Math.round(G.time);
+    if (G.mode === 'sea') showBigNotice('Assoliment!', a.name, 3000);
+    say(`Assoliment al quadern de bitàcora: ${a.name}.`, 'good'); playPickup('gold');
+  }
+}
 // Estrella del renom: cada 100 de renom és un nivell; cada quart (25) l'estrella canvia de color i creix
 const RENOWN_TIERS = [['bronze', '#c98b4a'], ['plata', '#dfe3e8'], ['or', '#f1cf6a'], ['foc', '#ff7a45']];
 function renownQuarter() { return Math.floor(Math.max(0, G.renown) / 25); }
@@ -2952,7 +3306,17 @@ function updateRenownStar() {
 
 function updateHUD() {
   const p = G.player;
-  el.goldTxt.textContent = fmt(G.gold);
+  { // pocs mariners: xip vermell que batega sota el rètol, i avís gran el primer cop
+    const cm = SHIP_TYPES[p.type].crewMax, cf = p.crew / cm, chip = document.getElementById('crewChip');
+    const low = cf <= 0.35, crit = cf <= 0.2;
+    chip.hidden = !low || G.mode !== 'sea';
+    if (low) { chip.textContent = `Mariners ${p.crew}/${cm}${crit ? ' · molt pocs!' : ''}`; chip.dataset.lvl = crit ? 'crit' : 'low'; }
+    if (crit && !G.crewAlarm && G.mode === 'sea') { G.crewAlarm = true; showBigNotice('Alerta! Queden pocs mariners', 'Rescata nàufrags o recluta a la taverna', 3500, 'alarm'); playAlarm(); }
+    else if (cf > 0.3) G.crewAlarm = false;
+  }
+  if (G.mode === 'sea' && MISSIONS[G.mission.idx].kind === 'explore' && chartedPct() >= 100) missionEvent('explore');   // mapa complet: la missió de cartografiar es cobra
+  { const a = G.goldAnim, k = a ? Math.min(1, (performance.now() - a.t0) / a.dur) : 1;
+    el.goldTxt.textContent = fmt(a && k < 1 ? Math.round(a.from + (a.to - a.from) * (1 - Math.pow(1 - k, 3))) + (G.gold - a.to) : G.gold); }
   el.renTxt.textContent = G.renown;
   updateRenownStar();
   const eff = Math.round(windFactor(p.angle, G.wind.dir) * 100);
@@ -2960,7 +3324,10 @@ function updateHUD() {
   const hf = clamp(p.hull / p.hullMax, 0, 1);
   // la salut del buc és el mateix rètol del títol: s'omple de verd, groc o vermell
   el.logBtn.style.setProperty('--hp', hf.toFixed(3));
-  el.logBtn.dataset.hp = hf > 0.6 ? 'ok' : hf > 0.35 ? 'mid' : 'low';
+  { const em = el.logBtn.querySelector('.emblem'), lg = playerForm().tot >= 12; if (em.hidden === lg) { em.hidden = !lg; if (lg) { el.logBtn.classList.remove('legend'); void el.logBtn.offsetWidth; el.logBtn.classList.add('legend'); } } }   // vaixell llegendari
+  el.logBtn.dataset.hp = hf > 0.6 ? 'ok' : hf > 0.35 ? 'mid' : hf > 0.2 ? 'low' : 'crit';
+  if (hf <= 0.2 && hf > 0 && !G.hpAlarm && G.mode === 'sea') { G.hpAlarm = true; showBigNotice('Alerta! Queda poca vida', 'El buc no aguantarà gaire: torna a port a reparar', 3500, 'alarm'); playAlarm(); }
+  else if (hf > 0.3) G.hpAlarm = false;   // a punt d'enfonsar-se: tot vermell
   el.wind.style.setProperty('--hd', `${p.angle + Math.PI / 2}rad`);
   // mida segons com vas: velocitat i aprofitament del vent (de cara al vent, petita)
   const spd = clamp(p.speed / (SHIP_TYPES[p.type].maxSpeed * (p.speedMult || 1)), 0, 1);
@@ -2968,9 +3335,19 @@ function updateHUD() {
   el.windTxt.textContent = G.braking ? "Frenant" : `Vela ${eff}%`;
   el.wind.className = (eff >= 85 ? 'good' : eff >= 50 ? 'mid' : 'bad') + (p.hull / p.hullMax < 0.35 ? ' danger' : '');
   const m = G.mission;
+  finaleTick();
+  if (G.whiteNews && G.mode === 'sea') { G.whiteNews = false; showBigNotice('El Gran Blanc!', 'Un tauró blanc enorme ronda aquestes aigües', 3500, 'alarm'); playAlarm(); }
+  st().maxGold = Math.max(st().maxGold, G.gold); checkAchievements();
+  if (G.finale) {   // l'última missió substitueix les altres
+    const hid = finaleCount(0), on = finaleCount(1), done = finaleCount(2);
+    el.mission.querySelector('.mtitle').textContent = hid ? `Desenterra els cofres amagats (${FINALE_CHESTS - hid}/${FINALE_CHESTS})` : `Porta els cofres a Port Garsa (${done}/${FINALE_CHESTS})`;
+    el.mission.querySelector('.mbar i').style.width = `${(FINALE_CHESTS - hid + done) / (FINALE_CHESTS * 2) * 100}%`;
+    el.mission.querySelector('.mreward').textContent = on ? `${on} a bord` : '★';
+  } else {
   el.mission.querySelector('.mtitle').textContent = missionText(m);
   el.mission.querySelector('.mbar i').style.width = `${clamp(m.progress / m.n * 100, 0, 100)}%`;
   el.mission.querySelector('.mreward').textContent = `+${m.reward}`;
+  }
   el.logBtn.querySelector('.lt').textContent = `${playerTitle(G)} · ${Math.ceil(p.hull)}/${p.hullMax}  ${G.logOpen ? '▴' : '▾'}`;
   el.logBtn.classList.toggle('pirate', !G.patent);
   el.logBtn.setAttribute('aria-expanded', G.logOpen ? 'true' : 'false');
@@ -3004,6 +3381,10 @@ function updateHUD() {
       ${row('Munició', TUNING.shot[p.ammo].short)}
       ${row('Maniobra', G.braking ? 'Frenant' : sailName(G.sailSet))}
       ${row('Perill', seaPhase(difficulty(G)), difficulty(G), difficulty(G) >= 0.6 ? 'warn' : '')}
+      <h5>Estadístiques</h5>
+      <div class="stats2">${[[st().sunk, 'vaixells enfonsats'], [beastTotal(), 'bèsties caçades'], [st().delivered, 'encàrrecs lliurats'], [st().rescued, 'nàufrags rescatats'], [st().sold, 'caixes venudes'], [fmt(st().maxGold), 'rècord de doblons'], [`${Math.floor(G.time / 60)} min`, 'a la mar'], [`${chartedPct()}%`, 'cartografiat']].map(([v, l]) => `<span><b>${v}</b>${l}</span>`).join('')}</div>
+      <h5>Assoliments ${Object.keys(G.achv || {}).length}/${ACHIEVEMENTS.length}</h5>
+      <div class="achv">${ACHIEVEMENTS.map(a => `<span class="${(G.achv || {})[a.id] ? 'on' : ''}" title="${esc(a.hint)}">${(G.achv || {})[a.id] ? '★' : '☆'} ${a.name}</span>`).join('')}</div>
       ${row('Bèsties', Object.keys(BEASTS).filter(t => (G.beastKills || {})[t]).map(t => `${G.beastKills[t]} ${SHIP_TYPES[t].label.split(' ')[0].toLowerCase()}`).join(' · ') || 'cap')}
       ${(G.contracts || []).map(c => { const left = c.deadline - G.time; return row(`📦 ${c.qty} ${goodName(c.good).toLowerCase()} → ${c.to}`, left > 0 ? `${Math.floor(left / 60)}:${String(Math.floor(left % 60)).padStart(2, '0')}` : 'tard', null, left <= 0 ? 'warn' : ''); }).join('')}`;
     if (html !== el.logbook._h) { el.logbook.innerHTML = html; el.logbook._h = html; }
@@ -3031,21 +3412,51 @@ function closeModal() { el.modal.hidden = true; el.card.innerHTML = ''; }
 // ---------- Missions ----------
 function missionText(m) {
   const d = MISSIONS[m.idx];
-  return d.text.replace('{n}', m.n) + (m.n > 1 && d.kind !== 'explore' ? ` (${m.progress}/${m.n})` : '');
+  const ef = missionFaction(d);
+  return d.text.replace('{n}', m.n).replace('{enemy}', `${FACTIONS[ef].of || 'de ' + FACTIONS[ef].short} (bandera ${FACTIONS[ef].flag || 'negra'})`) + (m.n > 1 && d.kind !== 'explore' ? ` (${m.progress}/${m.n})` : '');
 }
 function newMission(exclude) {
   let idx;
-  do { idx = Math.floor(Math.random() * MISSIONS.length); } while (idx === exclude && MISSIONS.length > 1);
+  const full = chartedPct() > 100 - MISSIONS.find(x => x.kind === 'explore').n - 2;   // amb el mapa (gairebé) complet ja no hi ha res per cartografiar
+  do { idx = Math.floor(Math.random() * MISSIONS.length); } while ((idx === exclude || (full && MISSIONS[idx].kind === 'explore')) && MISSIONS.length > 1);
   const d = MISSIONS[idx];
-  const n = d.kind === 'explore' ? d.n : d.n + Math.floor(G.renown / 60);
+  const n = d.kind === 'sink' ? d.n + Math.floor(G.renown / 60) : d.n;   // només les d'enfonsar creixen amb el renom: un port es troba una sola vegada
   G.mission = { idx, n, progress: 0, reward: Math.round(d.reward * (1 + G.renown / 150)), base: d.kind === 'explore' ? chartedPct() : 0 };
 }
+// zona aproximada de la missió al mapa: on viu la facció que has d'enfonsar, el port que has de trobar
+// (amb un decalatge perquè sigui aproximada) o el tros de mapa per explorar més proper
+function missionFaction(d) { return d.faction && d.faction !== 'rival' ? d.faction : G.patent ? rivalOf(sideOf(G)) : sideOf(G); }
+function missionZone() {
+  if (G.finale) return finaleZone();
+  const m = G.mission, d = m && MISSIONS[m.idx]; if (!d) return null;
+  const WS = WORLD.size, p = G.player, R = WS * 0.075;
+  const wd = (a, b) => { const dx = Math.abs(a.x - b.x), dy = Math.abs(a.y - b.y); return Math.hypot(Math.min(dx, WS - dx), Math.min(dy, WS - dy)); };
+  if (d.kind === 'explore') {
+    const c = WS / PIECES; let best = null;
+    for (let i = 0; i < PIECES * PIECES; i++) if (!G.pieces[i]) { const q = { x: (i % PIECES) * c + c / 2, y: Math.floor(i / PIECES) * c + c / 2, r: c * 0.42 }; if (!best || wd(q, p) < wd(best, p)) best = q; }
+    return best;
+  }
+  if (m.zone) return m.zone;
+  let c = null;
+  if (d.kind === 'visit') c = WORLD.ports.find(x => x.name === d.port);
+  else if (d.kind === 'sink') { const homes = WORLD.ports.filter(x => x.faction === missionFaction(d)).sort((a, b) => wd(a, p) - wd(b, p)); c = homes[0]; }
+  if (!c) return null;
+  const a = Math.random() * TAU, r = (0.25 + Math.random() * 0.35) * R;
+  return (m.zone = { x: wrapIdx(c.x + Math.cos(a) * r, WS), y: wrapIdx(c.y + Math.sin(a) * r, WS), r: R });
+}
+function inMissionZone(x, y) {
+  const z = missionZone(); if (!z) return false;
+  const WS = WORLD.size, dx = Math.abs(x - z.x), dy = Math.abs(y - z.y);
+  return Math.hypot(Math.min(dx, WS - dx), Math.min(dy, WS - dy)) < z.r;
+}
+
 function missionEvent(kind, data = {}) {
+  if (G.finale) return;
   const m = G.mission, d = MISSIONS[m.idx];
   if (d.kind !== kind) return;
-  if (kind === 'sink' && d.faction && d.faction !== data.faction) return;
+  if (kind === 'sink' && d.faction && missionFaction(d) !== data.faction) return;
   if (kind === 'visit' && d.port !== data.port) return;
-  if (kind === 'explore') m.progress = chartedPct() - m.base; else m.progress += 1;
+  if (kind === 'explore') m.progress = chartedPct() >= 100 ? m.n : chartedPct() - m.base; else if (kind === 'visit') m.progress = m.n; else m.progress += 1;   // arribar-hi ja la compleix (també partides desades amb 1/2)
   if (m.progress >= m.n) {
     G.gold += m.reward; G.renown += 6;
     G.missionsDone = (G.missionsDone || 0) + 1; applyGrowth();
@@ -3066,9 +3477,9 @@ function showIntro() {
   openModal(`
     <div class="ribbon"><h1>Patent de Cors</h1></div>
     <p class="sub">Llei o bandera negra <span class="ver">v${GAME_VERSION}</span></p>
-    <p class="lede">Tens un vaixell petit (balandra), 24 homes i un permís de corsari de Valdor (el teu territori) per atacar-ne un altre.</p>
+    <p class="lede">Tens un vaixell petit (balandra), 24 homes i un permís de corsari de Vall d’Or (el teu territori) per atacar-ne un altre.</p>
     <p class="lede">Si vols ser ric, compleix les missions i millora el vaixell per fer-te més fort.</p>
-    <p>La meta: reunir <b>${TUNING.goalGold.toLocaleString('ca')} doblons</b> per retirar-te.</p>
+    <p>La meta: reunir <b>${TUNING.goalGold.toLocaleString('ca')} doblons</b>, comprar una illa i fundar-hi el teu propi port. Després, l'última missió.</p>
     ${legacyLine}
     <div class="row2 introbtns"><button class="gbtn blue" data-act="help">Instruccions</button></div>
     ${sv ? `<button class="gbtn green big" data-act="continue">Continua la partida</button>
@@ -3100,21 +3511,21 @@ function showHelp() {
     <h3>La pantalla</h3>
     <div class="help">
       ${row(helpIcon('mission'), '<b>Missió</b> (a dalt al centre): què has de fer ara, la recompensa i la barra de progrés.')}
-      ${row(helpIcon('coin'), '<b>Doblons.</b> Necessites ' + TUNING.goalGold.toLocaleString('ca') + ' per retirar-te.')}
+      ${row(helpIcon('coin'), '<b>Doblons.</b> Necessites ' + TUNING.goalGold.toLocaleString('ca') + ' per comprar una illa i fundar-hi Port Garsa.')}
       ${row(helpIcon('star'), '<b>Renom.</b> El guanyes enfonsant vaixells i cremant forts. Passa al següent capità.')}
       ${row('<svg class="swatch wind" viewBox="-50 -50 100 100" aria-hidden="true"><circle r="46" fill="#ecdcb4" stroke="#6e4b10" stroke-width="5"/><g fill="#8a6a34" opacity=".6"><path d="M0-34 5-5 34 0 5 5 0 34-5 5-34 0-5-5z"/></g><path d="M0-44 6-33-6-33z" fill="#e7c262" stroke="#3a2412" stroke-width="2"/><g transform="rotate(35)"><path d="M-30 0 Q-10-6 16-4 L16-11 38 0 16 11 16 4 Q-10 6-30 0z" fill="#f4f6f2" stroke="#1d3b40" stroke-width="3" stroke-linejoin="round"/></g><circle r="5" fill="#3a2412"/></svg>', '<b>Rosa dels vents:</b> la fletxa blanca mostra cap on bufa el vent i el triangle daurat, el teu rumb. Com més ràpid i millor aprofites el vent, més gran es fa; de cara al vent s\'encongeix. El % és l\'aprofitament de la vela; de través és com vas més ràpid.')}
-      ${row(helpIcon('hull'), '<b>Salut del buc:</b> és el rètol del teu títol, a dalt al centre («Corsari de Valdor · 100/100»). S\'omple de verd, groc o vermell. Per sota d\'un terç la pantalla batega en vermell: torna a port a reparar.')}
+      ${row(helpIcon('hull'), '<b>Salut del buc:</b> és el rètol del teu títol, a dalt al centre («Corsari de Vall d’Or · 100/100»). S\'omple de verd, groc o vermell. Per sota d\'un terç la pantalla batega en vermell: torna a port a reparar.')}
       ${row(helpIcon('book'), '<b>Quadern de bitàcora</b> (<kbd>Q</kbd> o clic al títol): tripulació, moral, bodega, infàmia, veles, munició i maniobra.')}
-      ${row(helpIcon('chart'), '<b>Mapa pirata</b> (a dalt a l\'esquerra): només hi surt el que has navegat; la línia vermella és la teva ruta i les creus, els naufragis. Les bèsties marines hi queden marcades on les vas veure per última vegada. Clica\'l o <kbd>C</kbd> per desplegar-lo. El mar no té vores: si surts per un costat, entres per l\'altre.')}
+      ${row(helpIcon('chart'), '<b>Mapa pirata</b> (a dalt a l\'esquerra): només hi surt el que has navegat; la línia vermella és la teva ruta i les creus, els naufragis. Les bèsties marines hi queden marcades on les vas veure per última vegada. El cercle ratllat vermell és la zona aproximada de la missió. Clica\'l o <kbd>C</kbd> per desplegar-lo. El mar no té vores: si surts per un costat, entres per l\'altre.')}
       ${row(helpIcon('loot'), '<b>Etiqueta de botí:</b> els doblons que porta cada vaixell. Com més gran i lluent, més ric. A sota, la barra del seu buc.')}
       ${row(helpIcon('ring'), '<b>Anell vermell:</b> vaixell enemic. Groc: neutral que ara és a tret pel foc lliure.')}
       ${row(helpIcon('port'), '<b>Cercle del port:</b> línia discontínua, és obert: entra-hi i atraques sol. Línia vermella gruixuda i seguida, és tancat (no et deixen entrar o és en runes).')}
       ${row(helpIcon('chart'), '<b>Trossos de mapa:</b> el mapa té 9 trossos. Quan has navegat prou per una mar, n\'obtens el tros i +10 de renom. Amb els 9, mapa complet i premi.')}
       ${row(helpIcon('hull'), '<b>Naufragi:</b> si t\'enfonsen, el capità torna nàufrag al seu port amb una balandra nova. Perds la bodega, els encàrrecs, les millores i el 40 % dels doblons; conserves el mapa, el renom i els amagatalls. Al tercer naufragi et retires.')}
-      ${row(helpIcon('port'), '<b>Encàrrecs</b> (pestanya del port): porta caixes segellades a un altre port i cobra. Ocupen bodega; el destí surt al mapa amb una caixa daurada. Si arribes fora de termini, cobres la meitat. Els ports tancats en pau t\'envien una barca només per als encàrrecs.')}
+      ${row(helpIcon('port'), '<b>Encàrrecs</b> (pestanya del port): porta caixes segellades a un altre port i cobra. Ocupen bodega; el destí surt al mapa amb una caixa daurada. Si arribes fora de termini, només cobres el 25 %. Els ports tancats en pau t\'envien una barca només per als encàrrecs.')}
       ${row(helpIcon('loot'), '<b>Naufragis:</b> el vaixell enfonsat deixa doblons, fusta (repara el buc), mercaderia i nàufrags agafats a un tauló. En passar-hi a prop el vaixell arria veles sol, ho recull i al cap de 5 segons torna a obrir-les (no ho fa amb un enemic a tocar). Els nàufrags s\'enrolen a la tripulació.')}
       ${row(helpIcon('loot'), '<b>Amagatalls</b> (<kbd>T</kbd> o el cofre): a prop d\'una illa sense port pots enterrar mercaderia i doblons, i recuperar-los després. Surten amb una creu daurada al mapa.')}
-      ${row(helpIcon('ring'), '<b>Bèsties marines:</b> balenes, calamars, pops, taurons i serps de mar. La carn alimenta la tripulació, i l\'oli, la tinta, les aletes o les escates es venen bé. Compte: els taurons i les serps t\'empaiten i mosseguen, el pop s\'arrapa al buc i et frena, i el calamar fuig deixant un núvol de tinta.')}
+      ${row(helpIcon('ring'), '<b>Bèsties marines:</b> balenes, calamars, pops, taurons i orques. Diuen que hi ha un tauró blanc gegant, però gairebé ningú no l\'ha vist. La carn alimenta la tripulació, i l\'oli, la tinta, les aletes o el greix d\'orca es venen bé. A més, cada captura té recompensa en doblons. Compte: els taurons i les orques t\'empaiten i mosseguen, el pop s\'arrapa al buc i et frena, i el calamar fuig deixant un núvol de tinta.')}
       ${row(helpIcon('fort'), '<b>Forts:</b> també pots atacar els ports (no els de casa teva). El fort es defensa i, si el cremes, cau botí a l\'aigua, però la seva potència envia vaixells de guerra a per tu. Al cap d\'uns minuts el reconstrueixen.')}
     </div>
     <h3>Ratolí i teclat</h3>
@@ -3190,7 +3601,8 @@ function showPause() {
     <div class="ribbon small"><h2>En pausa</h2></div>
     <p class="lede">${G.savedAt ? `Últim desat: ${savedWhen(G.savedAt)}. La partida també es desa sola cada 30 segons i en atracar.` : 'La partida es desa sola cada 30 segons i en atracar.'}</p>
     <button class="gbtn green big" data-act="resume">Continua navegant</button>
-    <div class="row2"><button class="gbtn" data-act="save">Desa la partida</button><button class="gbtn blue" data-act="help">Instruccions</button></div>`, 'pausecard');
+    <div class="row2"><button class="gbtn" data-act="save">Desa la partida</button><button class="gbtn blue" data-act="help">Instruccions</button></div>
+    <button class="gbtn mapbtn big" data-act="pauseMap">Mapa</button>`, 'pausecard');
 }
 
 function closeHelp() {
@@ -3206,29 +3618,66 @@ function portOffers(port) {
   if (!port.offers || G.time - (port.offersAt || -999) > 120) {
     const dests = WORLD.ports.filter(pt => pt !== port && pt.faction !== 'boira' && canDock(G, pt));
     port.offers = []; port.offersAt = G.time;
-    for (let i = 0; i < 3 && dests.length; i++) port.offers.push(makeContract(port, pick(Math.random, dests), Math.random, WORLD.size, G.time));
+    const big = portLevel(port) >= 2;
+    for (let i = 0; i < (big ? 4 : 3) && dests.length; i++) {
+      const o = makeContract(port, pick(Math.random, dests), Math.random, WORLD.size, G.time);
+      if (big) o.pay = Math.round(o.pay * 1.2 / 10) * 10;
+      port.offers.push(o);
+    }
   }
   return port.offers;
 }
-function closePortMap() { G.bigMap = false; if (G.mode === 'port') renderPort(); }
+// Sumar comerç a un port. Si puja de nivell, el port creix i obre un servei nou.
+function addTrade(port, pts) {
+  if (!port || port.faction === 'boira' || pts <= 0) return;
+  const l0 = portLevel(port); port.trade = (port.trade || 0) + pts; const l1 = portLevel(port);
+  if (l1 > l0) {
+    const L = TRADE_LEVELS[l1];
+    G.portGrew = `${port.name} creix gràcies al teu comerç: ara és ${L.art}! Nou: ${L.perk}.`;
+    G.portGrewFx = true;
+    say(G.portGrew, 'good'); playPickup();
+  }
+}
+function portRepairMult(port) { return portLevel(port) >= 1 ? 0.75 : 1; }
+function portUpgCost(id) { const c = upgradeCost(G.upg, id); return c === null ? null : portLevel(G.currentPort) >= 3 ? Math.round(c * 0.85 / 5) * 5 : c; }
+function closePortMap() { G.bigMap = false; if (G.mode === 'port') renderPort(); else if (G.mode === 'pause') showPause(); }   // tornes on eres: port o pausa
 function goodName(id) { return (GOODS.find(g => g.id === id) || { name: id }).name; }
 
 function enterPort(port, limited) {
   if (!limited) tutEvent('port');
   G.mode = 'port'; setTimeout(() => saveGame(false), 0); G.currentPort = port; G.player.speed = 0; G.portRound = false;
   G.portLimited = !!limited; G.portTab = limited ? 'encarrecs' : 'drassana'; G.waitingSaid = null;
-  if (!limited) { G.morale = clamp(G.morale + 5, 0, 100); missionEvent('visit', { port: port.name }); }
+  const gold0 = G.gold;
+  if (!limited) G.morale = clamp(G.morale + 5, 0, 100);
+  missionEvent('visit', { port: port.name });   // la notícia arriba encara que el port et sigui tancat: la barca dels mercaders la porta a terra
+  G.bribe = null;
+  if (!limited && G.patent && port.faction !== 'boira' && port.faction !== 'garsa' && G.time - ((G.bribes || {})[port.name] ?? -1e9) > 240) {   // un emissari de l'altra corona et vol comprar
+    const to = rivalOf(sideOf(G));
+    G.bribe = { to, amount: Math.round((180 + G.renown * 4 + playerForm().tot * 25) / 10) * 10 };
+    (G.bribes = G.bribes || {})[port.name] = G.time;
+  }
   const delivered = deliverContracts(G, port, G.time);
+  G.portGrew = null;
+  for (const c of delivered) { addTrade(port, c.qty + 4); st().delivered++; }
   for (const c of delivered) say(c.late ? `Encàrrec lliurat tard a ${port.name}: només et paguen ${c.paid} doblons.` : `Encàrrec lliurat a ${port.name}: +${c.paid} doblons i renom.`, c.late ? 'bad' : 'good');
-  const paidNow = delivered.reduce((a, c) => a + c.paid, 0);
   for (const o of G.officers) if (o.present && o.loyalty < 30) {
     o.present = false;
     say(`${o.name} baixa a terra i no torna. Diu que un capità que no reparteix no és capità.`, 'bad');
   }
-  renderPort();
-  if (paidNow > 0) payday(paidNow);
+  const fin = finaleDeliver(port);
+  renderPort(fin || G.portGrew || '');
+  if (G.gold > gold0) payday(G.gold - gold0);   // encàrrecs i missions cobrades aquí
 }
 
+// cobrar al mar (caça): el comptador de doblons de dalt es fa gran, puja xifra a xifra i sonen monedes
+function hudPayday(amount) {
+  const pill = el.goldTxt.parentElement, b = el.goldTxt, to = G.gold, from = to - amount, t0 = performance.now(), dur = 1300;
+  pill.classList.remove('payday'); void pill.offsetWidth; pill.classList.add('payday', 'hudpay');
+  const plus = document.createElement('span'); plus.className = 'payplus'; plus.textContent = `+${fmt(amount)}`; pill.appendChild(plus);
+  G.goldAnim = { from, to, t0, dur };   // updateHUD respecta l'animació en lloc d'escriure el total de cop
+  setTimeout(() => { pill.classList.remove('payday'); plus.remove(); G.goldAnim = null; }, 2200);
+  playCoins(Math.min(12, 5 + Math.round(amount / 40)));
+}
 // cobrar un encàrrec: el comptador de doblons del port es fa gran, puja xifra a xifra i sonen monedes
 function payday(amount) {
   const pill = document.querySelector('#modal .porthead .pill.gold'); if (!pill) return;
@@ -3261,21 +3710,21 @@ function renderPort(note = '') {
   let body = '';
   if (tab === 'drassana') {
     const cards = UPGRADES.map(u => {
-      const lvl = G.upg[u.id], cost = upgradeCost(G.upg, u.id);
+      const lvl = G.upg[u.id], cost = portUpgCost(u.id);
       const pips = [0, 1, 2].map(i => `<i class="${i < lvl ? 'on' : ''}"></i>`).join('');
       return `<div class="upg"><div class="ic">${ICONS[u.id]}</div><div class="ut"><b>${u.name}</b><span class="pips">${pips}</span>
         <small>${UPG_STAT[u.id](lvl)}${cost !== null ? ` <em>→ ${UPG_STAT[u.id](lvl + 1).replace(/^\D+/, '')}</em>` : ''}</small></div>
         ${cost !== null ? `<button class="gbtn orange" data-act="upgrade" data-u="${u.id}" ${G.gold >= cost ? '' : 'disabled'}><span class="coin"></span>${fmt(cost)}</button>` : '<span class="max">Màxim</span>'}</div>`;
     }).join('');
-    const home = isHomePort(port);   // a casa (ports de Valdor amb patent) les reparacions són gratis
-    const hullCost = home ? 0 : Math.ceil((p.hullMax - p.hull) * TUNING.repairCostHull), sailCost = home ? 0 : Math.ceil((100 - p.sails) * TUNING.repairCostSails);
+    const home = isHomePort(port);   // a casa (ports de Vall d’Or amb patent) les reparacions són gratis
+    const rm = portRepairMult(port), hullCost = home ? 0 : Math.ceil((p.hullMax - p.hull) * TUNING.repairCostHull * rm), sailCost = home ? 0 : Math.ceil((100 - p.sails) * TUNING.repairCostSails * rm);
     const hullNeed = p.hull < p.hullMax, sailNeed = p.sails < 100;
     body = `<div class="yard"><canvas id="shipPreview" width="560" height="300"></canvas>
-      <div class="shipstats"><b>La Garsa</b><span>Nivell ${playerLevel()}</span>${bar(p.hull, p.hullMax, 'hp')}<small class="${p.hull < p.hullMax ? 'needtxt' : ''}">Buc ${Math.round(p.hull)}/${p.hullMax}</small>${bar(p.sails, 100, 'sl')}<small class="${p.sails < 100 ? 'needtxt' : ''}">Veles ${Math.round(p.sails)}/100</small></div></div>
+      <div class="shipstats"><b>La Garsa</b><span>${playerForm().cls} · ${playerForm().tot} de 12 millores</span>${bar(p.hull, p.hullMax, 'hp')}<small class="${p.hull < p.hullMax ? 'needtxt' : ''}">Buc ${Math.round(p.hull)}/${p.hullMax}</small>${bar(p.sails, 100, 'sl')}<small class="${p.sails < 100 ? 'needtxt' : ''}">Veles ${Math.round(p.sails)}/100</small></div></div>
       <div class="upgs">${cards}</div>
       <div class="row2"><button class="gbtn ${hullNeed ? 'red need' : 'blue'}" data-act="repairHull" ${hullNeed && G.gold >= hullCost ? '' : 'disabled'}>${hullNeed ? `Repara el buc · ${hullCost || 'gratis'}` : 'Buc sencer'}</button>
       <button class="gbtn ${sailNeed ? 'red need' : 'blue'}" data-act="repairSails" ${sailNeed && G.gold >= sailCost ? '' : 'disabled'}>${sailNeed ? `Cus les veles · ${sailCost || 'gratis'}` : 'Veles senceres'}</button></div>
-      ${home ? '<p class="meta">A casa: la drassana del Rei et repara de franc.</p>' : ''}`;
+      ${home ? `<p class="meta">A casa: la drassana del Rei et repara de franc${G.currentPort.name === CAPITAL[sideOf(G)] ? " i a la taverna els voluntaris s'enrolen sense cobrar" : ''}.</p>` : ''}`;
   } else if (tab === 'mercat') {
     const cap = SHIP_TYPES[p.type].cargo, used = holdUsed(G);
     const rows = GOODS.map(g => {
@@ -3291,7 +3740,7 @@ function renderPort(note = '') {
     const offers = portOffers(port), cap = SHIP_TYPES[p.type].cargo, used = holdUsed(G), full = (G.contracts || []).length >= 3;
     const mm = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
     const rows = offers.map((o, i) => `<div class="contract"><div><b>${o.qty} caixes de ${goodName(o.good).toLowerCase()}</b> → <span class="flag" style="background:${FACTIONS[o.toFaction].color}"></span>${o.to}
-        <small>Termini ${mm(o.time)} · a temps cobres <b>${o.pay}</b>, tard la meitat</small></div>
+        <small>Termini ${mm(o.time)} · a temps cobres <b>${o.pay}</b>, tard només ${Math.round(o.pay * 0.25)} (el 25 %)</small></div>
         <button class="gbtn orange" data-act="takeContract" data-i="${i}" ${full || used + o.qty > cap ? 'disabled' : ''}>Accepta · ${o.pay}</button></div>`).join('') || '<p class="meta">Avui no hi ha res per portar. Torna més tard.</p>';
     const mine = (G.contracts || []).map(c => `<li>${c.qty} ${goodName(c.good).toLowerCase()} → <b>${c.to}</b> · ${c.deadline - G.time > 0 ? `queden ${mm(Math.floor(c.deadline - G.time))}` : 'fora de termini'}</li>`).join('');
     body = `<p class="meta">Mercaders que paguen per portar càrrega segellada a un altre port. Ocupa bodega (${used}/${cap}) i no es pot vendre. Màxim 3 encàrrecs alhora.</p>
@@ -3300,21 +3749,30 @@ function renderPort(note = '') {
     const roundCost = p.crew * TUNING.roundCostPerCrew, crewMax = SHIP_TYPES[p.type].crewMax;
     const officers = G.officers.map(o => `<li class="${o.present ? '' : 'gone'}"><b>${esc(o.name)}</b>, ${o.role.toLowerCase()} <span>${o.present ? `Lleialtat ${o.loyalty}` : 'Ha desertat'}</span><small>${o.perk}</small></li>`).join('');
     const pardon = port.faction === 'sal' && !G.patent
-      ? `<div class="pardon"><p>Un notari de la Lliga t'ofereix un indult de Valdor, segellat i tot. No preguntis d'on el treu.</p>
+      ? `<div class="pardon"><p>Un notari de la Lliga t'ofereix un indult ${FACTIONS[sideOf(G)].of}, segellat i tot. No preguntis d'on el treu.</p>
          <button class="gbtn orange" data-act="pardon" ${G.gold < TUNING.pardonCost ? 'disabled' : ''}>Paga l'indult · ${TUNING.pardonCost}</button></div>` : '';
-    body = `<div class="row2"><button class="gbtn blue" data-act="recruit" data-n="1" ${G.gold >= TUNING.recruitCost && p.crew < crewMax ? '' : 'disabled'}>Recluta 1 · ${TUNING.recruitCost}</button>
-      <button class="gbtn blue" data-act="recruit" data-n="5" ${G.gold >= TUNING.recruitCost * 5 && p.crew + 5 <= crewMax ? '' : 'disabled'}>Recluta 5 · ${TUNING.recruitCost * 5}</button>
+    const rc = recruitCost();   // a casa, els voluntaris s'enrolen de franc
+    body = `<div class="row2"><button class="gbtn blue" data-act="recruit" data-n="1" ${G.gold >= rc && p.crew < crewMax ? '' : 'disabled'}>Recluta 1 · ${rc || 'gratis'}</button>
+      <button class="gbtn blue" data-act="recruit" data-n="5" ${G.gold >= rc * 5 && p.crew + 5 <= crewMax ? '' : 'disabled'}>Recluta 5 · ${rc * 5 || 'gratis'}</button>
       <button class="gbtn yellow" data-act="round" ${!G.portRound && G.gold >= roundCost ? '' : 'disabled'}>Paga una ronda · ${roundCost}</button></div>
       <p class="meta">Tripulació ${p.crew}/${crewMax}. Moral ${Math.round(G.morale)}.</p>
       <h3>Oficials</h3><ul class="officers">${officers}</ul>${pardon}`;
   }
-  const retire = G.gold >= TUNING.goalGold ? `<button class="gbtn orange" data-act="retire">Retira't amb ${fmt(G.gold)}</button>` : '';
+  const retire = !G.garsa && G.gold >= TUNING.goalGold ? `<button class="gbtn orange" data-act="retire">Compra una illa i funda el teu port · ${fmt(TUNING.goalGold)}</button>` : '';
   openModal(`
     <div class="porthead"><span class="flag" style="background:${FACTIONS[port.faction].color}"></span><h2>${port.name}</h2>
       <div class="pill gold"><i class="coin"></i><b>${fmt(G.gold)}</b></div></div>
     ${G.portLimited ? `<p class="note">${port.name} et té el port tancat, però una barca de mercaders s'acosta al teu costat: aquí només es fan encàrrecs.</p>` : ''}
-    <p class="meta">${FACTIONS[port.faction].name}. ${port.faction === 'boira' ? 'Aquí ningú pregunta de qui era la càrrega.' : `La teva reputació aquí: ${G.rep[port.faction]}.`}</p>
+    ${port.faction === 'boira' ? '' : (() => { const l = portLevel(port), L = TRADE_LEVELS[l], N = TRADE_LEVELS[l + 1], t = port.trade || 0;
+      const f = N ? (t - L.at) / (N.at - L.at) : 1;
+      const fx = G.portGrewFx; G.portGrewFx = false;
+      return `<div class="growth${fx ? ' grew' : ''}"><span class="lvl"><b>${'★'.repeat(l)}</b><i>${'★'.repeat(3 - l)}</i> ${L.name}</span><span class="gbar"><i style="width:${Math.round(f * 100)}%"></i></span>
+        <small>${N ? `Comerç ${t}/${N.at}: ven-hi mercaderia o porta-hi encàrrecs i creixerà fins a ${N.art}` : 'El port més gran de l\'arxipèlag, gràcies a tu'}</small>
+        ${l ? `<small class="perks">Serveis: ${TRADE_LEVELS.slice(1, l + 1).map(x => x.perk).join(' · ')}</small>` : ''}</div>`; })()}
+    <p class="meta">${FACTIONS[port.faction].name}. ${port.faction === 'garsa' ? `És casa teva: reparacions de franc.${G.finale ? ` Cofres a les voltes: ${finaleCount(2)} de ${FINALE_CHESTS}.` : ''}` : port.faction === 'boira' ? 'Aquí ningú pregunta de qui era la càrrega.' : `La teva reputació aquí: ${G.rep[port.faction]}.`}</p>
     ${note ? `<p class="note">${esc(note)}</p>` : ''}
+    ${G.bribe ? `<div class="bribe"><span class="flag" style="background:${FACTIONS[G.bribe.to].color}"></span><p>Un emissari ${FACTIONS[G.bribe.to].of} se t'asseu al costat i fa dringar una bossa: <b>${fmt(G.bribe.amount)} doblons</b> i una patent nova si hisses la bandera ${FACTIONS[G.bribe.to].flag}. Els teus homes ho han sentit tot.</p>
+      <div class="row2"><button class="gbtn orange" data-act="bribeYes">Canvia de bàndol · +${fmt(G.bribe.amount)}</button><button class="gbtn blue" data-act="bribeNo">Fidel ${FACTIONS[sideOf(G)].of}</button></div></div>` : ''}
     <div class="tabbody">${body}</div>
     <div class="dock">${tabs}<button class="gbtn mapbtn" data-act="portMap">Mapa</button>${G.portLimited ? '' : retire}<button class="gbtn green" data-act="sail">Salpa!</button></div>`, 'port');
   if (tab === 'drassana') drawShipPreview();
@@ -3329,15 +3787,18 @@ function drawShipPreview() {
   g.strokeStyle = '#5a361a'; g.lineWidth = 2;
   for (let x = 0; x < c.width; x += 28) { g.beginPath(); g.moveTo(x, c.height - 60); g.lineTo(x, c.height); g.stroke(); }
   for (let x = 20; x < c.width; x += 90) { g.fillStyle = '#4a2d16'; g.beginPath(); g.arc(x, c.height - 62, 8, 0, TAU); g.fill(); }
-  g.save(); g.translate(c.width / 2, c.height / 2 - 20); g.scale(4.2, 4.2);
+  g.save(); g.translate(c.width / 2, c.height / 2 - 20); g.scale(3.4 * gearScale(p), 3.4 * gearScale(p));   // al moll també es veu créixer
   const sp = sprite('balandra');
   const ghost = { ...p, sail: 1, angle: 0 };
-  if (sp) { const S = shipScale(p); g.rotate(Math.PI / 2); g.drawImage(sp, -S / 2, -S / 2, S, S); }
+  if (playerForm().tot > 0) { const L = drawPlayerShip(g, ghost, shipTrim(p)); drawHullDamage(g, ghost, L, p.r * 0.95); }
+  else if (sp) { const S = shipScale(p); g.save(); g.rotate(Math.PI / 2); g.drawImage(sp, -S / 2, -S / 2, S, S); g.restore(); drawHullDamage(g, ghost, S * 0.8, S * 0.3); }
   else drawShipBody(g, ghost, shipTrim(p));
   g.restore();
 }
 
+function recruitCost() { return G.patent && G.currentPort && G.currentPort.name === CAPITAL[sideOf(G)] ? 0 : portLevel(G.currentPort) >= 3 ? Math.round(TUNING.recruitCost / 2) : TUNING.recruitCost; }   // a Port Reial, la capital, s'hi enrolen de franc
 function portAction(act, data) {
+  const goldIn = G.gold;
   const port = G.currentPort, p = G.player;
   let note = '';
   if (act === 'tab') { G.portTab = data.t; return renderPort(); }
@@ -3354,26 +3815,52 @@ function portAction(act, data) {
   }
   if (act === 'upgrade') {
     const u = UPGRADES.find(x => x.id === data.u);
-    if (buyUpgrade(G, p, data.u)) note = `${u.name}: nivell ${G.upg[data.u]}. Els mestres d'aixa treballen tota la nit.`;
+    const cls0 = playerForm().cls;
+    if (buyUpgrade(G, p, data.u, portUpgCost(data.u))) {
+      const cls1 = playerForm().cls, art1 = playerForm().art;
+      note = playerForm().tot >= 12 ? 'La Garsa és llegendària: totes les millores! Al rètol del títol ara hi llueix el seu emblema.' : cls1 !== cls0 ? `La Garsa surt de la drassana transformada: ara és ${art1}!` : `${u.name}: ${G.upg[data.u]} de 3. Mira el vaixell: els mestres d'aixa l'han canviat.`;
+      playCoins(9);
+    }
   } else if (act === 'buy' || act === 'sell' || act === 'sellall') {
-    const n = act === 'sellall' ? (G.cargo[data.g] || 0) : 1;
+    const n = act === 'sellall' ? (G.cargo[data.g] || 0) : 1, gold0 = G.gold;
     for (let i = 0; i < n; i++) {
       const side = act === 'buy' ? 'buy' : 'sell', price = goodPrice(port, data.g, side);
       if (side === 'buy') { if (G.gold < price || holdUsed(G) >= SHIP_TYPES[p.type].cargo) break; G.gold -= price; G.cargo[data.g] = (G.cargo[data.g] || 0) + 1; }
-      else { if (!G.cargo[data.g]) break; G.gold += price; G.cargo[data.g]--; }
+      else { if (!G.cargo[data.g]) break; G.gold += price; G.cargo[data.g]--; st().sold++; G.portGrew = null; addTrade(port, 1); if (G.portGrew) note = G.portGrew; }
       tradeImpact(port, data.g, side);
     }
-  } else if (act === 'repairHull') { G.gold -= isHomePort(G.currentPort) ? 0 : Math.ceil((p.hullMax - p.hull) * TUNING.repairCostHull); p.hull = p.hullMax; note = 'Els calafats tapen els forats amb estopa i quitrà.'; }
-  else if (act === 'repairSails') { G.gold -= isHomePort(G.currentPort) ? 0 : Math.ceil((100 - p.sails) * TUNING.repairCostSails); p.sails = 100; note = 'Les veles tornen a fer olor de lona nova.'; }
-  else if (act === 'recruit') { const n = +data.n; G.gold -= TUNING.recruitCost * n; p.crew += n; G.morale = clamp(G.morale - n, 0, 100); note = n > 1 ? 'Cinc cares noves, cap de fiar.' : 'Un grumet amb més ganes que dents.'; }
+    if (G.gold !== gold0) playCoins(act === 'sellall' ? Math.min(12, 4 + n) : 4);
+  } else if (act === 'repairHull') { G.gold -= isHomePort(G.currentPort) ? 0 : Math.ceil((p.hullMax - p.hull) * TUNING.repairCostHull * portRepairMult(port)); p.hull = p.hullMax; note = 'Els calafats tapen els forats amb estopa i quitrà.'; }
+  else if (act === 'repairSails') { G.gold -= isHomePort(G.currentPort) ? 0 : Math.ceil((100 - p.sails) * TUNING.repairCostSails * portRepairMult(port)); p.sails = 100; note = 'Les veles tornen a fer olor de lona nova.'; }
+  else if (act === 'recruit') { const n = +data.n; G.gold -= recruitCost() * n; p.crew += n; G.morale = clamp(G.morale - n, 0, 100); note = n > 1 ? 'Cinc cares noves, cap de fiar.' : 'Un grumet amb més ganes que dents.'; }
   else if (act === 'round') { G.gold -= p.crew * TUNING.roundCostPerCrew; G.morale = clamp(G.morale + 25, 0, 100); G.portRound = true; note = 'La taverna canta el teu nom, mal pronunciat.'; }
   else if (act === 'pardon') {
-    G.gold -= TUNING.pardonCost; G.infamy = Math.max(0, G.infamy - 35); G.rep.valdor = 0;
-    if (G.infamy < 50) { G.patent = true; note = "Amb l'indult a la butxaca, tornes a ser corsari de Valdor."; }
-    else note = "L'indult no cobreix tanta infàmia. Valdor encara et vol penjat.";
+    G.gold -= TUNING.pardonCost; G.infamy = Math.max(0, G.infamy - 35); G.rep[sideOf(G)] = 0;
+    if (G.infamy < 50) { G.patent = true; note = `Amb l'indult a la butxaca, tornes a ser corsari ${FACTIONS[sideOf(G)].of}.`; }
+    else note = `L'indult no cobreix tanta infàmia. ${FACTIONS[sideOf(G)].short} encara et vol penjat.`;
   }
-  else if (act === 'retire') return endGame(true, `Et retires a ${port.name} amb ${G.gold.toLocaleString('ca')} doblons. Ningú no sap ben bé d'on han sortit.`);
+  else if (act === 'bribeYes' && G.bribe) {
+    const from = sideOf(G), to = G.bribe.to, amount = G.bribe.amount; G.bribe = null;
+    G.side = to; G.patent = true; G.gold += amount; p.faction = to; st().turncoat = true;
+    G.rep[to] = Math.max(G.rep[to], 20); G.rep[from] = Math.min(G.rep[from], -40);
+    // els deslleials no agraden a tothom: part de la tripulació salta al moll i algun oficial plega
+    const lost = Math.min(Math.max(0, p.crew - 4), Math.round(p.crew * (0.1 + Math.random() * 0.25)));
+    p.crew -= lost; G.morale = clamp(G.morale - 20, 0, 100);
+    const gone = [];
+    for (const o of G.officers) if (o.present) { if (Math.random() < (100 - o.loyalty) / 100 * 0.9) { o.present = false; gone.push(o.name); } else o.loyalty = Math.max(0, o.loyalty - 10); }
+    note = `Hisses la bandera ${FACTIONS[to].flag}: ara ets corsari ${FACTIONS[to].of}. ${lost ? `${lost} mariners salten al moll cridant «No servim traïdors!»` : 'La tripulació calla i obeeix'}${gone.length ? `, i ${gone.join(' i ')} ${gone.length > 1 ? 'pleguen' : 'plega'} sense dir adéu` : ''}.${port.faction === from ? ' Aquest port ja és enemic: salpa abans que se n\'adonin!' : ''}`;
+    say(note, lost || gone.length ? 'bad' : 'good');
+    if (G.mission && MISSIONS[G.mission.idx].faction === 'rival') G.mission.progress = 0;
+  }
+  else if (act === 'bribeNo' && G.bribe) {
+    G.bribe = null; const sd = sideOf(G); G.rep[sd] = clamp(G.rep[sd] + 3, -100, 100);
+    for (const o of G.officers) if (o.present) o.loyalty = Math.min(100, o.loyalty + 5);
+    note = `Escups als peus de l'emissari. La tripulació ho celebra: més lleialtat dels oficials i reputació ${FACTIONS[sd].of}.`;
+  }
+  else if (act === 'retire' && !G.garsa && G.gold >= TUNING.goalGold) { G.gold -= TUNING.goalGold; foundGarsa(); playCoins(14); setTimeout(() => saveGame(false), 0); return showFounding(); }
   else if (act === 'sail') { closeModal(); G.mode = 'sea'; G.player.speed = 20; return; }
+  if (G.gold < goldIn && /^(repair|recruit|round|pardon)/.test(act)) playCoins(5);
+  if (act === 'bribeYes' && G.gold > goldIn) { renderPort(note); payday(G.gold - goldIn); return; }   // pagar també sona
   renderPort(note);
 }
 
@@ -3400,6 +3887,7 @@ function renderStash(note = '') {
     ${note ? `<p class="meta">${note}</p>` : ''}
     <div class="dock"><button class="gbtn green" data-act="leaveStash">Salpa!</button></div>`, 'stash');
 }
+function stashFull(st) { return st && (st.gold > 0 || Object.values(st.cargo || {}).some(v => v > 0)); }
 function stashAction(act, data) {
   const st = G.stashes[G.stashIsl], cap = SHIP_TYPES[G.player.type].cargo;
   const room = () => cap - holdUsed(G);
@@ -3411,11 +3899,15 @@ function stashAction(act, data) {
   else if (act === 'hideAll') { for (const g of GOODS) { const n = G.cargo[g.id] || 0; if (n) { st.cargo[g.id] = (st.cargo[g.id] || 0) + n; G.cargo[g.id] = 0; } } note = 'Tota la bodega, enterrada.'; }
   else if (act === 'digAll') { G.gold += st.gold; st.gold = 0; for (const g of GOODS) { const n = Math.min(st.cargo[g.id] || 0, room()); if (n) { st.cargo[g.id] -= n; G.cargo[g.id] = (G.cargo[g.id] || 0) + n; } } note = 'Tot el que hi cabia, a bord.'; }
   else if (act === 'leaveStash') { closeModal(); G.mode = 'sea'; return; }
+  if (st.x == null && stashFull(st)) {   // el lloc on caves: a la platja, de cara on has atracat
+    const isl = WORLD.islands[G.stashIsl], p = G.player, a = Math.atan2(p.y - isl.y, p.x - isl.x), rr = radiusAt(isl, a) * 0.62;
+    st.x = isl.x + Math.cos(a) * rr; st.y = isl.y + Math.sin(a) * rr;
+  }
   renderStash(note);
 }
 
 // ---------- Final ----------
-function endGame(won, text) {
+function endGame(won, text, retired) {
   G.mode = won ? 'won' : 'over';
   G.player.dead = !won;
   const L = G.legacy;
@@ -3424,12 +3916,168 @@ function endGame(won, text) {
   L.best = Math.max(L.best || 0, G.gold);
   saveLegacy(L); clearSave();   // el capità ha acabat: la partida desada ja no serveix
   const mins = Math.floor(G.time / 60);
-  openModal(`<div class="ribbon"><h1>${won ? 'Retir daurat' : 'Fi del capità'}</h1></div>
+  openModal(`<div class="ribbon"><h1>${retired ? 'Llegenda de l\'arxipèlag' : won ? 'Retir daurat' : 'Fi del capità'}</h1></div>
+    ${retired ? '<canvas id="portBuild" width="640" height="340"></canvas>' : ''}
     <p class="lede">${esc(text)}</p>
     <div class="stats"><div><b>${fmt(G.gold)}</b><span>doblons</span></div><div><b>${G.renown}</b><span>renom</span></div>
       <div><b>${chartedPct()}%</b><span>cartografiat</span></div><div><b>${mins} min</b><span>a la mar</span></div></div>
     <p>El teu llegat passa al següent capità: els mapes que has dibuixat i ${Math.min(400, L.renown * 2)} doblons de renom acumulat.</p>
-    <button class="gbtn green big" data-act="restart">Nou capità</button>`, 'end');
+    <button class="gbtn green big" data-act="restart">Nou capità</button>`, retired ? 'end epic' : 'end');
+  if (retired) buildPortScene();
+}
+
+// ---------- Port Garsa i la missió final ----------
+const FINALE_CHESTS = 4;
+function makeGarsaPort(islIdx, angle) {
+  const isl = WORLD.islands[islIdx]; isl.used = true;
+  const coast = radiusAt(isl, angle);
+  const port = { name: 'Port Garsa', faction: 'garsa', island: isl, angle,
+    x: isl.x + Math.cos(angle) * (coast + 30), y: isl.y + Math.sin(angle) * (coast + 30),
+    coastX: isl.x + Math.cos(angle) * (coast - 4), coastY: isl.y + Math.sin(angle) * (coast - 4),
+    baseMult: {}, mult: {}, cheap: GOODS[0].id, dear: GOODS[1].id };
+  for (const g of GOODS) port.baseMult[g.id] = port.mult[g.id] = 1;
+  WORLD.ports.push(port); chartDirty = true;
+  return port;
+}
+function garsaPort() { return WORLD.ports.find(pt => pt.faction === 'garsa'); }
+function foundGarsa() {
+  const p = G.player, free = WORLD.islands.map((isl, i) => ({ isl, i })).filter(({ isl, i }) => !WORLD.ports.some(pt => pt.island === isl) && !((G.stashes || {})[i] && stashFull(G.stashes[i])));
+  free.sort((a, b) => dist(a.isl.x, a.isl.y, p.x, p.y) - dist(b.isl.x, b.isl.y, p.x, p.y));
+  const home = free[0], angle = Math.atan2(p.y - home.isl.y, p.x - home.isl.x);
+  G.garsa = { isl: home.i, angle };
+  makeGarsaPort(home.i, angle);
+  // els cofres de la vella Germanor: a les illes desertes més llunyanes de Port Garsa
+  const far = free.slice(1).sort((a, b) => dist(b.isl.x, b.isl.y, home.isl.x, home.isl.y) - dist(a.isl.x, a.isl.y, home.isl.x, home.isl.y));
+  const picks = []; for (const f of far) { if (picks.length >= FINALE_CHESTS) break; if (picks.every(q => dist(q.isl.x, q.isl.y, f.isl.x, f.isl.y) > 700)) picks.push(f); }
+  for (const f of far) { if (picks.length >= FINALE_CHESTS) break; if (!picks.includes(f)) picks.push(f); }
+  G.finale = { chests: picks.map(f => ({ isl: f.i, x: f.isl.x, y: f.isl.y, st: 0 })) };   // st 0 amagat, 1 a bord, 2 a Port Garsa
+}
+function finaleCount(st) { return G.finale ? G.finale.chests.filter(c => c.st === st).length : 0; }
+function finaleTick() {   // desenterrar en passar arran de l'illa del cofre
+  if (!G.finale || G.mode !== 'sea') return;
+  const p = G.player;
+  for (const c of G.finale.chests) if (c.st === 0) {
+    const isl = WORLD.islands[c.isl];
+    if (dist(p.x, p.y, isl.x, isl.y) < radiusAt(isl, Math.atan2(p.y - isl.y, p.x - isl.x)) + p.r + 120) {
+      c.st = 1; const got = FINALE_CHESTS - finaleCount(0);
+      showBigNotice('Cofre desenterrat!', got < FINALE_CHESTS ? `${got} de ${FINALE_CHESTS} · porta'ls a Port Garsa` : 'Tots! Ara porta\'ls a Port Garsa', 3200);
+      say(`Els homes caven a la sorra i en treuen un cofre ferrat de la vella Germanor (${got}/${FINALE_CHESTS}).`, 'good');
+      playCoins(12);
+    }
+  }
+}
+function finaleDeliver(port) {   // en atracar a Port Garsa, es descarreguen els cofres
+  if (!G.finale || port.faction !== 'garsa') return '';
+  const n = finaleCount(1); if (!n) return '';
+  for (const c of G.finale.chests) if (c.st === 1) c.st = 2;
+  playCoins(14);
+  const left = FINALE_CHESTS - finaleCount(2);
+  if (!left) { setTimeout(() => endGame(true, `Els ${FINALE_CHESTS} cofres de la vella Germanor descansen a les voltes de Port Garsa. Ningú a l'arxipèlag no té un port tan ric ni un capità amb tanta llegenda. La Garsa ja no ha de salpar mai més, però ho farà igualment.`, true), 900); return 'L\'últim cofre toca el moll. Les campanes de Port Garsa repiquen!'; }
+  return `Descarregues ${n} ${n > 1 ? 'cofres' : 'cofre'} a les voltes de Port Garsa. En falten ${left}.`;
+}
+function finaleZone() {
+  if (!G.finale) return null;
+  const p = G.player, hid = G.finale.chests.filter(c => c.st === 0).sort((a, b) => dist(a.x, a.y, p.x, p.y) - dist(b.x, b.y, p.x, p.y))[0];
+  if (hid) { if (!hid.zone) { const a = Math.random() * TAU, r = 60 + Math.random() * 120; hid.zone = { x: hid.x + Math.cos(a) * r, y: hid.y + Math.sin(a) * r, r: WORLD.size * 0.06 }; } return hid.zone; }
+  const gp = garsaPort(); return gp ? { x: gp.x, y: gp.y, r: 120 } : null;
+}
+function showFounding() {
+  openModal(`<div class="ribbon"><h1>Port Garsa</h1></div>
+    <canvas id="portBuild" width="640" height="340"></canvas>
+    <p class="lede">Compres una illa deserta i hi aixeques el teu propi port. Des d'avui, els mapes de l'arxipèlag hi diran Port Garsa.</p>
+    <p><b>Última missió:</b> els vells capitans de la Germanor van enterrar ${FINALE_CHESTS} cofres a les illes desertes. Desenterra'ls tots i porta'ls a Port Garsa. Llavors seràs la llegenda de l'arxipèlag.</p>
+    <button class="gbtn green big" data-act="sail">Salpa a buscar els cofres</button>`, 'end epic');
+  buildPortScene();
+}
+
+// ---------- Final èpic: compres una illa i hi construeixes el teu port ----------
+const BUILD_STEPS = [[0, 'Compres una illa deserta'], [2.2, 'Claves el moll'], [4, 'Aixeques les primeres cases'], [5.8, 'Un fort a la punta'], [7.4, 'Hisses la teva bandera'], [9, 'Benvingut a Port Garsa!']];
+function buildPortScene() {
+  const c = document.getElementById('portBuild'); if (!c) return;
+  const g = c.getContext('2d'), W = c.width, H = c.height, t0 = performance.now();
+  const ease = v => 1 - Math.pow(1 - Math.min(1, Math.max(0, v)), 3);
+  const pop = (t, a) => ease((t - a) / 0.6);
+  let lastStep = -1;
+  const frame = () => {
+    if (!c.isConnected) return;
+    const t = (performance.now() - t0) / 1000;
+    // mar
+    const sg = g.createLinearGradient(0, 0, 0, H); sg.addColorStop(0, '#3f8c8a'); sg.addColorStop(1, '#1d4c55'); g.fillStyle = sg; g.fillRect(0, 0, W, H);
+    g.strokeStyle = 'rgba(230,245,240,.35)'; g.lineWidth = 2;
+    for (let i = 0; i < 14; i++) { const x = (i * 97 + t * 18) % (W + 60) - 30, y = 30 + (i * 53) % (H - 40); g.beginPath(); g.arc(x, y, 10, Math.PI * 1.1, Math.PI * 1.9); g.stroke(); }
+    // illa
+    const ik = pop(t, 0);
+    g.save(); g.translate(W * 0.42, H * 0.55); g.scale(ik, ik);
+    g.fillStyle = 'rgba(120,200,190,.45)'; g.beginPath(); g.ellipse(0, 6, 225, 112, 0, 0, TAU); g.fill();
+    g.fillStyle = '#e6cf98'; g.beginPath(); g.ellipse(0, 0, 205, 98, 0, 0, TAU); g.fill(); g.strokeStyle = '#b89a5c'; g.lineWidth = 2; g.stroke();
+    g.fillStyle = '#5f9a4a'; g.beginPath(); g.ellipse(-12, -8, 170, 72, 0, 0, TAU); g.fill();
+    g.fillStyle = '#4d8540'; for (const [x, y] of [[-120, -30], [-80, 20], [90, -35], [140, 5], [-150, 10]]) { g.beginPath(); g.arc(x, y, 14, 0, TAU); g.fill(); }
+    g.restore();
+    const ox = W * 0.42, oy = H * 0.55;
+    // cartell de «venut»
+    if (t > 0.6 && t < 3.2) {
+      g.save(); g.globalAlpha = Math.min(1, (t - 0.6) * 3, (3.2 - t) * 3); g.translate(ox - 60, oy - 30);
+      g.fillStyle = '#5a3a1e'; g.fillRect(-2, -10, 4, 34); g.fillStyle = '#e8d3a2'; g.strokeStyle = '#3a2412'; g.lineWidth = 2; g.fillRect(-34, -34, 68, 24); g.strokeRect(-34, -34, 68, 24);
+      g.fillStyle = '#8e1f16'; g.font = '700 13px Cinzel, Georgia, serif'; g.textAlign = 'center'; g.fillText('VENUDA', 0, -17); g.restore();
+    }
+    // moll
+    const pk = Math.min(1, Math.max(0, (t - 2.2) / 1.4)), planks = Math.floor(pk * 12);
+    for (let i = 0; i < planks; i++) { const x = ox + 120 + i * 11, y = oy + 40 + i * 4.2; g.fillStyle = i % 2 ? '#8a5a32' : '#7a4f2a'; g.fillRect(x, y - 8, 10, 22); g.fillStyle = '#4a2d16'; g.fillRect(x + 3, y + 14, 3, 6); }
+    // cases
+    const houses = [[-70, -40], [-30, -55], [10, -42], [50, -58], [-10, -10], [40, -18], [80, -30]];
+    houses.forEach(([hx, hy], i) => {
+      const k = pop(t, 4 + i * 0.22); if (k <= 0) return;
+      g.save(); g.translate(ox + hx, oy + hy); g.scale(k, k);
+      g.fillStyle = '#efe4c8'; g.strokeStyle = '#3a2412'; g.lineWidth = 1.5; g.fillRect(-11, -8, 22, 16); g.strokeRect(-11, -8, 22, 16);
+      g.fillStyle = i % 3 ? '#a8352a' : '#b8792e'; g.beginPath(); g.moveTo(-14, -8); g.lineTo(0, -20); g.lineTo(14, -8); g.closePath(); g.fill(); g.stroke();
+      g.fillStyle = t > 9 ? '#ffd35a' : '#5a3a1e'; g.fillRect(-3, -2, 6, 10);   // a la nit, llum a les finestres
+      g.restore();
+    });
+    // fort a la punta
+    const fk = pop(t, 5.8);
+    if (fk > 0) {
+      g.save(); g.translate(ox - 165, oy + 5); g.scale(fk, fk);
+      g.fillStyle = '#9a958a'; g.strokeStyle = '#3a3630'; g.lineWidth = 2; g.beginPath(); g.arc(0, 0, 26, 0, TAU); g.fill(); g.stroke();
+      for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; g.fillStyle = '#7d786e'; g.fillRect(Math.cos(a) * 24 - 4, Math.sin(a) * 24 - 4, 8, 8); }
+      g.fillStyle = '#262626'; g.fillRect(-36, -4, 14, 6); g.fillRect(-30, 14, 12, 5);
+      g.restore();
+    }
+    // la Garsa arriba al moll
+    if (t > 6) {
+      const k = ease((t - 6) / 2.6), sx = W + 80 - (W + 80 - (ox + 230)) * k, sy = oy + 92;
+      g.save(); g.translate(sx, sy); g.rotate(Math.PI); g.scale(1.3, 1.3);
+      const ghost = { ...G.player, x: 0, y: 0, angle: 0, sail: k < 1 ? 1 : 0.1, sails: 100, hull: G.player.hullMax };
+      if (playerForm().tot > 0) drawPlayerShip(g, ghost, shipTrim(G.player));
+      else { const sp = sprite('balandra'); if (sp) { const S = shipScale(G.player); g.rotate(Math.PI / 2); g.drawImage(sp, -S / 2, -S / 2, S, S); } else drawShipBody(g, ghost, shipTrim(G.player)); }
+      g.restore();
+    }
+    // bandera
+    const fl = ease((t - 7.4) / 1.2);
+    if (fl > 0) {
+      const px = ox + 5, py = oy - 75;
+      g.fillStyle = '#5a3a1e'; g.fillRect(px - 2, py - 40, 4, 60);
+      const fy = py + 10 - 48 * fl, wv = Math.sin(t * 6) * 3;
+      g.fillStyle = '#a8352a'; g.beginPath(); g.moveTo(px + 2, fy); g.quadraticCurveTo(px + 20, fy - 4 + wv, px + 38, fy + 2); g.lineTo(px + 38, fy + 24); g.quadraticCurveTo(px + 20, fy + 20 + wv, px + 2, fy + 24); g.closePath(); g.fill();
+      g.fillStyle = '#f1cf6a'; g.beginPath(); g.arc(px + 20, fy + 12, 6, 0, TAU); g.fill();   // emblema de la Garsa
+      g.fillStyle = '#3a2412'; g.beginPath(); g.ellipse(px + 20, fy + 12, 3.5, 2, -0.5, 0, TAU); g.fill();
+    }
+    // focs artificials
+    if (t > 9) {
+      for (let b = 0; b < 4; b++) {
+        const ph = ((t - 9) * 0.7 + b * 0.27) % 1, bx = 90 + ((b * 151) % (W - 180)), by = 40 + (b * 37) % 70, col = ['#ffd35a', '#ff7a5c', '#bfe8ff', '#f6efd8'][b];
+        for (let i = 0; i < 14; i++) { const a = i / 14 * TAU, r = 6 + ph * 42; g.fillStyle = col; g.globalAlpha = 1 - ph; g.beginPath(); g.arc(bx + Math.cos(a) * r, by + Math.sin(a) * r + ph * ph * 12, 2.2, 0, TAU); g.fill(); }
+        g.globalAlpha = 1;
+      }
+    }
+    // rètol de l'etapa
+    let step = 0; BUILD_STEPS.forEach(([a], i) => { if (t >= a) step = i; });
+    if (step !== lastStep) { lastStep = step; if (step === 5) playCoins(14); else playPickup('gold'); }
+    const cap = BUILD_STEPS[step][1], ca = Math.min(1, (t - BUILD_STEPS[step][0]) * 2);
+    g.globalAlpha = ca; g.font = `700 ${step === 5 ? 28 : 22}px Cinzel, Georgia, serif`; g.textAlign = 'center'; g.lineJoin = 'round';
+    g.lineWidth = 6; g.strokeStyle = 'rgba(30,20,10,.85)'; g.strokeText(cap, W / 2, 36); g.fillStyle = step === 5 ? '#ffd35a' : '#f6e7bf'; g.fillText(cap, W / 2, 36); g.globalAlpha = 1;
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
 }
 
 // ---- 70-main.js ----
@@ -3448,13 +4096,13 @@ function saveLegacy(l) { try { localStorage.setItem(LEGACY_KEY, JSON.stringify(l
 // Els vaixells de la mar no: en carregar en surten de nous.
 const SAVE_KEY = 'patentDeCors.partida';
 const SAVE_FIELDS = ['time', 'sailSet', 'missionsDone', 'pieces', 'stashes', 'route', 'marks', 'wind', 'gold', 'cargo', 'morale', 'infamy', 'renown',
-  'rep', 'patent', 'upg', 'officers', 'fog', 'mission', 'captainNo', 'muted', 'log', 'beastSeen', 'contracts', 'beastKills', 'shipwrecks'];
+  'rep', 'patent', 'upg', 'officers', 'fog', 'mission', 'captainNo', 'muted', 'log', 'beastSeen', 'contracts', 'beastKills', 'shipwrecks', 'side', 'bribes', 'garsa', 'finale', 'stats', 'achv', 'whiteDone'];
 const PLAYER_SKIP = new Set(['trail', 'trailT', 'ai', 'course', 'bumpT']);
 function readSave() { try { const d = JSON.parse(localStorage.getItem(SAVE_KEY)); return d && d.v === 1 ? d : null; } catch (e) { return null; } }
 function clearSave() { try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* res */ } }
 function saveGame(manual) {
   if (!G || !G.player || G.player.dead || G.mode === 'over' || G.mode === 'won' || G.mode === 'intro') return false;
-  const d = { v: 1, at: Date.now(), g: {}, player: {}, ports: WORLD.ports.map(pt => ({ mult: pt.mult, hp: pt.hp, angry: pt.angry, razedUntil: pt.razedUntil, offers: pt.offers, offersAt: pt.offersAt })) };
+  const d = { v: 1, at: Date.now(), g: {}, player: {}, ports: WORLD.ports.map(pt => ({ mult: pt.mult, hp: pt.hp, angry: pt.angry, razedUntil: pt.razedUntil, offers: pt.offers, offersAt: pt.offersAt, trade: pt.trade || 0 })) };
   for (const k of SAVE_FIELDS) d.g[k] = G[k];
   for (const k in G.player) if (!PLAYER_SKIP.has(k) && typeof G.player[k] !== 'function') d.player[k] = G.player[k];
   try { localStorage.setItem(SAVE_KEY, JSON.stringify(d)); } catch (e) { if (manual) say('No s\'ha pogut desar la partida en aquest navegador.', 'bad'); return false; }
@@ -3466,6 +4114,7 @@ function loadGame() {
   const d = readSave(); if (!d) return false;
   newGame();
   for (const k of SAVE_FIELDS) if (d.g[k] !== undefined) G[k] = d.g[k];
+  if (G.garsa) makeGarsaPort(G.garsa.isl, G.garsa.angle);
   if (!G.fog || G.fog.length !== G.fogN * G.fogN) G.fog = new Array(G.fogN * G.fogN).fill(0);
   d.ports.forEach((s, i) => { const pt = WORLD.ports[i]; if (pt && s) Object.assign(pt, s); });
   const p = G.player;
@@ -3525,8 +4174,8 @@ function checkMissionTarget() {
     break;
   }
 }
-function showBigNotice(title, sub, ms = 4000) {
-  const n = document.getElementById('bigNotice');
+function showBigNotice(title, sub, ms = 4000, cls = '') {
+  const n = document.getElementById('bigNotice'); n.className = cls;
   n.hidden = false; n.innerHTML = `${esc(title)}${sub ? `<small>${esc(sub)}</small>` : ''}`;
   n.style.animation = 'none'; void n.offsetWidth; n.style.animation = '';
   n.style.animationDuration = `${ms / 1000}s`;
@@ -3539,12 +4188,13 @@ const MAX_WRECKS = 3;
 function shipwrecked(s) {
   G.shipwrecks = (G.shipwrecks || 0) + 1;
   if (G.shipwrecks >= MAX_WRECKS) return endGame(false, s.text + ' Era el tercer naufragi: el capità penja el barret i es queda a terra per sempre.');
-  const home = WORLD.ports.find(pt => pt.name === (G.patent ? 'Port Reial' : 'Cala Boira')) || WORLD.ports[0];
+  const home = WORLD.ports.find(pt => pt.name === (G.patent ? CAPITAL[sideOf(G)] : 'Cala Boira')) || WORLD.ports[0];
   const lostGold = Math.round(G.gold * 0.4), lostCargo = holdUsed(G);
+  if (G.finale) for (const c of G.finale.chests) if (c.st === 1) c.st = 0;   // els cofres a bord se'n van al fons... i tornen a la seva illa (llegendes)
   G.gold -= lostGold; G.cargo = {}; G.contracts = []; G.salvage = null; G.braking = false;
   G.upg = { cannon: 0, reload: 0, hull: 0, sails: 0 };
   G.morale = TUNING.morale.start;
-  const old = G.player, p = makeShip(G, 'balandra', 'valdor', home.x + Math.cos(home.angle) * 110, home.y + Math.sin(home.angle) * 110, home.angle);
+  const old = G.player, p = makeShip(G, 'balandra', sideOf(G), home.x + Math.cos(home.angle) * 110, home.y + Math.sin(home.angle) * 110, home.angle);
   Object.assign(p, { isPlayer: true, name: old.name, sail: 0.5, course: null, ammo: old.ammo });
   applyUpgrades(p, G.upg); G.player = p; applyGrowth();
   G.ships = G.ships.filter(x => dist(x.x, x.y, p.x, p.y) > 900);   // la mar es calma una estona
@@ -3555,7 +4205,7 @@ function shipwrecked(s) {
     <p class="lede">${esc(s.text)}</p>
     <p class="lede">Però el capità sura agafat a un tauló i uns pescadors el tornen a <b>${esc(home.name)}</b>. Allà l'espera una balandra vella i uns quants valents.</p>
     <div class="stats"><div><b>−${fmt(lostGold)}</b><span>doblons perduts</span></div><div><b>${lostCargo}</b><span>caixes al fons</span></div><div><b>${'⚓'.repeat(left)}${'·'.repeat(G.shipwrecks)}</b><span>${left === 1 ? 'última oportunitat' : `${left} naufragis més i et retires`}</span></div></div>
-    <p class="meta">Conserves el mapa, el renom, els oficials i els amagatalls. Les millores del vaixell s'han perdut amb ell.</p>
+    <p class="meta">Conserves el mapa, el renom, els oficials i els amagatalls. Les millores del vaixell s'han perdut amb ell. El vaixell nou és una balandra amb ${p.crew} mariners i el buc sencer: és el que ja veus al quadern de bitàcora.</p>
     <button class="gbtn green big" data-act="reembark">Torna't a embarcar</button>`, 'end');
   saveGame(false);
 }
@@ -3570,7 +4220,7 @@ function newGame() {
     nextId: 0, time: 0, mode: 'intro', warned: {}, sinking: null, sailSet: 1, missionsDone: 0, pieces: new Array(9).fill(false), stashes: {}, contracts: [], logOpen: false, freeFire: false, zoomMul: 1, zoomClose: false, dockLock: true, ships: [], shots: [], fx: [], wrecks: [], flotsam: [], route: [], marks: [], bigMap: false, log: [],
     wind: { dir: start.angle + 1.4, strength: 0.85, targetDir: start.angle + 1.4, targetStrength: 0.85, timer: 30 },
     gold: TUNING.startGold + Math.min(400, legacy.renown * 2), cargo: {}, morale: TUNING.morale.start, infamy: 0, renown: 0,
-    rep: { valdor: 20, alba: -40, sal: 0, boira: -10 }, patent: true,
+    rep: { valdor: 20, alba: -40, sal: 0, boira: -10 }, patent: true, side: 'valdor', bribes: {},
     upg: { cannon: 0, reload: 0, hull: 0, sails: 0 },
     officers: OFFICERS.map(o => ({ ...o, loyalty: 60, present: true })),
     fog: legacy.fog && legacy.fog.length === N * N ? legacy.fog.slice() : new Array(N * N).fill(0), fogN: N,
@@ -3607,8 +4257,13 @@ function spawnShip(opt) {
   const p = G.player;
   let { type, faction } = opt, hunter = false;
   if (!type) {
-    if (!G.patent && Math.random() < 0.35) { type = 'fragata'; faction = 'valdor'; hunter = true; }
+    if (!G.patent && Math.random() < 0.35) { type = 'fragata'; faction = sideOf(G); hunter = true; }
     else ({ type, faction } = pickSpawn(difficulty(G), Math.random));
+    if (!G.whiteDone && G.time > 240 && !G.ships.some(s => s.type === 'blanc') && Math.random() < 0.025) { type = 'blanc'; faction = 'bestia'; G.whiteNews = true; }   // el Gran Blanc: n'hi ha un de sol i gairebé mai surt
+    const md = MISSIONS[G.mission.idx];   // dins la zona d'una missió d'enfonsar, hi ronden els vaixells que busques
+    if (md.kind === 'sink' && inMissionZone(p.x, p.y) && Math.random() < 0.45) {
+      faction = missionFaction(md); type = faction === 'boira' ? 'bergant' : Math.random() < 0.5 ? 'mercant' : 'fragata';
+    }
   }
   const home = WORLD.ports.filter(pt => pt.faction === faction);
   const near = opt.near || Math.random() < 0.3;
@@ -3753,7 +4408,7 @@ function update(dt) {
   if (G.sinking) { G.sinking.t += dt; p.speed *= 0.97; if (G.sinking.t > 2.5) { const s = G.sinking; G.sinking = null; return shipwrecked(s); } return; }
   const fin = (title, text) => { G.sinking = { t: 0, title, text }; G.logOpen = false; G.shake = 12; playBump(1); };
   if (p.hull <= 0) return fin('T\'enfonses!', "La Garsa fa aigua per tots costats i s'enfonsa entre bombolles i taulons.");
-  if (p.crew <= 0) return fin('Coberta buida', "No queda ningú per maniobrar. La Garsa deriva fins que la boira se l'empassa.");
+  if (p.crew <= 0) return fin('Coberta buida', "Les bales i la metralla enemigues s'han endut l'últim mariner: el buc aguanta, però no queda ningú per maniobrar. La Garsa deriva fins que la boira se l'empassa.");
   if (G.morale <= 0) return fin('Motí!', "Motí! La tripulació et deixa en un bot amb una ampolla d'aigua i una pistola sense bala.");
 
   G.fogTimer -= dt;
@@ -3778,6 +4433,7 @@ function nearStashIsland() {
   const p = G.player;
   for (const isl of WORLD.islands) {
     if (WORLD.ports.some(pt => pt.island === isl)) continue;
+    if (G.finale && G.finale.chests.some(c => c.st === 0 && WORLD.islands[c.isl] === isl)) continue;
     const d = dist(p.x, p.y, isl.x, isl.y);
     if (d < radiusAt(isl, Math.atan2(p.y - isl.y, p.x - isl.x)) + p.r + 110) return isl;
   }
@@ -3805,16 +4461,17 @@ function act(a) {
   if (a === 'tutorial') { closeHelp(); if (G.mode === 'pause') { closeModal(); G.mode = 'sea'; } startTutorial(true); return; }
   if (a === 'newGame') { clearSave(); closeModal(); newGame(); return act('start'); }
   if (a === 'continue') { if (loadGame()) { initAudio(); closeModal(); G.mode = 'sea'; say('Tornes a bord. La partida continua on la vas deixar.', 'good'); } return; }
+  if (a === 'pauseMap') { closeModal(); G.bigMap = true; return; }   // el mapa des de la pausa; en tancar-lo tornes a la pausa
   if (a === 'save') { saveGame(true); if (G.mode === 'pause') showPause(); return; }
   if (a === 'reembark') { closeModal(); G.mode = 'sea'; say('Lleveu àncores! Una balandra nova i ganes de revenja.', 'good'); saveGame(false); return; }
   if (a === 'resume') { closeModal(); G.mode = 'sea'; return; }
   if (a === 'help') { if (G.mode === 'help') closeHelp(); else if (G.mode === 'sea' || G.mode === 'pause' || G.mode === 'intro') showHelp(); return; }
   if (a === 'mute') { G.muted = !G.muted; say(G.muted ? 'So apagat (M per tornar-lo a encendre).' : 'So encès.'); updateSeaSound(G.player.speed); return; }
-  if (a === 'pause' && G.bigMap) { if (G.mode === 'port') closePortMap(); else G.bigMap = false; return; }   // Esc tanca primer la carta
+  if (a === 'pause' && G.bigMap) { if (G.mode === 'port' || G.mode === 'pause') closePortMap(); else G.bigMap = false; return; }   // Esc tanca primer la carta
   if (a === 'pause') { if (G.mode === 'sea') showPause(); else if (G.mode === 'pause') { closeModal(); G.mode = 'sea'; } return; }
   if (G.mode !== 'sea' && G.mode !== 'pause') return;
   if (a === 'stash') { const isl = nearStashIsland(); if (isl && G.mode === 'sea') openStash(isl); return; }
-  if (a === 'chart' && G.mode === 'port') { if (G.bigMap) closePortMap(); return; }
+  if (a === 'chart' && (G.mode === 'port' || G.mode === 'pause')) { if (G.bigMap) closePortMap(); return; }
   if (a === 'chart') { G.bigMap = !G.bigMap; if (G.bigMap) tutEvent('chart'); return; }
   if (a === 'logbook') { G.logOpen = !G.logOpen; return; }
   if (a === 'sailUp' || a === 'sailDown') {
@@ -3860,7 +4517,7 @@ function setBrake(on) {
 canvas.addEventListener('contextmenu', e => e.preventDefault());
 canvas.addEventListener('pointerdown', e => {
   // clic al mapa: la desplega o la plega
-  if (G.mode === 'port' && G.bigMap) { closePortMap(); e.preventDefault(); return; }
+  if ((G.mode === 'port' || G.mode === 'pause') && G.bigMap) { closePortMap(); e.preventDefault(); return; }
   if (G.mode === 'sea' && (G.bigMap || (e.clientX >= MINI.x && e.clientX <= MINI.x + MINI.m && e.clientY >= MINI.y && e.clientY <= MINI.y + MINI.m))) { G.bigMap = !G.bigMap; e.preventDefault(); return; }
   if (e.pointerType === 'mouse') {
     if (G.mode !== 'sea') return;
@@ -3904,7 +4561,7 @@ document.getElementById('helpBtn').addEventListener('click', () => { if (G.mode 
 el.card.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b || b.disabled) return;
   const a = b.dataset.act;
-  if (['start', 'restart', 'newGame', 'continue', 'save', 'resume', 'tutorial', 'reembark'].includes(a)) return act(a);
+  if (['start', 'restart', 'newGame', 'continue', 'save', 'resume', 'tutorial', 'reembark', 'pauseMap'].includes(a)) return act(a);
   if (a === 'help') return showHelp();
   if (a === 'helpClose') return closeHelp();
   if (G.mode === 'port') return portAction(a, b.dataset);
@@ -3929,7 +4586,7 @@ function boot() {
   window.addEventListener('resize', measureSafe);
   newGame();
   showIntro();
-  window.__pc = { get G() { return G; }, get music() { return music; }, inCombat, get WORLD() { return WORLD; }, act, enterPort, spawnShip, joy };
+  window.__pc = { get G() { return G; }, get music() { return music; }, inCombat, get WORLD() { return WORLD; }, act, enterPort, spawnShip, joy, revealAll() { G.fog.fill(1); chartFull = null; chartDirty = true; buildFogCanvas(); } };
   requestAnimationFrame(frame);
 }
 boot();
