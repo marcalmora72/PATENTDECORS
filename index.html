@@ -512,7 +512,7 @@ body.bigmap #bigNotice{display:none}
 </div>
 <script>(function(){'use strict';
 // ---- 00-config.js ----
-const GAME_VERSION = '0.40';   // es mostra petit a la pantalla d'inici
+const GAME_VERSION = '0.41';   // es mostra petit a la pantalla d'inici
 // Valors ajustables del joc. Tot el que sigui "afinar" va aquí.
 const TUNING = {
   worldSize: 4200,
@@ -617,8 +617,8 @@ const SHIP_NAMES = ['La Gavina', 'Rosa dels Vents', 'Sant Pau', 'La Marieta', 'B
 
 // Missions (contractes) que es van encadenant. {n} és la quantitat.
 const MISSIONS = [
-  { kind: 'sink', faction: 'alba', n: 2, reward: 350, text: "Enfonsa {n} vaixells d'Alba" },
-  { kind: 'sink', faction: 'boira', n: 1, reward: 300, text: 'Enfonsa {n} bergantí de la Germanor' },
+  { kind: 'sink', faction: 'alba', n: 2, reward: 350, text: "Enfonsa {n} vaixells d'Alba (bandera blava)" },
+  { kind: 'sink', faction: 'boira', n: 1, reward: 300, text: 'Enfonsa {n} bergantí de la Germanor (bandera negra)' },
   { kind: 'sink', n: 3, reward: 400, text: 'Enfonsa {n} vaixells enemics' },
   { kind: 'explore', n: 6, reward: 250, text: "Cartografia un {n}% més de l'arxipèlag" },
   { kind: 'visit', port: 'Cala Boira', n: 1, reward: 300, text: 'Troba el cau de Cala Boira' },
